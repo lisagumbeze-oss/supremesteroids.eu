@@ -1,7 +1,6 @@
 import { Link, router } from '@inertiajs/react';
 import { Eye, GitCompare } from 'lucide-react';
 import { useEffect, useState, type MouseEvent } from 'react';
-import { Badge } from '@/components/ui/Badge';
 import { QuickView } from '@/components/catalogue/QuickView';
 import { useCart } from '@/hooks/useCart';
 import { addCartItem, getCartOverride, optimisticAddToCart } from '@/lib/cartApi';
@@ -9,45 +8,15 @@ import { formatMoney } from '@/lib/money';
 import { readCompareIds, toggleCompareId } from '@/lib/compare';
 import type { ProductCard as ProductCardType, ProductDetail, ProductVariant } from '@/types';
 
-function visibleBadges(product: ProductCardType) {
-  return (product.badges ?? []).filter((badge) => {
-    if (badge.code === 'VERIFIED_DOCUMENTATION') {
-      return false;
-    }
-    return ['SALE', 'FEATURED', 'NEW'].includes(badge.code);
-  });
-}
-
-function LabTestedBadge() {
-  return (
-    <div
-      className="flex h-14 w-14 flex-col items-center justify-center rounded-full bg-green-600 text-center text-[7px] font-extrabold uppercase leading-tight tracking-wide text-white shadow-md sm:h-16 sm:w-16 sm:text-[8px]"
-      aria-label="Laboratory tested"
-    >
-      <svg className="mb-0.5 h-4 w-4 text-white sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path
-          d="M10 3c.4 2.2 1.6 3.8 3.2 5.2C15 9.6 16.5 11 17 13.5c.3 1.4 0 2.8-.8 4-.6.9-1.5 1.5-2.5 1.8M14 3c-.4 2.2-1.6 3.8-3.2 5.2C9 9.6 7.5 11 7 13.5c-.3 1.4 0 2.8.8 4 .6.9 1.5 1.5 2.5 1.8"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        />
-      </svg>
-      Laboratory
-      <br />
-      Tested
-    </div>
-  );
-}
-
 function ImagePlaceholder({ label = 'Image unavailable' }: { label?: string }) {
   return (
     <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-slate-50 text-slate-400">
-      <svg className="h-10 w-10 opacity-60" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <svg className="h-9 w-9 opacity-50" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" strokeWidth="1.5" />
         <circle cx="8.5" cy="10" r="1.5" fill="currentColor" />
         <path d="M4 16l4.5-4.5L12 15l3-3 5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      <span className="text-xs font-medium">{label}</span>
+      <span className="text-[11px] font-medium">{label}</span>
     </div>
   );
 }
@@ -100,9 +69,10 @@ export function ProductCard({ product }: { product: ProductCardType }) {
   const [quickViewOpen, setQuickViewOpen] = useState(false);
   const [variantPicker, setVariantPicker] = useState<ProductVariant[] | null>(null);
   const [comparing, setComparing] = useState(false);
-  const currency = product.pricing?.currency ?? 'GBP';
-  const showLabBadge = Boolean(product.lab_verification_reference)
+  const currency = product.pricing?.currency ?? 'EUR';
+  const showLabNote = Boolean(product.lab_verification_reference)
     || (product.badges ?? []).some((badge) => badge.code === 'VERIFIED_DOCUMENTATION');
+  const kicker = product.brand || product.category || (showLabNote ? 'Lab Verified' : 'Catalogue');
 
   useEffect(() => {
     setImageFailed(false);
@@ -137,16 +107,14 @@ export function ProductCard({ product }: { product: ProductCardType }) {
       product_variant_id: variantId || null,
       quantity: 1,
     }).catch(() => {
-      setError('This item could not be added. Availability is confirmed on the server.');
+      setError('Could not add item. Stock is confirmed on the server.');
     });
   };
 
   const addToCart = async (event: MouseEvent) => {
     event.preventDefault();
     event.stopPropagation();
-    if (!product.is_purchasable) {
-      return;
-    }
+    if (!product.is_purchasable) return;
     if (!product.has_variants) {
       postCart();
       return;
@@ -155,9 +123,7 @@ export function ProductCard({ product }: { product: ProductCardType }) {
     setError(null);
     try {
       const response = await fetch(`/product/${product.slug}/quick-view`);
-      if (!response.ok) {
-        throw new Error('unavailable');
-      }
+      if (!response.ok) throw new Error('unavailable');
       const payload = (await response.json()) as { product: ProductDetail };
       const purchasable = (payload.product.variants ?? []).filter((variant) => variant.is_purchasable);
       if (purchasable.length === 1) {
@@ -191,18 +157,19 @@ export function ProductCard({ product }: { product: ProductCardType }) {
 
   return (
     <article
-      className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-sm transition-colors duration-200 hover:border-blue-200 hover:shadow-lg"
+      className="group flex h-full w-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md"
       onMouseEnter={prefetchProduct}
     >
-      <div className="relative shrink-0 overflow-hidden border-b border-slate-100 bg-white">
-        <Link {...productShowLinkProps(product)} className="relative block aspect-square">
+      <div className="relative shrink-0 overflow-hidden border-b border-slate-100 bg-slate-50/70">
+        <Link {...productShowLinkProps(product)} className="relative block aspect-square p-4">
           {product.image_url && !imageFailed ? (
             <img
               src={product.image_url}
               alt={product.image_alt || product.name}
-              className="h-full w-full object-contain"
+              className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
               loading="lazy"
               decoding="async"
+              referrerPolicy="no-referrer"
               sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
               onError={() => setImageFailed(true)}
             />
@@ -210,15 +177,8 @@ export function ProductCard({ product }: { product: ProductCardType }) {
             <ImagePlaceholder label={product.image_url ? 'Image unavailable' : 'No image'} />
           )}
         </Link>
-        <div className="absolute left-2 top-2 z-10 flex flex-col items-start gap-1">
-          {showLabBadge ? <LabTestedBadge /> : null}
-          {visibleBadges(product).map((badge) => (
-            <Badge key={badge.code} variant={badge.code === 'SALE' ? 'gold' : badge.code === 'FEATURED' ? 'emerald' : 'amber'}>
-              {badge.label}
-            </Badge>
-          ))}
-        </div>
-        <div className="absolute right-2 top-2 z-10 flex flex-col gap-2 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+
+        <div className="absolute right-2.5 top-2.5 z-10 flex flex-col gap-1.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
           <button
             type="button"
             onClick={(event) => {
@@ -226,10 +186,10 @@ export function ProductCard({ product }: { product: ProductCardType }) {
               event.stopPropagation();
               setQuickViewOpen(true);
             }}
-            className="flex min-h-10 min-w-10 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-600 shadow-sm hover:text-blue-600"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white/95 text-slate-600 shadow-xs transition-colors hover:border-brand/40 hover:text-brand"
             aria-label={`Quick view ${product.name}`}
           >
-            <Eye className="h-4 w-4" />
+            <Eye className="h-3.5 w-3.5" />
           </button>
           <button
             type="button"
@@ -238,17 +198,19 @@ export function ProductCard({ product }: { product: ProductCardType }) {
               event.stopPropagation();
               setComparing(toggleCompareId(product.id).includes(product.id));
             }}
-            className={`flex min-h-10 min-w-10 items-center justify-center rounded-full border bg-white/95 shadow-sm ${comparing ? 'border-blue-500 text-blue-600' : 'border-slate-200 text-slate-600'}`}
+            className={`flex h-8 w-8 items-center justify-center rounded-lg border bg-white/95 shadow-xs transition-colors ${
+              comparing ? 'border-brand text-brand' : 'border-slate-200 text-slate-600 hover:border-brand/40 hover:text-brand'
+            }`}
             aria-label={comparing ? 'Remove from comparison' : 'Add to comparison'}
             aria-pressed={comparing}
           >
-            <GitCompare className="h-4 w-4" />
+            <GitCompare className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
 
       <div
-        className="flex flex-1 cursor-pointer flex-col p-3 sm:p-4"
+        className="flex flex-1 cursor-pointer flex-col p-3.5 sm:p-4"
         onClick={openProduct}
         onKeyDown={(event) => {
           if (event.key === 'Enter' || event.key === ' ') {
@@ -260,67 +222,78 @@ export function ProductCard({ product }: { product: ProductCardType }) {
         tabIndex={0}
         aria-label={`View ${product.name}`}
       >
-        <h3 className="h-10 text-sm font-bold leading-5 text-slate-900 sm:h-12 sm:text-base sm:leading-6">
-          <Link {...productShowLinkProps(product)} className="line-clamp-2 hover:text-blue-600" onClick={(event) => event.stopPropagation()}>
+        <p className="truncate text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+          {kicker}
+          {showLabNote && kicker !== 'Lab Verified' ? ' · Lab Tested' : ''}
+        </p>
+
+        <h3 className="mt-1 line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-5 text-slate-900">
+          <Link {...productShowLinkProps(product)} className="hover:text-brand" onClick={(event) => event.stopPropagation()}>
             {product.name}
           </Link>
         </h3>
 
-        <div className="mt-2 flex h-10 items-start gap-2">
+        <div className="mt-2.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
           {product.pricing ? (
             <>
-              <p className="text-base font-semibold leading-6 text-blue-600">
+              <span className="font-mono text-base font-semibold tabular-nums text-slate-900">
                 {formatMoney(product.pricing.effective_price, currency)}
-                {product.pricing.is_on_sale ? (
-                  <del className="ml-2 text-sm font-normal text-slate-400">{formatMoney(product.pricing.base_price, currency)}</del>
-                ) : null}
-              </p>
+              </span>
+              {product.pricing.is_on_sale ? (
+                <del className="font-mono text-xs tabular-nums text-slate-400">
+                  {formatMoney(product.pricing.base_price, currency)}
+                </del>
+              ) : null}
               {product.pricing.discount_percent ? (
-                <span className="mt-0.5 shrink-0 text-xs font-semibold leading-5 text-blue-600">-{product.pricing.discount_percent}%</span>
+                <span className="text-[11px] font-semibold text-brand">
+                  -{product.pricing.discount_percent}%
+                </span>
               ) : null}
             </>
           ) : (
-            <p className="text-sm leading-6 text-slate-500">Unavailable</p>
+            <span className="text-sm text-slate-500">Unavailable</span>
           )}
         </div>
 
-        <p className={`mt-1 h-4 text-xs leading-4 ${product.is_purchasable ? 'text-emerald-600' : 'text-slate-500'}`}>
-          {product.stock?.label ?? (product.is_purchasable ? 'In Stock' : 'Unavailable')}
+        <p className={`mt-1.5 text-[11px] font-medium ${product.is_purchasable ? 'text-emerald-700' : 'text-slate-400'}`}>
+          {product.stock?.label ?? (product.is_purchasable ? 'In stock' : 'Out of stock')}
         </p>
         {error ? <p className="mt-1 text-xs text-rose-600">{error}</p> : null}
 
-        <div className="mt-auto pt-3">
+        <div className="mt-auto pt-3.5">
           {product.is_purchasable ? (
             <button
               type="button"
               onClick={addToCart}
-              className="flex h-11 w-full items-center justify-center rounded-lg bg-brand px-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-brand-dark"
+              className="flex h-10 w-full items-center justify-center rounded-lg bg-brand px-3 text-xs font-semibold text-white transition-colors hover:bg-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1"
             >
-              {added ? 'Added' : product.has_variants ? 'Choose & add' : 'Add to cart'}
+              {added ? 'Added to basket' : product.has_variants ? 'Choose option' : 'Add to cart'}
             </button>
           ) : (
-            <p className="flex h-11 items-center justify-center rounded-lg border border-slate-200 px-3 text-center text-xs text-slate-500">Not available to purchase</p>
+            <p className="flex h-10 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 px-3 text-center text-xs font-medium text-slate-400">
+              Unavailable
+            </p>
           )}
         </div>
       </div>
 
       {variantPicker ? (
-        <div className="border-t border-slate-100 px-3 pb-3 sm:px-4">
-          <p className="pt-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Choose option</p>
-          <div className="mt-2 space-y-2">
+        <div className="border-t border-slate-100 bg-slate-50/50 px-3.5 pb-3.5 sm:px-4">
+          <p className="pt-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Choose option</p>
+          <div className="mt-2 space-y-1.5">
             {variantPicker.map((variant) => (
               <button
                 key={variant.id}
                 type="button"
-                className="flex min-h-11 w-full items-center justify-between rounded-lg border border-slate-200 px-3 text-left text-sm text-slate-800 hover:border-blue-500"
+                className="flex min-h-10 w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-3 text-left text-xs font-medium text-slate-800 hover:border-brand"
                 onClick={() => {
                   setVariantPicker(null);
                   postCart(variant.id, variant.name);
                 }}
               >
                 <span>{variant.name}</span>
-                <span className="text-xs text-slate-500">
-                  {formatMoney(variant.effective_price, currency)} · {variant.stock?.label}
+                <span className="font-mono text-[11px] tabular-nums text-slate-500">
+                  {formatMoney(variant.effective_price, currency)}
                 </span>
               </button>
             ))}

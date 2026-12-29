@@ -28,7 +28,7 @@ export function OrderSummary({
   totals: OrderSummaryTotals;
   title?: string;
 }) {
-  const currency = totals.currency ?? 'GBP';
+  const currency = totals.currency ?? 'EUR';
 
   return (
     <section className="rounded-2xl border border-slate-200 bg-white/70 p-5">
@@ -39,7 +39,7 @@ export function OrderSummary({
           return (
             <li key={`${name}-${index}`} className="flex gap-3 text-sm">
               {item.image_url ? (
-                <img src={item.image_url} alt="" className="h-14 w-14 shrink-0 rounded-lg object-cover" />
+                <img src={item.image_url} alt="" referrerPolicy="no-referrer" className="h-14 w-14 shrink-0 rounded-lg object-cover" />
               ) : (
                 <div className="h-14 w-14 shrink-0 rounded-lg bg-slate-100" aria-hidden="true" />
               )}

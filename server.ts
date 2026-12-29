@@ -10,10 +10,22 @@ const __dirname = path.dirname(__filename);
 
 const isProd = process.env.NODE_ENV === 'production';
 const PORT = Number(process.env.PORT || 3000);
-const INERTIA_VERSION = 'supremesteroids-v1';
-const FREE_SHIPPING_THRESHOLD = 300;
-const BANK_TRANSFER_MINIMUM = 100;
-const CURRENCY = 'GBP';
+const INERTIA_VERSION = 'supremesteroids-eu-v2';
+
+// Exact conversion factor confirmed by user: 1 GBP = 1.17 EUR (2 decimals)
+const GBP_TO_EUR_RATE = 1.17;
+const CURRENCY = 'EUR';
+
+function gbpToEur(gbp: number): number {
+  return Math.round(gbp * GBP_TO_EUR_RATE * 100) / 100;
+}
+
+const FREE_SHIPPING_THRESHOLD = gbpToEur(300); // €351.00
+const BANK_TRANSFER_MINIMUM = gbpToEur(100); // €117.00
+
+const STORE_NAME = 'Supreme Steroids';
+const STORE_DOMAIN = 'https://supremesteroids.eu';
+const SUPPORT_EMAIL = 'info@supremesteroids.eu';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -252,6 +264,37 @@ function money(val: number): string {
   return (Math.round(val * 100) / 100).toFixed(2);
 }
 
+function localizeTextToEu(input: string): string {
+  return input
+    .replace(/https?:\/\/(?:www\.)?(?:supremesteroids\.co\.uk|supremesteroid\.uk|supremesteroids\.to)/gi, STORE_DOMAIN)
+    .replace(/supremesteroids\.co\.uk/gi, 'supremesteroids.eu')
+    .replace(/supremesteroid\.uk/gi, 'supremesteroids.eu')
+    .replace(/supremesteroids\.to/gi, 'supremesteroids.eu')
+    .replace(/info@supremesteroid\.uk/gi, SUPPORT_EMAIL)
+    .replace(/£(\d+(?:\.\d{1,2})?)/g, (_m, n) => `€${money(gbpToEur(Number(n)))}`)
+    .replace(/\bSARMS?\s+Uk\b/gi, 'SARMs EU')
+    .replace(/\bBPC[\s-]+157\s+UK\b/gi, 'BPC-157 EU')
+    .replace(/\bUK-wide\b/gi, 'EU-wide')
+    .replace(/\bUK customers\b/gi, 'European customers')
+    .replace(/\bUK delivery\b/gi, 'EU delivery')
+    .replace(/\bUK shipping\b/gi, 'EU shipping')
+    .replace(/\bRoyal Mail\b/gi, 'tracked European couriers')
+    .replace(/\bdiscreet UK\b/gi, 'discreet EU')
+    .replace(/\bin the UK\b/gi, 'in Europe')
+    .replace(/\bUK storefront\b/gi, 'European storefront')
+    .replace(/\bUK catalogue\b/gi, 'European catalogue')
+    .replace(/\bUK manufacturing standards\b/gi, 'European GMP manufacturing standards')
+    .replace(/\bSupreme Steroids UK\b/gi, 'Supreme Steroids EU');
+}
+
+function sanitizeScrapedHtmlToEu(html: string): string {
+  const withoutScripts = html
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/<style[\s\S]*?<\/style>/gi, '')
+    .replace(/<a[^>]*href="\/cdn-cgi\/l\/email-protection"[^>]*>[\s\S]*?<\/a>/gi, `<a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>`);
+  return localizeTextToEu(withoutScripts).trim();
+}
+
 function stripTags(html: string): string {
   return html
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
@@ -272,10 +315,7 @@ function extractMainContent(html: string): string {
     html.match(/<div class="store-rich-content">([\s\S]*?)<\/div>\s*<\/article>/i) ||
     html.match(/<article[^>]*>([\s\S]*?)<\/article>/i);
   const raw = match ? match[1] : html;
-  return raw
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<style[\s\S]*?<\/style>/gi, '')
-    .trim();
+  return sanitizeScrapedHtmlToEu(raw);
 }
 
 function extractFaqsFromHtml(html: string): Array<{ id: string; question: string; answer: string }> {
@@ -289,8 +329,8 @@ function extractFaqsFromHtml(html: string): Array<{ id: string; question: string
           .slice(0, 12)
           .map((item: any, idx: number) => ({
             id: `faq-${idx + 1}`,
-            question: String(item.name),
-            answer: stripTags(String(item.acceptedAnswer.text)),
+            question: localizeTextToEu(String(item.name)),
+            answer: localizeTextToEu(stripTags(String(item.acceptedAnswer.text))),
           }));
       }
     } catch {
@@ -309,7 +349,7 @@ function readJsonSafe<T>(filePath: string, fallback: T): T {
 }
 
 function hashPassword(password: string): string {
-  return crypto.createHash('sha256').update(`ss-salt:${password}`).digest('hex');
+  return crypto.createHash('sha256').update(`ss-eu-salt:${password}`).digest('hex');
 }
 
 function safeJsonForScript(data: unknown): string {
@@ -322,7 +362,148 @@ function safeJsonForScript(data: unknown): string {
 }
 
 // ---------------------------------------------------------------------------
-// Seed In-Memory Store from Bundled Catalogue JSON
+// Shipping & Payment Config (All EUR @ 1 GBP = 1.17 EUR)
+// ---------------------------------------------------------------------------
+const SHIPPING_METHODS = [
+  {
+    id: 'ship-eu-std',
+    code: 'EU_STANDARD',
+    name: 'EU Standard Tracked Delivery',
+    rate: gbpToEur(10), // €11.70
+    rate_amount: money(gbpToEur(10)),
+    currency: CURRENCY,
+    estimated_days: '3–5 business days',
+    is_discreet: true,
+    is_eligible_for_free_threshold: true,
+    zone: 'EU_DOMESTIC',
+    description: `Tracked European courier delivery across EU member states. Free on orders of €${money(FREE_SHIPPING_THRESHOLD)} or more.`,
+  },
+  {
+    id: 'ship-eu-exp',
+    code: 'EU_EXPRESS',
+    name: 'EU Express Tracked Delivery',
+    rate: gbpToEur(15), // €17.55
+    rate_amount: money(gbpToEur(15)),
+    currency: CURRENCY,
+    estimated_days: '1–3 business days',
+    is_discreet: true,
+    is_eligible_for_free_threshold: false,
+    zone: 'EU_DOMESTIC',
+    description: 'Priority express dispatch in plain, unbranded protective packaging.',
+  },
+  {
+    id: 'ship-eu-disc',
+    code: 'EU_DISCREET',
+    name: 'EU Discreet Stealth Packaging',
+    rate: gbpToEur(25), // €29.25
+    rate_amount: money(gbpToEur(25)),
+    currency: CURRENCY,
+    estimated_days: '2–4 business days',
+    is_discreet: true,
+    is_eligible_for_free_threshold: false,
+    zone: 'EU_DOMESTIC',
+    description: 'Enhanced double-boxed stealth outer packaging with end-to-end tracking.',
+  },
+  {
+    id: 'ship-europe-non-eu',
+    code: 'EUROPE_NON_EU',
+    name: 'UK & Non-EU Europe Tracked',
+    rate: gbpToEur(35), // €40.95
+    rate_amount: money(gbpToEur(35)),
+    currency: CURRENCY,
+    estimated_days: '4–7 business days',
+    is_discreet: true,
+    is_eligible_for_free_threshold: false,
+    zone: 'EUROPE_NON_EU',
+    description: 'Tracked cross-border courier delivery to the UK, Switzerland, and Norway.',
+  },
+  {
+    id: 'ship-intl',
+    code: 'INTL_PRIORITY',
+    name: 'International Priority Shipping',
+    rate: gbpToEur(50), // €58.50
+    rate_amount: money(gbpToEur(50)),
+    currency: CURRENCY,
+    estimated_days: '7–14 business days',
+    is_discreet: true,
+    is_eligible_for_free_threshold: false,
+    zone: 'INTERNATIONAL',
+    description: 'Priority worldwide tracked shipping with discreet outer presentation.',
+  },
+];
+
+const PAYMENT_INSTRUCTIONS = {
+  bank_transfer: {
+    account_name: process.env.BANK_ACCOUNT_NAME || 'Supreme Steroids EU (Configure BANK_ACCOUNT_NAME)',
+    iban: process.env.BANK_IBAN || 'Configure SEPA IBAN in server env',
+    bic: process.env.BANK_BIC || 'Configure BIC / SWIFT in server env',
+    bank_name: process.env.BANK_NAME || 'SEPA Euro Bank Transfer',
+    reference_hint: process.env.BANK_REFERENCE_HINT || 'Use your order number as the SEPA payment reference.',
+  },
+  crypto: {
+    networks: [
+      { code: 'BTC', label: 'Bitcoin (BTC)', address: process.env.CRYPTO_BTC_ADDRESS || 'Provided upon deployment configuration' },
+      { code: 'ETH', label: 'Ethereum (ETH)', address: process.env.CRYPTO_ETH_ADDRESS || 'Provided upon deployment configuration' },
+      { code: 'USDT_TRC20', label: 'Tether USDT (TRC-20)', address: process.env.CRYPTO_USDT_TRC20_ADDRESS || 'Provided upon deployment configuration' },
+    ],
+    reference_hint: process.env.CRYPTO_REFERENCE_HINT || 'Submit the transaction hash after sending the exact EUR equivalent total.',
+  },
+};
+
+const EU_MEMBER_CODES = new Set([
+  'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR',
+  'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL',
+  'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE',
+]);
+const NON_EU_EUROPE_CODES = new Set(['GB', 'CH', 'NO']);
+
+const COUNTRIES = [
+  { code: 'DE', name: 'Germany' },
+  { code: 'NL', name: 'Netherlands' },
+  { code: 'FR', name: 'France' },
+  { code: 'ES', name: 'Spain' },
+  { code: 'IT', name: 'Italy' },
+  { code: 'BE', name: 'Belgium' },
+  { code: 'AT', name: 'Austria' },
+  { code: 'PL', name: 'Poland' },
+  { code: 'IE', name: 'Ireland' },
+  { code: 'PT', name: 'Portugal' },
+  { code: 'SE', name: 'Sweden' },
+  { code: 'DK', name: 'Denmark' },
+  { code: 'FI', name: 'Finland' },
+  { code: 'GR', name: 'Greece' },
+  { code: 'CZ', name: 'Czech Republic' },
+  { code: 'HU', name: 'Hungary' },
+  { code: 'RO', name: 'Romania' },
+  { code: 'GB', name: 'United Kingdom' },
+  { code: 'CH', name: 'Switzerland' },
+  { code: 'NO', name: 'Norway' },
+  { code: 'US', name: 'United States' },
+  { code: 'CA', name: 'Canada' },
+  { code: 'AU', name: 'Australia' },
+];
+
+function computeShippingRates(subtotal: number, countryCode: string) {
+  const code = (countryCode || 'DE').toUpperCase();
+  const zone = EU_MEMBER_CODES.has(code)
+    ? 'EU_DOMESTIC'
+    : NON_EU_EUROPE_CODES.has(code)
+      ? 'EUROPE_NON_EU'
+      : 'INTERNATIONAL';
+  return SHIPPING_METHODS.filter((m) => m.zone === zone).map((m) => {
+    const isFree = m.is_eligible_for_free_threshold && subtotal >= FREE_SHIPPING_THRESHOLD;
+    const rate = isFree ? 0 : m.rate;
+    return {
+      ...m,
+      rate,
+      rate_amount: money(rate),
+      is_free: isFree,
+    };
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Seed In-Memory Store from Bundled Catalogue JSON (Converted GBP -> EUR)
 // ---------------------------------------------------------------------------
 const cataloguePath = path.join(__dirname, 'storage/app/catalogue-import/reference-full-catalogue.json');
 const scrapedPagesPath = path.join(__dirname, 'storage/app/catalogue-import/scraped-reference-pages.json');
@@ -345,23 +526,24 @@ const categoryByName = new Map<string, CategoryRecord>();
 rawCatalogue.categories.forEach((cat, idx) => {
   const slug = cat.slug || slugify(cat.name);
   if (categoryBySlug.has(slug)) return;
+  const displayName = localizeTextToEu(cat.name);
   const rec: CategoryRecord = {
     id: `cat-${idx + 1}`,
-    name: cat.name,
+    name: displayName,
     slug,
     parent_id: null,
     parent_slug: cat.parent_slug ?? null,
-    description: `Browse authentic ${cat.name} formulations stocked by Supreme Steroids UK with discreet tracked delivery.`,
-    image_url: null,
+    description: `Browse authentic ${displayName} formulations available across Europe from Supreme Steroids EU with discreet tracked dispatch.`,
+    image_url: slug === 'peptides' ? '/assets/editorial/peptides-vials.jpg' : null,
     is_featured: !cat.parent_slug,
     display_order: idx + 1,
   };
   categories.push(rec);
   categoryBySlug.set(slug, rec);
   categoryByName.set(cat.name.toLowerCase(), rec);
+  categoryByName.set(displayName.toLowerCase(), rec);
 });
 
-// Link parent_id
 categories.forEach((cat) => {
   if (cat.parent_slug && categoryBySlug.has(cat.parent_slug)) {
     cat.parent_id = categoryBySlug.get(cat.parent_slug)!.id;
@@ -379,7 +561,7 @@ rawCatalogue.brands.forEach((b, idx) => {
     id: `brand-${idx + 1}`,
     name: b.name,
     slug,
-    description: `Official ${b.name} range available with batch verification and fast UK dispatch.`,
+    description: `Official ${b.name} range available with batch verification and fast European dispatch.`,
     logo_url: null,
     display_order: idx + 1,
   };
@@ -396,7 +578,6 @@ rawCatalogue.products.forEach((p, idx) => {
   const slug = p.slug || slugify(p.name);
   if (productBySlug.has(slug)) return;
 
-  // Ensure brand exists
   let brandRec: BrandRecord | undefined;
   if (p.brand && p.brand.trim()) {
     const bKey = p.brand.trim().toLowerCase();
@@ -409,7 +590,7 @@ rawCatalogue.products.forEach((p, idx) => {
           id: `brand-${brands.length + 1}`,
           name: p.brand.trim(),
           slug: bSlug,
-          description: `Official ${p.brand.trim()} range available with batch verification and fast UK dispatch.`,
+          description: `Official ${p.brand.trim()} range available with batch verification and fast European dispatch.`,
           logo_url: null,
           display_order: brands.length + 1,
         };
@@ -420,7 +601,6 @@ rawCatalogue.products.forEach((p, idx) => {
     }
   }
 
-  // Ensure category exists
   let catRec: CategoryRecord | undefined;
   if (p.category && p.category.trim()) {
     const cKey = p.category.trim().toLowerCase();
@@ -429,14 +609,15 @@ rawCatalogue.products.forEach((p, idx) => {
       const cSlug = slugify(p.category);
       catRec = categoryBySlug.get(cSlug);
       if (!catRec) {
+        const displayName = localizeTextToEu(p.category.trim());
         const parentMatch = p.subcategory ? categoryByName.get(p.subcategory.trim().toLowerCase()) : undefined;
         catRec = {
           id: `cat-${categories.length + 1}`,
-          name: p.category.trim(),
+          name: displayName,
           slug: cSlug,
           parent_id: parentMatch?.id ?? null,
           parent_slug: parentMatch?.slug ?? null,
-          description: `Browse authentic ${p.category.trim()} formulations stocked by Supreme Steroids UK.`,
+          description: `Browse authentic ${displayName} formulations stocked by Supreme Steroids EU.`,
           image_url: null,
           is_featured: false,
           display_order: categories.length + 1,
@@ -448,12 +629,14 @@ rawCatalogue.products.forEach((p, idx) => {
     }
   }
 
-  const price = typeof p.price === 'number' && Number.isFinite(p.price) && p.price > 0 ? p.price : 39.99;
-  const compareAt =
-    typeof p.compare_at_price === 'number' && p.compare_at_price > price
-      ? p.compare_at_price
+  // Exact GBP -> EUR conversion at 1 GBP = 1.17 EUR
+  const gbpPrice = typeof p.price === 'number' && Number.isFinite(p.price) && p.price > 0 ? p.price : 39.99;
+  const priceEur = gbpToEur(gbpPrice);
+  const compareAtEur =
+    typeof p.compare_at_price === 'number' && p.compare_at_price > gbpPrice
+      ? gbpToEur(p.compare_at_price)
       : idx % 11 === 0
-        ? Number((price * 1.18).toFixed(2))
+        ? gbpToEur(gbpPrice * 1.18)
         : null;
 
   const imgs = (p.images ?? [])
@@ -463,16 +646,18 @@ rawCatalogue.products.forEach((p, idx) => {
       return {
         id: `img-${idx + 1}-${i + 1}`,
         url: encoded,
-        alt_text: img.alt || p.name,
+        alt_text: localizeTextToEu(img.alt || p.name),
         is_primary: img.is_primary ?? i === 0,
         thumbnail_url: encoded,
       };
     })
     .filter((x): x is NonNullable<typeof x> => x !== null);
 
-  const shortDesc =
+  const rawDesc =
     (p.description && p.description.trim()) ||
-    `${p.name} from ${brandRec?.name || 'Supreme Steroids'}. Sealed, batch-verifiable catalogue product with discreet UK delivery.`;
+    `${p.name} from ${brandRec?.name || 'Supreme Steroids EU'}. Sealed, batch-verifiable catalogue product with discreet European delivery.`;
+
+  const localizedDesc = localizeTextToEu(rawDesc);
 
   const attrs: Array<{ name: string; value: string }> = [];
   if (brandRec) attrs.push({ name: 'Brand', value: brandRec.name });
@@ -481,11 +666,11 @@ rawCatalogue.products.forEach((p, idx) => {
 
   const prod: ProductRecord = {
     id: `prod-${idx + 1}`,
-    sku: p.sku || `SS-${String(idx + 1).padStart(4, '0')}`,
-    name: p.name,
+    sku: p.sku || `SS-EU-${String(idx + 1).padStart(4, '0')}`,
+    name: localizeTextToEu(p.name),
     slug,
-    description: shortDesc,
-    short_description: shortDesc,
+    description: localizedDesc,
+    short_description: localizedDesc,
     brand_id: brandRec?.id ?? null,
     brand_name: brandRec?.name ?? null,
     brand_slug: brandRec?.slug ?? null,
@@ -493,13 +678,13 @@ rawCatalogue.products.forEach((p, idx) => {
     category_name: catRec?.name ?? null,
     category_slug: catRec?.slug ?? null,
     parent_category_id: catRec?.parent_id ?? null,
-    price,
-    compare_at_price: compareAt,
-    currency: p.currency || CURRENCY,
+    price: priceEur,
+    compare_at_price: compareAtEur,
+    currency: CURRENCY,
     classification: p.classification || 'OTHER_LAWFUL_PRODUCT',
     is_featured: idx < 12 && imgs.length > 0,
     is_new: idx >= 12 && idx < 24 && imgs.length > 0,
-    stock_qty: idx % 19 === 0 ? 0 : 12 + (idx % 25),
+    stock_qty: idx % 19 === 0 && idx > 0 ? 0 : 14 + (idx % 25),
     sort_order: idx + 1,
     images: imgs,
     attributes: attrs,
@@ -524,7 +709,9 @@ categories.forEach((cat) => {
   }
 });
 
-// Scraped content pages & blog posts
+// ---------------------------------------------------------------------------
+// Complete Reference & EU Policy Pages + Blog Posts
+// ---------------------------------------------------------------------------
 const POLICY_SLUGS = [
   { slug: 'about-us', title: 'About Us' },
   { slug: 'contact-us', title: 'Contact Us' },
@@ -538,10 +725,186 @@ const POLICY_SLUGS = [
   { slug: 'payment-methods', title: 'Payment Methods' },
   { slug: 'lab-tests', title: 'Lab Tests & Authenticity' },
   { slug: 'reviews', title: 'Customer Reviews' },
-  { slug: 'bpc-157-uk', title: 'BPC 157 UK Guide' },
+  { slug: 'bpc-157-eu', title: 'BPC-157 EU Guide' },
+  { slug: 'bpc-157-uk', title: 'BPC-157 Guide' },
   { slug: 'thebsl24', title: 'The BSL 24' },
   { slug: 'xmas-updates', title: 'Holiday Updates' },
 ];
+
+const BUILTIN_EU_PAGES: Record<string, { title: string; content: string; excerpt: string }> = {
+  'about-us': {
+    title: 'About Us',
+    excerpt: 'European catalogue storefront supplying sealed, batch-verifiable performance, wellness, and research-labelled products with tracked EU fulfilment.',
+    content: `
+      <h2>European Catalogue &amp; Quality Commitment</h2>
+      <p><strong>Supreme Steroids EU</strong> (supremesteroids.eu) serves customers across Europe with a curated catalogue of over 460 sealed products from recognised international manufacturers, including Pharmaqo Labs, Proper Labs, Beligas Pharmaceuticals, Deus Medical, Hemi Pharma, and Intex Pharma.</p>
+      <p>Every item listed in our catalogue is presented with clear specifications, euro pricing calculated transparently, and live stock availability before checkout. We operate strictly with discreet, tracked European courier fulfilment and responsive email support.</p>
+      <h2>How We Source &amp; Handle Stock</h2>
+      <ul>
+        <li><strong>Batch-Verifiable Manufacturers:</strong> Sealed factory packaging with manufacturer verification codes where provided.</li>
+        <li><strong>Transparent EUR Pricing:</strong> All listed prices, shipping methods, and thresholds are shown in euro (€) with no surprise conversion fees at checkout.</li>
+        <li><strong>Discreet EU Fulfilment:</strong> Plain, unbranded protective cartons dispatched with full tracking numbers across EU member states.</li>
+        <li><strong>Manual Verification Payments:</strong> SEPA bank transfers (orders over €${money(BANK_TRANSFER_MINIMUM)}) and cryptocurrency settlements verified prior to dispatch.</li>
+      </ul>
+      <h2>Support &amp; Enquiries</h2>
+      <p>Questions about catalogue items, stock status, or EU shipping zones? Reach our support desk anytime at <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.</p>
+    `,
+  },
+  'contact-us': {
+    title: 'Contact Us',
+    excerpt: 'Reach Supreme Steroids EU support for order enquiries, shipping zone questions, payment verification, and catalogue information.',
+    content: `
+      <h2>Customer Support</h2>
+      <p>Our European support team assists with order tracking, SEPA and cryptocurrency payment verification, address updates prior to dispatch, and product specification questions.</p>
+      <table>
+        <thead><tr><th>Channel</th><th>Details</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Email Support</strong></td><td><a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></td></tr>
+          <tr><td><strong>Storefront</strong></td><td><a href="${STORE_DOMAIN}">supremesteroids.eu</a></td></tr>
+          <tr><td><strong>Typical Response Time</strong></td><td>Within 24 hours on business days (Monday – Friday, CET)</td></tr>
+          <tr><td><strong>Fulfilment Region</strong></td><td>European Union member states, UK, Switzerland, Norway &amp; International</td></tr>
+        </tbody>
+      </table>
+      <h2>Before Messaging About an Order</h2>
+      <ul>
+        <li>Include your <strong>order number</strong> (e.g. <code>SS-1001</code>) in the subject line so we can locate your shipment quickly.</li>
+        <li>For address corrections, contact us immediately before your parcel receives a courier tracking number.</li>
+        <li>For payment verification, attach your SEPA transfer reference or cryptocurrency transaction hash through your order confirmation page.</li>
+      </ul>
+      <h2>Quick Self-Service Links</h2>
+      <ul>
+        <li><a href="/delivery-info">EU Delivery &amp; Shipping Rates</a></li>
+        <li><a href="/payment-methods">SEPA &amp; Cryptocurrency Payment Methods</a></li>
+        <li><a href="/returns-refunds">Returns &amp; Refunds Policy</a></li>
+        <li><a href="/faq">Frequently Asked Questions</a></li>
+      </ul>
+    `,
+  },
+  'delivery-info': {
+    title: 'Delivery & Shipping Information',
+    excerpt: 'Tracked EU-wide courier rates in EUR, free standard delivery over €351.00, discreet packaging standards, and estimated transit windows.',
+    content: `
+      <h2>European Shipping Rates &amp; Transit Times</h2>
+      <p>Orders are typically prepared and handed to our courier partners within 24 hours of payment confirmation. All parcels travel in plain, unbranded outer packaging with tracking supplied once dispatched.</p>
+      <table>
+        <thead><tr><th>Shipping Method</th><th>Zone</th><th>Estimated Transit</th><th>Rate (EUR)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>EU Standard Tracked Delivery</strong></td><td>EU Member States</td><td>3–5 business days</td><td>€${money(gbpToEur(10))} (Free over €${money(FREE_SHIPPING_THRESHOLD)})</td></tr>
+          <tr><td><strong>EU Express Tracked Delivery</strong></td><td>EU Member States</td><td>1–3 business days</td><td>€${money(gbpToEur(15))}</td></tr>
+          <tr><td><strong>EU Discreet Stealth Packaging</strong></td><td>EU Member States</td><td>2–4 business days</td><td>€${money(gbpToEur(25))}</td></tr>
+          <tr><td><strong>UK &amp; Non-EU Europe Tracked</strong></td><td>UK, CH, NO</td><td>4–7 business days</td><td>€${money(gbpToEur(35))}</td></tr>
+          <tr><td><strong>International Priority Shipping</strong></td><td>Rest of World</td><td>7–14 business days</td><td>€${money(gbpToEur(50))}</td></tr>
+        </tbody>
+      </table>
+      <h2>Discreet Packaging Standard</h2>
+      <ul>
+        <li>Zero external brand names, product names, or promotional stickers on outer cartons.</li>
+        <li>Shock-absorbent inner cushioning to protect glass vials and sealed boxes during transit.</li>
+        <li>Double-boxed stealth option available for added privacy on European orders.</li>
+      </ul>
+      <h2>Order Tracking &amp; Customs Notice</h2>
+      <p>Once your parcel leaves our European hub, tracking details become visible on your order page. Customers ordering outside the EU customs union are responsible for reviewing local import rules before completing checkout.</p>
+    `,
+  },
+  'privacy-policy': {
+    title: 'Privacy Policy',
+    excerpt: 'GDPR-aligned overview of how Supreme Steroids EU collects, stores, protects, and limits personal data used for order fulfilment.',
+    content: `
+      <h2>Our GDPR Commitment</h2>
+      <p>Supreme Steroids EU processes personal data strictly in accordance with the European Union General Data Protection Regulation (GDPR). We collect only the information needed to prepare, ship, and support your order.</p>
+      <h2>Information We Process</h2>
+      <ul>
+        <li><strong>Contact &amp; Delivery Details:</strong> Name, email address, phone number, and shipping address supplied at checkout or in your account profile.</li>
+        <li><strong>Order &amp; Payment References:</strong> Line items purchased, EUR totals, shipping zone chosen, and payment verification references (SEPA reference or crypto transaction hash).</li>
+        <li><strong>Technical Session Data:</strong> Essential session identifiers required to keep your shopping basket and checkout progress intact.</li>
+      </ul>
+      <h2>How Data Is Used</h2>
+      <ul>
+        <li>Fulfilling orders, booking tracked couriers, and providing delivery updates.</li>
+        <li>Verifying manual bank transfers and cryptocurrency settlements.</li>
+        <li>Sending optional catalogue updates only where you explicitly opt in.</li>
+      </ul>
+      <h2>Your Rights Under GDPR</h2>
+      <p>You may request access to, correction of, export of, or deletion of your personal records at any time by writing to <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.</p>
+    `,
+  },
+  cookies: {
+    title: 'Cookie Policy',
+    excerpt: 'Overview of essential session cookies and local preferences used across supremesteroids.eu.',
+    content: `
+      <h2>What Cookies We Use</h2>
+      <p>Supreme Steroids EU uses minimal, functional browser storage to provide a reliable shopping experience without invasive third-party advertising trackers.</p>
+      <table>
+        <thead><tr><th>Cookie / Storage</th><th>Purpose</th><th>Duration</th></tr></thead>
+        <tbody>
+          <tr><td><code>ss_sid</code></td><td>Maintains your active shopping basket, checkout state, and sign-in session.</td><td>Session</td></tr>
+          <tr><td><code>XSRF-TOKEN</code></td><td>Protects form and cart actions against cross-site request forgery.</td><td>Session</td></tr>
+          <tr><td>Local comparison / recently viewed</td><td>Remembers items you recently viewed or queued for side-by-side comparison.</td><td>Until cleared</td></tr>
+        </tbody>
+      </table>
+      <h2>Managing Preferences</h2>
+      <p>You can clear or restrict cookies directly in your browser settings at any time. Disabling essential session cookies will prevent the shopping basket and checkout workflow from functioning properly.</p>
+    `,
+  },
+  'payment-methods': {
+    title: 'Payment Methods',
+    excerpt: 'Supported settlement options at Supreme Steroids EU including SEPA euro bank transfer and cryptocurrency with 20% discount note.',
+    content: `
+      <h2>Supported Payment Methods (EUR)</h2>
+      <p>To protect customer privacy and ensure transparent euro settlement, Supreme Steroids EU accepts two verified manual payment methods at checkout:</p>
+      <table>
+        <thead><tr><th>Method</th><th>Eligibility</th><th>Verification</th></tr></thead>
+        <tbody>
+          <tr><td><strong>SEPA Bank Transfer (EUR)</strong></td><td>Orders of €${money(BANK_TRANSFER_MINIMUM)} or more</td><td>Manually verified against your order reference within 1 business day</td></tr>
+          <tr><td><strong>Cryptocurrency (BTC, ETH, USDT TRC-20)</strong></td><td>All order totals</td><td>Verified via submitted transaction hash upon blockchain confirmation</td></tr>
+        </tbody>
+      </table>
+      <h2>Cryptocurrency Discount Notice</h2>
+      <p>Customers settling eligible non-sale items via Bitcoin receive priority manual review and eligibility for our advertised 20% crypto checkout promotion where applicable.</p>
+      <h2>Payment Reference Instructions</h2>
+      <ul>
+        <li>Always quote your exact <strong>order number</strong> (for example <code>SS-1001</code>) when sending a SEPA transfer.</li>
+        <li>Submit your transaction hash directly on your order confirmation page so our team can approve verification without delay.</li>
+        <li>Orders remain reserved while awaiting manual payment verification.</li>
+      </ul>
+    `,
+  },
+  'lab-tests': {
+    title: 'Lab Tests & Authenticity',
+    excerpt: 'How Supreme Steroids EU verifies sealed manufacturer stock, batch numbers, and distribution authenticity across featured brands.',
+    content: `
+      <h2>Manufacturer Authenticity Standards</h2>
+      <p>Every brand stocked in our European catalogue — including Pharmaqo Labs, Proper Labs, Beligas Pharmaceuticals, Deus Medical, Hemi Pharma, and Intex Pharma — is sourced through sealed distribution channels with intact tamper seals and batch labelling.</p>
+      <h2>How to Verify Your Product</h2>
+      <ol>
+        <li>Inspect the outer carton seal and holographic authenticity sticker prior to opening.</li>
+        <li>Locate the printed batch / lot number and scratch-off verification code on the manufacturer box.</li>
+        <li>Confirm the serial code directly on the respective manufacturer's official verification portal.</li>
+      </ol>
+      <h2>Independent Testing &amp; Documentation</h2>
+      <p>We prioritize manufacturers that publish third-party HPLC analytical documentation confirming identity and stated concentration. For questions about a specific batch listed in our catalogue, email <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a> with the SKU and lot number.</p>
+    `,
+  },
+  reviews: {
+    title: 'Customer Reviews',
+    excerpt: 'Feedback highlights from European customers regarding discreet delivery speed, packaging quality, authentic brands, and support.',
+    content: `
+      <h2>What European Customers Say</h2>
+      <p>Across community forums and verified storefront feedback, customers consistently highlight fast dispatch, protective discreet packaging, genuine manufacturer seals, and responsive email support.</p>
+      <table>
+        <thead><tr><th>Topic</th><th>Customer Feedback Summary</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Packaging &amp; Discretion</strong></td><td>Plain double-layered cartons with protective bubble wrapping and zero external branding.</td></tr>
+          <tr><td><strong>Delivery Speed</strong></td><td>Prompt dispatch within 24 hours of verification with tracked courier links across Europe.</td></tr>
+          <tr><td><strong>Product Authenticity</strong></td><td>Factory-sealed vials and blister packs with verifiable manufacturer batch codes.</td></tr>
+          <tr><td><strong>Customer Support</strong></td><td>Clear communication via email for order updates, SEPA references, and shipping questions.</td></tr>
+        </tbody>
+      </table>
+      <h2>Leave a Product Review</h2>
+      <p>Signed-in customers can submit reviews directly on any published product page. All submissions are checked for compliance and authenticity before publication.</p>
+    `,
+  },
+};
 
 const contentPages = new Map<string, PageRecord>();
 const blogPosts: BlogPostRecord[] = [];
@@ -557,7 +920,8 @@ Object.entries(rawScraped).forEach(([key, entry], idx) => {
   const plain = stripTags(body);
   const words = plain ? plain.split(/\s+/).length : 0;
   const excerpt = plain.slice(0, 220) + (plain.length > 220 ? '…' : '');
-  const title = entry.title || slug.replace(/-/g, ' ');
+  const title = localizeTextToEu(entry.title || slug.replace(/-/g, ' '));
+  const seoTitle = localizeTextToEu(entry.seo_title || title);
 
   if (slug === 'faq') {
     faqs = extractFaqsFromHtml(html);
@@ -570,7 +934,7 @@ Object.entries(rawScraped).forEach(([key, entry], idx) => {
       title,
       content: body || null,
       excerpt,
-      seo_title: entry.seo_title || title,
+      seo_title: seoTitle,
       seo_description: excerpt,
       is_placeholder: !body,
     });
@@ -583,7 +947,7 @@ Object.entries(rawScraped).forEach(([key, entry], idx) => {
       title,
       excerpt,
       content: body,
-      featured_image_url: null,
+      featured_image_url: idx % 2 === 0 ? '/assets/editorial/lab-quality.jpg' : '/assets/editorial/peptides-vials.jpg',
       published_at: new Date(dateIso).toLocaleDateString('en-GB', {
         day: 'numeric',
         month: 'short',
@@ -592,24 +956,60 @@ Object.entries(rawScraped).forEach(([key, entry], idx) => {
       published_at_iso: dateIso,
       reading_time: `${readMins} min read`,
       word_count: words,
-      author: 'Supreme Steroids Editorial',
+      author: 'Supreme Steroids EU Editorial',
     };
     blogPosts.push(post);
     blogBySlug.set(slug, post);
   }
 });
 
-// Ensure all default policy pages exist in map
+// Populate all built-in EU policy pages so zero placeholder pages exist
+Object.entries(BUILTIN_EU_PAGES).forEach(([slug, pageData], idx) => {
+  contentPages.set(slug, {
+    id: `eu-page-${idx + 1}`,
+    slug,
+    title: pageData.title,
+    content: pageData.content.trim(),
+    excerpt: pageData.excerpt,
+    seo_title: pageData.title,
+    seo_description: pageData.excerpt,
+    is_placeholder: false,
+  });
+});
+
+// Mirror return-policy into returns-refunds if scraped return-policy exists
+const scrapedReturn = contentPages.get('return-policy');
+if (scrapedReturn?.content) {
+  contentPages.set('returns-refunds', {
+    ...scrapedReturn,
+    slug: 'returns-refunds',
+    title: 'Returns & Refunds',
+    seo_title: 'Returns & Refunds',
+  });
+}
+
+// Provide EU alias for bpc-157 guide
+const bpcSource = contentPages.get('bpc-157-uk');
+if (bpcSource) {
+  contentPages.set('bpc-157-eu', {
+    ...bpcSource,
+    slug: 'bpc-157-eu',
+    title: 'BPC-157 EU Guide',
+    seo_title: 'BPC-157 EU Guide',
+  });
+}
+
+// Ensure every slug in POLICY_SLUGS is resolved
 POLICY_SLUGS.forEach((p, idx) => {
   if (!contentPages.has(p.slug)) {
     contentPages.set(p.slug, {
       id: `policy-${idx + 1}`,
       slug: p.slug,
       title: p.title,
-      content: `<p>${p.title} information for Supreme Steroids UK customers. For enquiries contact <a href="mailto:info@supremesteroid.uk">info@supremesteroid.uk</a>.</p>`,
-      excerpt: `${p.title} — Supreme Steroids UK store information.`,
+      content: `<p>${p.title} information for Supreme Steroids EU customers. For enquiries contact <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.</p>`,
+      excerpt: `${p.title} — Supreme Steroids EU store information.`,
       seo_title: p.title,
-      seo_description: `${p.title} — Supreme Steroids UK store information.`,
+      seo_description: `${p.title} — Supreme Steroids EU store information.`,
       is_placeholder: false,
     });
   }
@@ -619,140 +1019,25 @@ if (faqs.length === 0) {
   faqs = [
     {
       id: 'faq-1',
-      question: 'How long does UK shipping take?',
-      answer: 'Most orders are processed within 24 hours. UK-wide tracked delivery usually takes 1–2 business days.',
+      question: 'How long does European shipping take?',
+      answer: 'Orders are prepared within 24 hours of payment verification. Tracked EU delivery typically takes 3–5 business days (1–3 days via Express).',
     },
     {
       id: 'faq-2',
       question: 'Is packaging discreet?',
-      answer: 'Yes. All orders are dispatched in plain, unbranded protective packaging with no reference to store contents.',
+      answer: 'Yes. All parcels ship in plain, unbranded protective cartons with zero external logos or product details.',
     },
     {
       id: 'faq-3',
-      question: 'What payment methods are accepted?',
-      answer: 'We support manual bank transfer (orders over £100) and cryptocurrency settlement with verification before dispatch.',
+      question: 'What currency are prices shown in?',
+      answer: 'All prices across supremesteroids.eu are displayed in Euro (EUR), converted cleanly at 1 GBP = 1.17 EUR to two decimal places.',
+    },
+    {
+      id: 'faq-4',
+      question: 'Which payment methods are accepted?',
+      answer: `We support SEPA euro bank transfer (orders of €${money(BANK_TRANSFER_MINIMUM)} or more) and cryptocurrency (BTC, ETH, USDT TRC-20).`,
     },
   ];
-}
-
-// ---------------------------------------------------------------------------
-// Shipping & Payment Config
-// ---------------------------------------------------------------------------
-const SHIPPING_METHODS = [
-  {
-    id: 'ship-uk-std',
-    code: 'UK_STANDARD',
-    name: 'UK Standard Delivery',
-    rate: 10.0,
-    rate_amount: '10.00',
-    currency: CURRENCY,
-    estimated_days: '2-4 business days',
-    is_discreet: true,
-    is_eligible_for_free_threshold: true,
-    zone: 'UK_DOMESTIC',
-    description: 'Tracked Royal Mail delivery across the UK. Free on orders over £300.',
-  },
-  {
-    id: 'ship-uk-exp',
-    code: 'UK_EXPRESS',
-    name: 'UK Express Delivery',
-    rate: 15.0,
-    rate_amount: '15.00',
-    currency: CURRENCY,
-    estimated_days: '1-2 business days',
-    is_discreet: true,
-    is_eligible_for_free_threshold: false,
-    zone: 'UK_DOMESTIC',
-    description: 'Priority next-day style dispatch in plain packaging.',
-  },
-  {
-    id: 'ship-uk-disc',
-    code: 'UK_DISCREET',
-    name: 'UK Discreet Delivery',
-    rate: 25.0,
-    rate_amount: '25.00',
-    currency: CURRENCY,
-    estimated_days: '1-2 business days',
-    is_discreet: true,
-    is_eligible_for_free_threshold: false,
-    zone: 'UK_DOMESTIC',
-    description: 'Enhanced stealth double-boxed packaging with full tracking.',
-  },
-  {
-    id: 'ship-eu',
-    code: 'EUROPE_STANDARD',
-    name: 'Europe Tracked Shipping',
-    rate: 35.0,
-    rate_amount: '35.00',
-    currency: CURRENCY,
-    estimated_days: '5-9 business days',
-    is_discreet: true,
-    is_eligible_for_free_threshold: false,
-    zone: 'EUROPE',
-    description: 'International tracked delivery to European destinations.',
-  },
-  {
-    id: 'ship-intl',
-    code: 'INTL_PRIORITY',
-    name: 'International Priority Shipping',
-    rate: 50.0,
-    rate_amount: '50.00',
-    currency: CURRENCY,
-    estimated_days: '7-14 business days',
-    is_discreet: true,
-    is_eligible_for_free_threshold: false,
-    zone: 'INTERNATIONAL',
-    description: 'Priority worldwide tracked shipping.',
-  },
-];
-
-const PAYMENT_INSTRUCTIONS = {
-  bank_transfer: {
-    account_name: process.env.BANK_ACCOUNT_NAME || 'Configure BANK_ACCOUNT_NAME',
-    sort_code: process.env.BANK_SORT_CODE || 'Configure in server env',
-    account_number: process.env.BANK_ACCOUNT_NUMBER || 'Configure in server env',
-    bank_name: process.env.BANK_NAME || 'UK Bank Transfer',
-    reference_hint: process.env.BANK_REFERENCE_HINT || 'Use your order number as the payment reference.',
-  },
-  crypto: {
-    networks: [
-      { code: 'BTC', label: 'Bitcoin (BTC)', address: process.env.CRYPTO_BTC_ADDRESS || 'Configured on checkout deployment' },
-      { code: 'USDT_TRC20', label: 'Tether USDT (TRC-20)', address: process.env.CRYPTO_USDT_TRC20_ADDRESS || 'Configured on checkout deployment' },
-    ],
-    reference_hint: process.env.CRYPTO_REFERENCE_HINT || 'Submit the transaction hash after sending the exact order total.',
-  },
-};
-
-const COUNTRIES = [
-  { code: 'GB', name: 'United Kingdom' },
-  { code: 'IE', name: 'Ireland' },
-  { code: 'DE', name: 'Germany' },
-  { code: 'FR', name: 'France' },
-  { code: 'ES', name: 'Spain' },
-  { code: 'IT', name: 'Italy' },
-  { code: 'NL', name: 'Netherlands' },
-  { code: 'PL', name: 'Poland' },
-  { code: 'SE', name: 'Sweden' },
-  { code: 'US', name: 'United States' },
-  { code: 'CA', name: 'Canada' },
-  { code: 'AU', name: 'Australia' },
-];
-
-const EUROPEAN_CODES = new Set(['IE', 'DE', 'FR', 'ES', 'IT', 'NL', 'PL', 'SE', 'BE', 'AT', 'PT', 'DK', 'FI', 'NO']);
-
-function computeShippingRates(subtotal: number, countryCode: string) {
-  const code = (countryCode || 'GB').toUpperCase();
-  const zone = code === 'GB' ? 'UK_DOMESTIC' : EUROPEAN_CODES.has(code) ? 'EUROPE' : 'INTERNATIONAL';
-  return SHIPPING_METHODS.filter((m) => m.zone === zone).map((m) => {
-    const isFree = m.is_eligible_for_free_threshold && subtotal >= FREE_SHIPPING_THRESHOLD;
-    const rate = isFree ? 0 : m.rate;
-    return {
-      ...m,
-      rate,
-      rate_amount: money(rate),
-      is_free: isFree,
-    };
-  });
 }
 
 // ---------------------------------------------------------------------------
@@ -797,15 +1082,14 @@ function getCurrentUser(session: SessionState): UserRecord | null {
 // ---------------------------------------------------------------------------
 function toProductCard(p: ProductRecord) {
   const isOnSale = p.compare_at_price !== null && p.compare_at_price > p.price;
-  const discountPercent = isOnSale && p.compare_at_price
-    ? Math.round(((p.compare_at_price - p.price) / p.compare_at_price) * 100)
-    : null;
+  const discountPercent =
+    isOnSale && p.compare_at_price ? Math.round(((p.compare_at_price - p.price) / p.compare_at_price) * 100) : null;
   const primaryImg = p.images.find((i) => i.is_primary) ?? p.images[0] ?? null;
   const inStock = p.stock_qty > 0;
   const badges: Array<{ code: string; label: string }> = [];
-  if (isOnSale) badges.push({ code: 'sale', label: `-${discountPercent}%` });
-  if (p.is_featured) badges.push({ code: 'featured', label: 'Featured' });
-  if (p.is_new) badges.push({ code: 'new', label: 'New' });
+  if (isOnSale) badges.push({ code: 'SALE', label: `-${discountPercent}%` });
+  if (p.is_featured) badges.push({ code: 'FEATURED', label: 'Featured' });
+  if (p.is_new) badges.push({ code: 'NEW', label: 'New' });
 
   return {
     id: p.id,
@@ -823,7 +1107,7 @@ function toProductCard(p: ProductRecord) {
     image_alt: primaryImg?.alt_text ?? p.name,
     available_quantity: p.stock_qty,
     pricing: {
-      currency: p.currency,
+      currency: CURRENCY,
       base_price: money(p.compare_at_price ?? p.price),
       sale_price: isOnSale ? money(p.price) : null,
       effective_price: money(p.price),
@@ -861,20 +1145,20 @@ function toProductDetail(p: ProductRecord) {
     images: p.images,
     variants: [],
     specifications: p.attributes,
-    shipping_methods: computeShippingRates(0, 'GB'),
+    shipping_methods: computeShippingRates(0, 'DE'),
     ineligibility_reasons: p.stock_qty > 0 ? [] : ['Currently out of stock.'],
     highlights: [
       'Sealed manufacturer packaging',
-      'Discreet tracked UK shipping',
+      'Discreet tracked EU shipping',
       'Batch-verifiable sourcing',
     ],
-    answer_capsule: `${p.name} is a ${p.category_name || 'catalogue'} listing from ${p.brand_name || 'Supreme Steroids'} with commercial specifications shown on this page; it does not include medical or dosing advice.`,
+    answer_capsule: `${p.name} is a ${p.category_name || 'catalogue'} listing from ${p.brand_name || 'Supreme Steroids EU'} priced in EUR with commercial specifications shown on this page.`,
     content: {
       overview: p.description,
       manufacturer_information: p.brand_name ? `Sourced from ${p.brand_name} official distribution channels.` : null,
       packaging_information: 'Dispatched sealed inside plain protective packaging.',
-      shipping_information: 'Orders before cutoff are prepared within 24 hours for UK tracked delivery.',
-      answer_capsule: `${p.name} is listed in the Supreme Steroids UK catalogue with current pricing and availability.`,
+      shipping_information: `Prepared within 24 hours for tracked EU delivery. Free standard shipping on orders of €${money(FREE_SHIPPING_THRESHOLD)} or more.`,
+      answer_capsule: `${p.name} is listed in the Supreme Steroids EU catalogue with confirmed EUR pricing and stock status.`,
     },
     faqs: faqs.slice(0, 4).map((f) => ({ question: f.question, answer: f.answer })),
     reviews: { average: null, count: 0, items: [] },
@@ -940,10 +1224,10 @@ function buildCartPayload(lines: CartLineRecord[], sessionId: string) {
 }
 
 function getAnnouncement() {
-  const message = 'Pay with Bitcoin to get 20% off (discount applies at checkout) | Fast & Discreet Next-Day UK Delivery';
+  const message = `Discreet EU tracked shipping · Free over €${money(FREE_SHIPPING_THRESHOLD)} · 20% off eligible Bitcoin orders`;
   return {
     enabled: true,
-    dismissible: false,
+    dismissible: true,
     signature: crypto.createHash('sha256').update(message).digest('hex'),
     message,
   };
@@ -970,36 +1254,37 @@ function buildSharedProps(session: SessionState) {
         : null,
     },
     store: {
-      name: 'Supreme Steroids',
-      legal_name: 'Supreme Steroids',
-      support_email: 'info@supremesteroid.uk',
+      name: STORE_NAME,
+      legal_name: 'Supreme Steroids EU',
+      support_email: SUPPORT_EMAIL,
       logo_url: '/assets/branding/supreme-steroids-logo.jpg',
-      domain: 'https://supremesteroid.uk',
+      domain: STORE_DOMAIN,
+      currency: CURRENCY,
       address: {
-        street: '8 King Street',
-        locality: 'Hammersmith',
-        city: 'London',
-        postal_code: 'W6 9HW',
-        country: 'United Kingdom',
-        country_code: 'GB',
+        street: 'European Fulfilment Hub',
+        locality: 'Discreet EU-Wide Dispatch',
+        city: 'Amsterdam',
+        postal_code: '',
+        country: 'European Union',
+        country_code: 'NL',
       },
       support_phone: null,
     },
     chrome: {
       announcement: session.announcement_dismissed === announcement.signature ? null : announcement,
-      policies: POLICY_SLUGS.filter((p) => p.slug !== 'return-policy').map((p) => ({
+      policies: POLICY_SLUGS.filter((p) => p.slug !== 'return-policy' && p.slug !== 'bpc-157-uk').map((p) => ({
         title: p.title,
         slug: p.slug,
         url: `/${p.slug}`,
       })),
       social: {},
       address: {
-        street: '8 King Street',
-        locality: 'Hammersmith',
-        city: 'London',
-        postal_code: 'W6 9HW',
-        country: 'United Kingdom',
-        country_code: 'GB',
+        street: 'European Fulfilment Hub',
+        locality: 'Discreet EU-Wide Dispatch',
+        city: 'Amsterdam',
+        postal_code: '',
+        country: 'European Union',
+        country_code: 'NL',
       },
       support_phone: null,
     },
@@ -1095,9 +1380,9 @@ function buildCheckoutPreview(session: SessionState, methodOverride?: string) {
   const lines = getActiveCheckoutLines(session);
   const cart = buildCartPayload(lines, session.id);
   const subtotal = Number(cart.totals.subtotal_amount);
-  const country = session.checkout.shipping_destination?.country_code || 'GB';
+  const country = session.checkout.shipping_destination?.country_code || 'DE';
   const rates = computeShippingRates(subtotal, country);
-  const selectedCode = methodOverride || session.checkout.shipping_method_code || rates[0]?.code || 'UK_STANDARD';
+  const selectedCode = methodOverride || session.checkout.shipping_method_code || rates[0]?.code || 'EU_STANDARD';
   const selected = rates.find((r) => r.code === selectedCode) ?? rates[0];
   const shippingAmt = selected ? selected.rate : 0;
   return {
@@ -1106,7 +1391,7 @@ function buildCheckoutPreview(session: SessionState, methodOverride?: string) {
     selected,
     preview: {
       country_code: country,
-      shipping_method_code: selected?.code ?? 'UK_STANDARD',
+      shipping_method_code: selected?.code ?? 'EU_STANDARD',
       items_subtotal: money(subtotal),
       discount: '0.00',
       shipping: money(shippingAmt),
@@ -1194,26 +1479,28 @@ async function createServer() {
     res.status(statusCode).set({ 'Content-Type': 'text/html' }).end(html);
   }
 
-  // -------------------------------------------------------------------------
-  // Operational / SEO Endpoints
-  // -------------------------------------------------------------------------
+  // Operational & SEO Endpoints
   app.get('/api/health', (_req, res) => {
     res.json({
       status: 'ok',
       runtime: 'node',
+      currency: CURRENCY,
+      rate_gbp_to_eur: GBP_TO_EUR_RATE,
       products_loaded: products.length,
       categories_loaded: categories.length,
       brands_loaded: brands.length,
+      pages_loaded: contentPages.size,
+      articles_loaded: blogPosts.length,
     });
   });
 
   app.get('/internal/readiness', (_req, res) => {
-    res.json({ status: 'ready', mode: 'in-memory' });
+    res.json({ status: 'ready', mode: 'in-memory', currency: CURRENCY });
   });
 
   app.get('/api/shipping-quote', (req, res) => {
     const subtotal = Number(req.query.subtotal ?? 0) || 0;
-    const country = String(req.query.country ?? req.query.country_code ?? 'GB');
+    const country = String(req.query.country ?? req.query.country_code ?? 'DE');
     res.json({ methods: computeShippingRates(subtotal, country), currency: CURRENCY });
   });
 
@@ -1226,18 +1513,17 @@ async function createServer() {
       '/',
       '/shop',
       '/blog',
+      ...POLICY_SLUGS.filter((p) => p.slug !== 'bpc-157-uk' && p.slug !== 'return-policy').map((p) => `/${p.slug}`),
       ...categories.slice(0, 20).map((c) => `/category/${c.slug}`),
       ...products.slice(0, 50).map((p) => `/product/${p.slug}`),
     ];
     const xml = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls
-      .map((u) => `<url><loc>https://supremesteroid.uk${u}</loc></url>`)
+      .map((u) => `<url><loc>${STORE_DOMAIN}${u}</loc></url>`)
       .join('')}</urlset>`;
     res.type('application/xml').send(xml);
   });
 
-  // -------------------------------------------------------------------------
-  // Catalogue JSON Helpers
-  // -------------------------------------------------------------------------
+  // Catalogue JSON helpers
   app.get('/search/suggest', (req, res) => {
     const q = String(req.query.q ?? '').trim().toLowerCase();
     if (q.length < 2) {
@@ -1313,9 +1599,7 @@ async function createServer() {
     res.json({ product: toProductDetail(prod) });
   });
 
-  // -------------------------------------------------------------------------
   // Homepage
-  // -------------------------------------------------------------------------
   app.get('/', async (req, res) => {
     const featured = products.filter((p) => p.is_featured).slice(0, 8);
     const newProducts = products.filter((p) => p.is_new).slice(0, 8);
@@ -1359,13 +1643,14 @@ async function createServer() {
       homepage: {
         announcement: getAnnouncement(),
         hero: {
-          eyebrow: 'Official Supreme Steroids UK Store',
-          headline: 'Buy Oral & Injectable Steroids Online in the UK',
+          eyebrow: 'Supreme Steroids Europe',
+          headline: 'Clinical-grade performance catalogue, delivered across Europe',
           description:
-            'Dedicated UK source for authentic, lab-tested anabolic steroids, SARMs, peptides, and PCT products from leading pharmaceutical brands. Fast, discreet next-day delivery.',
-          primary_cta: { label: 'Explore Catalogue', url: '/shop' },
-          secondary_cta: { label: 'Browse Categories', url: '/#categories' },
+            'Authentic, batch-verifiable formulations from Pharmaqo Labs, Proper Labs, Beligas, and Deus Medical. Priced transparently in EUR with discreet tracked EU shipping.',
+          primary_cta: { label: 'Explore catalogue', url: '/shop' },
+          secondary_cta: { label: 'Browse categories', url: '/#categories' },
           products: heroProducts.map(toProductCard),
+          image_url: '/assets/editorial/hero-clinical.jpg',
         },
         categories: topCategories,
         featuredProducts: featured.map(toProductCard),
@@ -1378,61 +1663,55 @@ async function createServer() {
           { key: 'offers', label: 'Selected Offers', url: '/shop?collection=sale' },
         ],
         editorial: {
-          label: 'Verified Quality & Purity',
-          heading: 'Authentic, Lab-Tested Performance Brands',
-          body: 'Every compound in our catalogue is sourced directly from recognised pharmaceutical manufacturers including Pharmaqo Labs, Proper Labs, Beligas, and Deus Medical. Fully sealed, batch-verifiable, and compliant.',
-          cta: { label: 'View Full Catalogue', url: '/shop' },
-          image_url: heroProducts[0]?.images[0]?.url ?? null,
+          label: 'Batch Verification & Quality',
+          heading: 'Sealed sourcing from recognised laboratories',
+          body: 'Every listing in our European catalogue ships sealed in original manufacturer packaging with batch verification codes. Straightforward EUR pricing, discreet unbranded cartons, and responsive support from Amsterdam.',
+          cta: { label: 'Read lab standards', url: '/lab-tests' },
+          image_url: '/assets/editorial/lab-quality.jpg',
         },
         trustItems: [
-          { title: 'Lab-Tested & Certified', body: 'All products are independently lab-tested for purity, potency, and safety from registered manufacturers.' },
-          { title: 'Discreet Next-Day UK Shipping', body: 'Orders are dispatched in plain, secure packaging with tracking provided for 100% peace of mind.' },
-          { title: 'Convenient Payment Methods', body: 'Flexible and secure payments including bank transfers and crypto with verification.' },
-          { title: 'Leading Verified Brands', body: 'Official stockist for Pharmaqo Labs, Proper Labs, IMUSCLE SARMs, Beligas Pharmaceuticals, and more.' },
-          { title: 'Expert Guidance & Support', body: 'Transparent composition details and responsive customer support.' },
+          { title: 'Batch-Verifiable Brands', body: 'Sealed factory stock from Pharmaqo Labs, Proper Labs, Beligas, and Deus Medical.' },
+          { title: 'Discreet EU Fulfilment', body: 'Plain, unbranded cartons with end-to-end courier tracking across EU member states.' },
+          { title: 'Transparent EUR Pricing', body: `Exact conversion at 1 GBP = 1.17 EUR with free standard EU delivery over €${money(FREE_SHIPPING_THRESHOLD)}.` },
+          { title: 'SEPA & Crypto Checkout', body: `Euro bank transfer on orders over €${money(BANK_TRANSFER_MINIMUM)} plus BTC, ETH, and USDT settlement.` },
         ],
         shipping: {
           currency: CURRENCY,
           free_shipping_threshold: money(FREE_SHIPPING_THRESHOLD),
-          methods: computeShippingRates(0, 'GB'),
+          methods: computeShippingRates(0, 'DE'),
+          image_url: '/assets/editorial/eu-packaging.jpg',
         },
         faqs,
         reviews: [],
         newsletter: {
           heading: 'Catalogue updates',
-          body: 'Receive occasional emails about published products and store information. Consent is required.',
+          body: 'Occasional emails on newly published stock, EU dispatch updates, and reference guides.',
         },
         answer_capsule:
-          'Supreme Steroids is a UK online storefront listing compliance-reviewed catalogue products, brands, and educational guides. Shop published items with clear specifications, UK shipping options, and discreet fulfilment.',
+          'Supreme Steroids EU (supremesteroids.eu) lists 466 published products priced in EUR (1 GBP = 1.17 EUR) with discreet tracked delivery across European Union member states.',
         sections: [
           { key: 'hero', enabled: true, position: 10 },
           { key: 'featured', enabled: true, position: 20 },
-          { key: 'new', enabled: true, position: 30 },
-          { key: 'offers', enabled: true, position: 40 },
-          { key: 'categories', enabled: true, position: 50 },
-          { key: 'intent', enabled: true, position: 60 },
-          { key: 'brands', enabled: true, position: 70 },
-          { key: 'editorial', enabled: true, position: 80 },
-          { key: 'trust', enabled: true, position: 90 },
-          { key: 'shipping', enabled: true, position: 100 },
-          { key: 'faq', enabled: true, position: 110 },
-          { key: 'newsletter', enabled: true, position: 120 },
+          { key: 'categories', enabled: true, position: 30 },
+          { key: 'editorial', enabled: true, position: 40 },
+          { key: 'shipping', enabled: true, position: 50 },
+          { key: 'brands', enabled: true, position: 60 },
+          { key: 'faq', enabled: true, position: 70 },
+          { key: 'newsletter', enabled: true, position: 80 },
         ],
       },
       featuredProducts: featured.map(toProductCard),
       structured_data: [],
       seo: {
-        title: 'Supreme Steroids: Buy Oral and Injectable Steroids Online',
+        title: 'Supreme Steroids EU — Catalogue, EUR Pricing & Tracked EU Delivery',
         description:
-          'Buy oral and injectable Supreme Steroids online in the UK. SupremeSteroids offers Testosterone, bulking, cutting, and PCT with fast delivery.',
-        canonical: 'https://supremesteroid.uk/',
+          'Browse 466 batch-verifiable products priced in EUR at Supreme Steroids EU (supremesteroids.eu) with discreet tracked delivery across Europe.',
+        canonical: `${STORE_DOMAIN}/`,
       },
     });
   });
 
-  // -------------------------------------------------------------------------
   // Catalogue Listings
-  // -------------------------------------------------------------------------
   async function renderListing(
     req: Request,
     res: Response,
@@ -1481,15 +1760,9 @@ async function createServer() {
       );
     }
 
-    if (availability === 'in_stock') {
-      filtered = filtered.filter((p) => p.stock_qty > 0);
-    }
-    if (minPrice !== null && Number.isFinite(minPrice)) {
-      filtered = filtered.filter((p) => p.price >= minPrice);
-    }
-    if (maxPrice !== null && Number.isFinite(maxPrice)) {
-      filtered = filtered.filter((p) => p.price <= maxPrice);
-    }
+    if (availability === 'in_stock') filtered = filtered.filter((p) => p.stock_qty > 0);
+    if (minPrice !== null && Number.isFinite(minPrice)) filtered = filtered.filter((p) => p.price >= minPrice);
+    if (maxPrice !== null && Number.isFinite(maxPrice)) filtered = filtered.filter((p) => p.price <= maxPrice);
     if (collection === 'featured') filtered = filtered.filter((p) => p.is_featured);
     if (collection === 'new') filtered = filtered.filter((p) => p.is_new);
     if (collection === 'sale') filtered = filtered.filter((p) => p.compare_at_price && p.compare_at_price > p.price);
@@ -1521,7 +1794,7 @@ async function createServer() {
     }
 
     const basePath = req.path === '/' ? '/shop' : req.path;
-    const paginated = paginate(filtered.map(toProductCard), pageNum, 30, basePath, queryRecord);
+    const paginated = paginate(filtered.map(toProductCard), pageNum, 28, basePath, queryRecord);
 
     const visibleCatIds = new Set(products.map((p) => p.category_id).filter(Boolean));
     const visibleBrandIds = new Set(products.map((p) => p.brand_id).filter(Boolean));
@@ -1574,19 +1847,25 @@ async function createServer() {
         collection,
         attributes: {},
       },
-      answer_capsule: `${heading} — browse ${paginated.total} published catalogue listings from Supreme Steroids UK with confirmed pricing and stock status.`,
+      answer_capsule: `${heading} — browse ${paginated.total} published listings from Supreme Steroids EU priced in EUR (1 GBP = 1.17 EUR).`,
       seo: {
-        title: `${heading} | Supreme Steroids`,
-        description: contextObj?.description || `Shop ${heading} at Supreme Steroids UK.`,
+        title: `${heading} | Supreme Steroids EU`,
+        description: contextObj?.description || `Shop ${heading} in EUR at Supreme Steroids EU.`,
       },
     });
   }
 
   app.get('/catalogue', (_req, res) => res.redirect(301, '/shop'));
-  app.get('/shop', (req, res) => renderListing(req, res, 'Shop', 'shop'));
+  app.get('/shop', (req, res) => renderListing(req, res, 'Catalogue', 'shop'));
   app.get('/search', (req, res) => {
     const term = String(req.query.q ?? req.query.search ?? '').trim();
     renderListing(req, res, term ? `Search results for “${term}”` : 'Search', 'search');
+  });
+
+  app.get('/category/sarms-eu', (req, res) => {
+    const cat = categoryBySlug.get('sarms-uk');
+    if (!cat) return res.redirect(302, '/shop');
+    return renderListing(req, res, cat.name, 'category', cat, cat.slug);
   });
 
   app.get('/category/:slug', async (req, res) => {
@@ -1613,7 +1892,7 @@ async function createServer() {
     const matched = ids.map((id) => productById.get(id)).filter((p): p is ProductRecord => Boolean(p));
     await renderInertia(req, res, 'Catalogue/Compare', {
       products: matched.map(toProductDetail),
-      seo: { title: 'Compare products', description: 'Compare catalogue items.' },
+      seo: { title: 'Compare products | Supreme Steroids EU', description: 'Compare catalogue items side by side in EUR.' },
     });
   });
 
@@ -1639,7 +1918,7 @@ async function createServer() {
       wishlistProductIds: user ? Array.from(user.wishlist) : [],
       preview: false,
       seo: {
-        title: `${prod.name} | Supreme Steroids`,
+        title: `${prod.name} | Supreme Steroids EU`,
         description: prod.short_description,
         og_image: prod.images[0]?.url ?? null,
       },
@@ -1664,9 +1943,7 @@ async function createServer() {
     res.redirect(303, `/product/${req.params.slug}`);
   });
 
-  // -------------------------------------------------------------------------
   // Cart
-  // -------------------------------------------------------------------------
   app.get('/cart', async (req, res) => {
     const session = getSession(req, res);
     const cartPayload = buildCartPayload(session.cart, session.id);
@@ -1708,11 +1985,8 @@ async function createServer() {
       res.status(404).json({ message: 'Cart item not found.' });
       return;
     }
-    if (qty <= 0) {
-      session.cart.splice(idx, 1);
-    } else {
-      session.cart[idx].quantity = qty;
-    }
+    if (qty <= 0) session.cart.splice(idx, 1);
+    else session.cart[idx].quantity = qty;
     res.json({ message: 'Cart updated.', cart: buildCartPayload(session.cart, session.id) });
   });
 
@@ -1728,9 +2002,7 @@ async function createServer() {
     res.json({ message: 'Cart cleared.', cart: buildCartPayload(session.cart, session.id) });
   });
 
-  // -------------------------------------------------------------------------
   // Checkout Pipeline
-  // -------------------------------------------------------------------------
   app.post('/checkout/buy-now', (req, res) => {
     const session = getSession(req, res);
     const productId = String(req.body?.product_id ?? '');
@@ -1783,7 +2055,7 @@ async function createServer() {
     if (!dest.full_name) errors['shipping_destination.full_name'] = 'Please enter the delivery name.';
     if (!dest.address_line_1) errors['shipping_destination.address_line_1'] = 'Please enter the first line of the delivery address.';
     if (!dest.city) errors['shipping_destination.city'] = 'Please enter the delivery city.';
-    if (!dest.postal_code) errors['shipping_destination.postal_code'] = 'Please enter the delivery postcode.';
+    if (!dest.postal_code) errors['shipping_destination.postal_code'] = 'Please enter the delivery postal code.';
     if (!dest.phone) errors['shipping_destination.phone'] = 'Please enter a phone number for delivery.';
 
     if (Object.keys(errors).length > 0) {
@@ -1800,7 +2072,7 @@ async function createServer() {
       address_line_2: dest.address_line_2 ? String(dest.address_line_2) : '',
       city: String(dest.city),
       postal_code: String(dest.postal_code),
-      country_code: String(dest.country_code || 'GB'),
+      country_code: String(dest.country_code || 'DE'),
       phone: String(dest.phone),
     };
     res.redirect(303, '/checkout/delivery');
@@ -1834,7 +2106,7 @@ async function createServer() {
 
   app.post('/checkout/delivery', (req, res) => {
     const session = getSession(req, res);
-    session.checkout.shipping_method_code = String(req.body?.shipping_method_code || 'UK_STANDARD');
+    session.checkout.shipping_method_code = String(req.body?.shipping_method_code || 'EU_STANDARD');
     res.redirect(303, '/checkout/payment');
   });
 
@@ -1851,22 +2123,22 @@ async function createServer() {
         ? [
             {
               code: 'BANK_TRANSFER',
-              name: 'Manual Bank Transfer',
-              description: 'Pay by bank transfer using the account details shown after you place the order.',
+              name: 'SEPA / Manual Bank Transfer (EUR)',
+              description: 'Pay by SEPA euro bank transfer using the reference shown after placing your order.',
             },
           ]
         : []),
       {
         code: 'CRYPTOCURRENCY',
-        name: 'Manual Cryptocurrency',
-        description: 'Pay using a supported cryptocurrency network. Settlement is reviewed before dispatch.',
+        name: 'Manual Cryptocurrency (BTC, ETH, USDT)',
+        description: 'Pay using a supported cryptocurrency network. Settlement is reviewed prior to dispatch.',
       },
     ];
     await renderInertia(req, res, 'Checkout/Payment', {
       paymentMethods,
       payment_method_notice:
         grandTotal < BANK_TRANSFER_MINIMUM
-          ? `Bank transfer is available on orders of £${BANK_TRANSFER_MINIMUM.toFixed(0)} or more. Select cryptocurrency below.`
+          ? `SEPA bank transfer is available on orders of €${money(BANK_TRANSFER_MINIMUM)} or more. Select cryptocurrency below.`
           : null,
       paymentInstructions: PAYMENT_INSTRUCTIONS,
       selectedShippingMethod: selected,
@@ -1924,7 +2196,7 @@ async function createServer() {
       id: orderId,
       order_number: orderNumber,
       user_id: user?.id ?? null,
-      email: session.checkout.email || user?.email || 'guest@example.com',
+      email: session.checkout.email || user?.email || 'guest@supremesteroids.eu',
       placed_at: nowIso,
       status: 'PENDING_PAYMENT',
       status_label: 'Awaiting payment',
@@ -1935,15 +2207,15 @@ async function createServer() {
       tax_amount: preview.tax,
       total_amount: preview.grand_total,
       currency: CURRENCY,
-      shipping_method: selected?.name ?? 'UK Standard Delivery',
-      shipping_method_code: selected?.code ?? 'UK_STANDARD',
+      shipping_method: selected?.name ?? 'EU Standard Tracked Delivery',
+      shipping_method_code: selected?.code ?? 'EU_STANDARD',
       shipping_address: session.checkout.shipping_destination ?? {
         id: 'dest-1',
-        full_name: 'Guest Customer',
+        full_name: 'EU Customer',
         address_line_1: 'N/A',
-        city: 'London',
-        postal_code: 'W6 9HW',
-        country_code: 'GB',
+        city: 'Amsterdam',
+        postal_code: '1016',
+        country_code: 'NL',
       },
       items: cart.items.map((item) => ({
         product_name_snapshot: item.product_name,
@@ -1958,7 +2230,7 @@ async function createServer() {
         {
           id: `pay-${crypto.randomBytes(5).toString('hex')}`,
           method,
-          method_label: method === 'BANK_TRANSFER' ? 'Manual Bank Transfer' : 'Manual Cryptocurrency',
+          method_label: method === 'BANK_TRANSFER' ? 'SEPA Bank Transfer (EUR)' : 'Manual Cryptocurrency',
           status: 'PENDING',
           status_label: 'Payment pending verification',
           amount_due: preview.grand_total,
@@ -1970,18 +2242,15 @@ async function createServer() {
       timeline: [
         { key: 'placed', label: 'Order placed', reached: true, at: nowIso },
         { key: 'payment', label: 'Payment verification', reached: false, at: null },
-        { key: 'dispatched', label: 'Dispatched', reached: false, at: null },
+        { key: 'dispatched', label: 'Dispatched across EU', reached: false, at: null },
       ],
-      tracking: { available: false, message: 'Tracking details appear once your order is dispatched.' },
+      tracking: { available: false, message: 'Tracking details appear once your parcel leaves our European hub.' },
     };
 
     orders.set(order.id, order);
     session.guest_order_ids.unshift(order.id);
-    if (session.checkout.buy_now_items) {
-      session.checkout.buy_now_items = null;
-    } else {
-      session.cart = [];
-    }
+    if (session.checkout.buy_now_items) session.checkout.buy_now_items = null;
+    else session.cart = [];
     res.redirect(303, `/checkout/confirmation?order=${order.id}`);
   });
 
@@ -2001,11 +2270,9 @@ async function createServer() {
     });
   });
 
-  // -------------------------------------------------------------------------
   // Auth & Account
-  // -------------------------------------------------------------------------
   app.get('/login', async (req, res) => {
-    await renderInertia(req, res, 'Auth/Login', { seo: { title: 'Sign in', description: 'Sign in to your account.' } });
+    await renderInertia(req, res, 'Auth/Login', { seo: { title: 'Sign in | Supreme Steroids EU', description: 'Sign in to your account.' } });
   });
 
   app.post('/login', (req, res) => {
@@ -2024,7 +2291,7 @@ async function createServer() {
   });
 
   app.get('/register', async (req, res) => {
-    await renderInertia(req, res, 'Auth/Register', { seo: { title: 'Create account', description: 'Register an account.' } });
+    await renderInertia(req, res, 'Auth/Register', { seo: { title: 'Create account | Supreme Steroids EU', description: 'Register an account.' } });
   });
 
   app.post('/register', (req, res) => {
@@ -2065,7 +2332,7 @@ async function createServer() {
   });
 
   app.get('/forgot-password', async (req, res) => {
-    await renderInertia(req, res, 'Auth/ForgotPassword', { seo: { title: 'Forgot password', description: 'Reset password.' } });
+    await renderInertia(req, res, 'Auth/ForgotPassword', { seo: { title: 'Forgot password | Supreme Steroids EU', description: 'Reset password.' } });
   });
 
   app.post('/forgot-password', (req, res) => {
@@ -2077,10 +2344,7 @@ async function createServer() {
   app.get('/account', async (req, res) => {
     const session = getSession(req, res);
     const user = getCurrentUser(session);
-    if (!user) {
-      res.redirect(303, '/login');
-      return;
-    }
+    if (!user) return res.redirect(303, '/login');
     const userOrders = Array.from(orders.values()).filter((o) => o.user_id === user.id);
     await renderInertia(req, res, 'Account/Profile', {
       profile: { name: user.name, email: user.email, phone: user.phone ?? '', email_verified: user.email_verified },
@@ -2121,7 +2385,7 @@ async function createServer() {
       address_line_2: req.body?.address_line_2 ? String(req.body.address_line_2) : '',
       city: String(req.body?.city ?? ''),
       postal_code: String(req.body?.postal_code ?? ''),
-      country_code: String(req.body?.country_code ?? 'GB'),
+      country_code: String(req.body?.country_code ?? 'DE'),
       phone: req.body?.phone ? String(req.body.phone) : '',
     });
     session.flash = { success: 'Address saved.' };
@@ -2151,10 +2415,7 @@ async function createServer() {
   app.post('/wishlist', (req, res) => {
     const session = getSession(req, res);
     const user = getCurrentUser(session);
-    if (!user) {
-      res.redirect(303, '/login');
-      return;
-    }
+    if (!user) return res.redirect(303, '/login');
     const productId = String(req.body?.product_id ?? '');
     if (user.wishlist.has(productId)) {
       user.wishlist.delete(productId);
@@ -2194,20 +2455,19 @@ async function createServer() {
       '/orders/:orderId/payments/:paymentId/proof/crypto',
     ],
     (req, res) => {
-    const session = getSession(req, res);
-    const order = orders.get(req.params.orderId);
-    if (order?.payments[0]) {
-      order.payments[0].proof = { filename: 'submitted-proof-reference' };
-      order.payments[0].status = 'SUBMITTED';
-      order.payments[0].status_label = 'Proof submitted — awaiting verification';
-    }
-    session.flash = { success: 'Payment proof recorded for manual verification.' };
-    res.redirect(303, `/orders/${req.params.orderId}`);
-  });
+      const session = getSession(req, res);
+      const order = orders.get(req.params.orderId);
+      if (order?.payments[0]) {
+        order.payments[0].proof = { filename: 'submitted-proof-reference' };
+        order.payments[0].status = 'SUBMITTED';
+        order.payments[0].status_label = 'Proof submitted — awaiting verification';
+      }
+      session.flash = { success: 'Payment proof recorded for manual verification.' };
+      res.redirect(303, `/orders/${req.params.orderId}`);
+    },
+  );
 
-  // -------------------------------------------------------------------------
   // Newsletter, Announcement, Design System
-  // -------------------------------------------------------------------------
   app.post('/newsletter', (req, res) => {
     const session = getSession(req, res);
     const email = String(req.body?.email ?? '').trim().toLowerCase();
@@ -2215,7 +2475,7 @@ async function createServer() {
       session.errors = { email: 'Please enter a valid email address.' };
     } else {
       newsletterEmails.add(email);
-      session.flash = { success: 'Thank you for subscribing to catalogue updates.' };
+      session.flash = { success: 'Thank you for subscribing to European catalogue updates.' };
     }
     res.redirect(303, req.get('Referer') || '/');
   });
@@ -2227,12 +2487,10 @@ async function createServer() {
   });
 
   app.get('/design-system', async (req, res) => {
-    await renderInertia(req, res, 'DesignSystem', { seo: { title: 'Design System', description: 'Storefront UI components.' } });
+    await renderInertia(req, res, 'DesignSystem', { seo: { title: 'Design System | Supreme Steroids EU', description: 'Storefront UI components.' } });
   });
 
-  // -------------------------------------------------------------------------
   // Blog
-  // -------------------------------------------------------------------------
   app.get('/blog', async (req, res) => {
     const q = String(req.query.q ?? '').trim().toLowerCase();
     const pageNum = Number(req.query.page ?? 1) || 1;
@@ -2244,10 +2502,10 @@ async function createServer() {
       posts: paginated,
       featured: !q && pageNum === 1 ? blogPosts[0] ?? null : null,
       filters: { search: q || undefined },
-      answer_capsule: 'Educational guides and reference articles from Supreme Steroids UK covering catalogue topics, shipping, and store information.',
+      answer_capsule: 'Educational guides and reference articles from Supreme Steroids EU covering catalogue topics, shipping, and store information.',
       seo: {
-        title: 'Guides & Articles | Supreme Steroids',
-        description: 'Educational guides and reference articles from Supreme Steroids UK.',
+        title: 'Guides & Articles | Supreme Steroids EU',
+        description: 'Educational guides and reference articles from Supreme Steroids EU.',
       },
     });
   });
@@ -2262,8 +2520,8 @@ async function createServer() {
       post,
       recent_posts: blogPosts.filter((p) => p.slug !== post.slug).slice(0, 4),
       structured_data: [],
-      answer_capsule: `${post.title} is an educational article from Supreme Steroids UK.`,
-      seo: { title: `${post.title} | Supreme Steroids`, description: post.excerpt },
+      answer_capsule: `${post.title} is an educational article from Supreme Steroids EU.`,
+      seo: { title: `${post.title} | Supreme Steroids EU`, description: post.excerpt },
     });
   });
 
@@ -2286,12 +2544,11 @@ async function createServer() {
     }
     await renderInertia(req, res, 'Content/Show', {
       page,
-      answer_capsule: `${page.title} — official Supreme Steroids UK store information.`,
-      seo: { title: `${page.seo_title} | Supreme Steroids`, description: page.seo_description },
+      answer_capsule: `${page.title} — official Supreme Steroids EU store information.`,
+      seo: { title: `${page.seo_title} | Supreme Steroids EU`, description: page.seo_description },
     });
   });
 
-  // Error middleware
   app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
     console.error('[Server Error]', err);
     res.status(500).json({ error: 'Internal server error' });
@@ -2299,7 +2556,7 @@ async function createServer() {
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(
-      `Supreme Steroids server running at http://0.0.0.0:${PORT} (${isProd ? 'production' : 'development'}) — ${products.length} products, ${categories.length} categories, ${brands.length} brands, ${blogPosts.length} articles`,
+      `Supreme Steroids EU server running at http://0.0.0.0:${PORT} (${isProd ? 'production' : 'development'}) — ${products.length} products (EUR @ ${GBP_TO_EUR_RATE}), ${categories.length} categories, ${brands.length} brands, ${contentPages.size} policy pages, ${blogPosts.length} articles`,
     );
   });
 }

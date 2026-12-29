@@ -54,16 +54,13 @@ export default function BlogIndex({
           <span className="font-medium text-slate-900">Articles & Education</span>
         </nav>
 
-        <div className="mb-8 overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 p-8 text-white shadow-xl sm:p-10">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-500/20 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-blue-300">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden />
-            Articles
-          </span>
-          <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
-            Guides & Research
+        <header className="mb-8 rounded-2xl border border-slate-200 bg-white p-7 sm:p-10">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">Editorial &amp; Research</p>
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+            Guides &amp; Reference Library
           </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300">
-            Educational articles, compound guides, and reference reading from the Supreme Steroids UK storefront.
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
+            Compound guides, cycle literacy, and EU shipping documentation published by Supreme Steroids EU.
           </p>
 
           <form onSubmit={handleSearch} className="mt-6 flex max-w-md items-center gap-2">
@@ -74,17 +71,17 @@ export default function BlogIndex({
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search articles & topics..."
-                className="w-full rounded-xl border border-white/15 bg-white/10 py-3 pl-10 pr-4 text-sm text-white placeholder-slate-400 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                className="field h-11 pl-10"
               />
             </div>
             <button
               type="submit"
-              className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow hover:bg-blue-500 transition-colors"
+              className="h-11 rounded-lg bg-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
             >
               Search
             </button>
           </form>
-        </div>
+        </header>
 
         {answer_capsule ? (
           <div className="mb-8">
@@ -98,11 +95,12 @@ export default function BlogIndex({
             <div className="grid lg:grid-cols-12">
               <div className="relative aspect-[16/10] bg-slate-100 lg:col-span-7 lg:aspect-auto">
                 <img
-                  src={featured.featured_image_url || 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=800&auto=format&fit=crop&q=80'}
+                  src={featured.featured_image_url || '/assets/editorial/lab-quality.jpg'}
                   alt={featured.title}
+                  referrerPolicy="no-referrer"
                   className="h-full w-full object-cover"
                 />
-                <span className="absolute left-4 top-4 rounded-full bg-blue-600 px-3 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-sm">
+                <span className="absolute left-4 top-4 rounded-md bg-white/95 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-brand shadow-xs">
                   Featured Guide
                 </span>
               </div>
@@ -176,8 +174,9 @@ export default function BlogIndex({
               >
                 <Link href={`/blog/${post.slug}`} prefetch="hover" cacheFor="2m" className="relative aspect-[16/10] overflow-hidden bg-slate-100">
                   <img
-                    src={post.featured_image_url || 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=800&auto=format&fit=crop&q=80'}
+                    src={post.featured_image_url || '/assets/editorial/lab-quality.jpg'}
                     alt={post.title}
+                    referrerPolicy="no-referrer"
                     className="h-full w-full object-cover"
                   />
                   <div className="absolute bottom-3 left-3 flex items-center gap-2 rounded-lg bg-slate-900/80 px-2.5 py-1 text-xs font-medium text-white backdrop-blur">

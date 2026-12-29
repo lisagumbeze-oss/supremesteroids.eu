@@ -144,7 +144,7 @@ export default function CheckoutIndex({
     shipping: checkoutPreview?.shipping,
     tax: checkoutPreview?.tax ?? cart?.totals?.tax_amount,
     grand_total: checkoutPreview?.grand_total ?? cart?.totals?.grand_total_amount ?? '0.00',
-    currency: checkoutPreview?.currency ?? cart?.totals?.currency ?? 'GBP',
+    currency: checkoutPreview?.currency ?? cart?.totals?.currency ?? 'EUR',
   };
 
   const showAddressFields = mode === 'new' || addresses.length === 0;
@@ -332,7 +332,7 @@ export default function CheckoutIndex({
                   value={form.data.shipping_destination.country_code}
                   onChange={(event) => form.setData('shipping_destination', { ...form.data.shipping_destination, country_code: event.target.value })}
                 >
-                  {(countries.length > 0 ? countries : [{ code: 'GB', name: 'United Kingdom' }]).map((country) => (
+                  {(countries.length > 0 ? countries : [{ code: 'DE', name: 'Germany' }]).map((country) => (
                     <option key={country.code} value={country.code}>
                       {country.name}
                     </option>

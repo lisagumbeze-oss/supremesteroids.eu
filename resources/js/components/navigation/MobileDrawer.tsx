@@ -141,8 +141,8 @@ export function MobileDrawer({
             <Link href="/account/wishlist" className="block min-h-11 rounded-lg px-3 py-2 text-slate-900 transition-colors hover:bg-slate-50" onClick={onClose}>
               Wishlist
             </Link>
-            <Link href="/contact" className="block min-h-11 rounded-lg px-3 py-2 text-slate-900 transition-colors hover:bg-slate-50" onClick={onClose}>
-              Contact
+            <Link href="/contact-us" className="block min-h-11 rounded-lg px-3 py-2 text-slate-900 transition-colors hover:bg-slate-50" onClick={onClose}>
+              Contact Us
             </Link>
             {policies.length > 0 ? (
               <details>

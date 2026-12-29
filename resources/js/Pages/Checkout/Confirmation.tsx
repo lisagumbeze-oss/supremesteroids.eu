@@ -51,7 +51,7 @@ export default function CheckoutConfirmation({
 }) {
   const payment = order.payments?.[0];
   const paid = payment?.status === 'PAID';
-  const currency = order.currency ?? payment?.currency ?? 'GBP';
+  const currency = order.currency ?? payment?.currency ?? 'EUR';
   const paymentStatusLabel = paid
     ? (payment?.status_label ?? 'Payment approved')
     : 'Payment pending verification';
@@ -72,7 +72,7 @@ export default function CheckoutConfirmation({
         <h1 className="mt-2 text-3xl font-semibold text-slate-900 print:text-black">Thank you</h1>
         <p className="mt-3 text-slate-500 print:text-neutral-700">
           Order {order.order_number}
-          {order.placed_at ? ` · ${new Date(order.placed_at).toLocaleDateString('en-GB')}` : ''}
+          {order.placed_at ? ` · ${new Date(order.placed_at).toLocaleDateString('en-IE')}` : ''}
         </p>
         <p id="payment-status" className="mt-2 text-sm text-blue-600 print:text-black" role="status">
           {paymentStatusLabel}

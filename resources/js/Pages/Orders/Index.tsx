@@ -33,11 +33,11 @@ export default function OrdersIndex({ orders }: { orders: Paginated<Order> }) {
               <div>
                 <p className="font-semibold text-slate-900">{order.order_number}</p>
                 <p className="mt-1 text-sm text-slate-500">
-                  {order.placed_at ? new Date(order.placed_at).toLocaleDateString('en-GB') : ''}
+                  {order.placed_at ? new Date(order.placed_at).toLocaleDateString('en-IE') : ''}
                   {order.status_label ? ` · ${order.status_label}` : ''}
                   {order.payment?.status_label ? ` · ${order.payment.status_label}` : ''}
                 </p>
-                <p className="mt-1 text-sm text-slate-800">{formatMoney(order.total_amount, order.currency ?? 'GBP')}</p>
+                <p className="mt-1 text-sm text-slate-800">{formatMoney(order.total_amount, order.currency ?? 'EUR')}</p>
               </div>
               <Link href={`/account/orders/${order.id}`} className="inline-flex min-h-11 items-center text-sm text-blue-600">
                 View order

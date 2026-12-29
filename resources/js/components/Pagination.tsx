@@ -37,7 +37,7 @@ export function Pagination({ pager }: { pager: Paginated<unknown> }) {
         {typeof pager.total === 'number' ? (
           <>
             <span className="mx-2 text-slate-300">·</span>
-            {pager.total.toLocaleString('en-GB')} products
+            {pager.total.toLocaleString('en-IE')} products
           </>
         ) : null}
       </p>

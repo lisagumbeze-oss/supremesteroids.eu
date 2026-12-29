@@ -1,33 +1,27 @@
 import StorefrontLayout from '../Layouts/StorefrontLayout';
-import { Head } from '@inertiajs/react';
-import { ApprovedReviews } from '@/components/home/ApprovedReviews';
+import { Head, Link } from '@inertiajs/react';
+import { useState } from 'react';
 import { BrandShowcase } from '@/components/home/BrandShowcase';
 import { CategoryShowcase } from '@/components/home/CategoryShowcase';
 import { EditorialFeature } from '@/components/home/EditorialFeature';
 import { FaqSection } from '@/components/home/FaqSection';
 import { HeroSection } from '@/components/home/HeroSection';
-import { IntentDiscovery } from '@/components/home/IntentDiscovery';
 import { NewsletterSignup } from '@/components/home/NewsletterSignup';
-import { ProductRail } from '@/components/home/ProductRail';
 import { ShippingInformation } from '@/components/home/ShippingInformation';
-import { TrustGrid } from '@/components/home/TrustGrid';
-import { HomeEditorialContent } from '@/components/home/HomeEditorialContent';
-import { AnswerCapsule } from '@/components/seo/AnswerCapsule';
+import { ProductCard } from '@/components/ProductCard';
 import type { HomepagePayload, ProductCard as ProductCardType, SeoProps } from '@/types';
+
+type TabKey = 'featured' | 'new' | 'offers';
 
 const DEFAULT_SECTIONS = [
   { key: 'hero', enabled: true, position: 10 },
   { key: 'featured', enabled: true, position: 20 },
-  { key: 'new', enabled: true, position: 30 },
-  { key: 'offers', enabled: true, position: 40 },
-  { key: 'categories', enabled: true, position: 50 },
-  { key: 'intent', enabled: true, position: 60 },
-  { key: 'brands', enabled: true, position: 70 },
-  { key: 'editorial', enabled: true, position: 80 },
-  { key: 'trust', enabled: true, position: 90 },
-  { key: 'shipping', enabled: true, position: 100 },
-  { key: 'faq', enabled: true, position: 110 },
-  { key: 'newsletter', enabled: true, position: 120 },
+  { key: 'categories', enabled: true, position: 30 },
+  { key: 'editorial', enabled: true, position: 40 },
+  { key: 'shipping', enabled: true, position: 50 },
+  { key: 'brands', enabled: true, position: 60 },
+  { key: 'faq', enabled: true, position: 70 },
+  { key: 'newsletter', enabled: true, position: 80 },
 ];
 
 export default function Home({
@@ -41,12 +35,14 @@ export default function Home({
   structured_data?: Array<Record<string, unknown>>;
   seo?: SeoProps;
 }) {
+  const [activeTab, setActiveTab] = useState<TabKey>('featured');
+
   const data = homepage ?? {
     hero: {
-      eyebrow: 'Official store',
-      headline: 'Buy oral and injectable products online',
-      description: 'Lab-tested products with next-day UK delivery options and clear product information before you check out.',
-      primary_cta: { label: 'Shop now', url: '/shop' },
+      eyebrow: 'European Storefront · EUR',
+      headline: 'Clinical-grade performance compounds, shipped across Europe',
+      description: 'Lab-tested oral, injectable, peptide, and PCT essentials priced transparently in EUR with discreet tracked EU delivery.',
+      primary_cta: { label: 'Explore catalogue', url: '/shop' },
       secondary_cta: { label: 'Browse categories', url: '/#categories' },
       products: featuredProducts.slice(0, 3),
     },
@@ -58,15 +54,23 @@ export default function Home({
     intent: [],
     editorial: null,
     trustItems: [],
-    shipping: { currency: 'GBP', free_shipping_threshold: '300.00', methods: [] },
+    shipping: { currency: 'EUR', free_shipping_threshold: '351.00', methods: [] },
     faqs: [],
     newsletter: null,
     answer_capsule: null,
     sections: DEFAULT_SECTIONS,
   };
 
+  const tabItems: Array<{ key: TabKey; label: string; count: number; products: ProductCardType[]; href: string }> = [
+    { key: 'featured' as const, label: 'Featured', count: data.featuredProducts.length, products: data.featuredProducts, href: '/shop?collection=featured' },
+    { key: 'new' as const, label: 'New Arrivals', count: data.newProducts.length, products: data.newProducts, href: '/shop?collection=new' },
+    { key: 'offers' as const, label: 'On Offer', count: data.saleProducts.length, products: data.saleProducts, href: '/shop?on_sale=1' },
+  ].filter((t) => t.products.length > 0);
+
+  const currentTab = tabItems.find((t) => t.key === activeTab) ?? tabItems[0];
+
   const sections = (data.sections?.length ? data.sections : DEFAULT_SECTIONS)
-    .filter((section) => section.enabled)
+    .filter((section) => section.enabled && !['new', 'offers', 'intent', 'trust'].includes(section.key))
     .sort((a, b) => a.position - b.position);
 
   return (
@@ -82,61 +86,63 @@ export default function Home({
       {sections.map((section) => {
         switch (section.key) {
           case 'hero':
+            return <HeroSection key={section.key} hero={data.hero} />;
+          case 'featured':
+            if (!currentTab) return null;
             return (
-              <div key={section.key} className="space-y-6">
-                <HeroSection hero={data.hero} />
-                <div className="px-4 sm:px-6 lg:px-8">
-                  <AnswerCapsule answer={data.answer_capsule} />
+              <section key="collections" id="featured" aria-labelledby="collections-heading" className="mt-14 scroll-mt-24">
+                <div className="flex flex-col gap-4 border-b border-slate-200 pb-4 sm:flex-row sm:items-end sm:justify-between">
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">Catalogue</p>
+                    <h2 id="collections-heading" className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+                      Curated selection
+                    </h2>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-4">
+                    <div role="tablist" aria-label="Product collections" className="inline-flex rounded-lg border border-slate-200 bg-slate-100/80 p-1">
+                      {tabItems.map((tab) => {
+                        const active = tab.key === currentTab.key;
+                        return (
+                          <button
+                            key={tab.key}
+                            type="button"
+                            role="tab"
+                            aria-selected={active}
+                            onClick={() => setActiveTab(tab.key)}
+                            className={`whitespace-nowrap rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                              active
+                                ? 'bg-white text-slate-900 shadow-xs'
+                                : 'text-slate-600 hover:text-slate-900'
+                            }`}
+                          >
+                            {tab.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <Link href={currentTab.href} className="whitespace-nowrap text-sm font-semibold text-brand hover:underline">
+                      View all
+                    </Link>
+                  </div>
                 </div>
-              </div>
+
+                <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+                  {currentTab.products.slice(0, 8).map((product) => (
+                    <ProductCard key={product.id} product={product} />
+                  ))}
+                </div>
+              </section>
             );
           case 'categories':
             return <CategoryShowcase key={section.key} categories={data.categories} />;
-          case 'featured':
-            return (
-              <ProductRail
-                key={section.key}
-                id="featured"
-                eyebrow="Selected"
-                title="Featured collection"
-                products={data.featuredProducts}
-              />
-            );
-          case 'new':
-            return (
-              <ProductRail
-                key={section.key}
-                id="new"
-                eyebrow="Just published"
-                title="New arrivals"
-                products={data.newProducts}
-              />
-            );
-          case 'offers':
-            return (
-              <ProductRail
-                key={section.key}
-                id="offers"
-                eyebrow="Current prices"
-                title="Selected offers"
-                products={data.saleProducts}
-              />
-            );
-          case 'intent':
-            return <IntentDiscovery key={section.key} groups={data.intent} />;
-          case 'brands':
-            return <BrandShowcase key={section.key} brands={data.brands} />;
           case 'editorial':
             return data.editorial ? <EditorialFeature key={section.key} editorial={data.editorial} /> : null;
-          case 'trust':
-            return (
-              <div key={section.key}>
-                <TrustGrid items={data.trustItems} />
-                <ApprovedReviews reviews={data.reviews} />
-              </div>
-            );
           case 'shipping':
             return <ShippingInformation key={section.key} shipping={data.shipping} />;
+          case 'brands':
+            return <BrandShowcase key={section.key} brands={data.brands} />;
           case 'faq':
             return <FaqSection key={section.key} faqs={data.faqs} />;
           case 'newsletter':
@@ -146,7 +152,9 @@ export default function Home({
         }
       })}
 
-      <HomeEditorialContent />
+      <p className="mt-14 border-t border-slate-200 pt-6 text-xs leading-relaxed text-slate-500">
+        Supreme Steroids EU supplies products for informed adult customers across the European Union. Pricing is converted from GBP reference listings at a fixed rate of <span className="font-mono">1 GBP = 1.17 EUR</span>. Please verify local import regulations before placing an order.
+      </p>
     </StorefrontLayout>
   );
 }

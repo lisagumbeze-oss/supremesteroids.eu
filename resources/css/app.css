@@ -1,25 +1,35 @@
 @import "tailwindcss";
 
 @theme {
-  --color-background: #f9f9f9;
+  --color-background: #f8fafc;
   --color-surface: #ffffff;
+  --color-border: #e2e8f0;
   --color-accent: #1e6fd9;
   --color-brand: #1e6fd9;
   --color-brand-dark: #1557b0;
   --color-sale: #1e6fd9;
-  --color-lab: #16a34a;
-  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --color-lab: #059669;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 html {
-  background-color: #f9f9f9;
+  background-color: #f8fafc;
+  scroll-behavior: smooth;
 }
 
 body {
   min-height: 100%;
-  background-color: #f9f9f9;
+  background-color: #f8fafc;
   color: #0f172a;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
 }
 
 :focus-visible {
@@ -173,9 +183,9 @@ body {
 
 .blog-prose blockquote {
   margin: 1.5rem 0;
-  padding: 0.9rem 1.1rem;
-  border-left: 3px solid #1e6fd9;
-  border-radius: 0 0.75rem 0.75rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
   background: #f8fafc;
   color: #475569;
 }

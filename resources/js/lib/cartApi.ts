@@ -100,7 +100,7 @@ function restoreOptimisticRollback(): void {
   }
   const previous = optimisticRollback;
   optimisticRollback = undefined;
-  publishCart(previous ?? recountCart([], 'GBP'));
+  publishCart(previous ?? recountCart([], 'EUR'));
 }
 
 /** Instant local cart update used before the server round-trip finishes. */
@@ -123,7 +123,7 @@ export function optimisticAddToCart(
     optimisticRollback = cartOverride ?? (current ? { ...current } : null);
   }
 
-  const currency = current?.totals?.currency ?? 'GBP';
+  const currency = current?.totals?.currency ?? 'EUR';
   const quantity = Math.max(1, line.quantity);
   const items = [...(current?.items ?? [])];
   const existingIndex = items.findIndex(
@@ -180,7 +180,7 @@ export function optimisticUpdateCartItemQuantity(
     optimisticRollback = base;
   }
 
-  const currency = base.totals?.currency ?? 'GBP';
+  const currency = base.totals?.currency ?? 'EUR';
   const nextQty = Math.max(0, quantity);
   const items =
     nextQty === 0

@@ -74,13 +74,13 @@ export default function BlogShow({
         breadcrumbParentHref="/blog"
         badgeLabel="Article"
         badgeIcon={BookOpen}
-        subtitle={post.excerpt || 'Educational guides and reference articles from the Supreme Steroids UK storefront.'}
+        subtitle={post.excerpt || 'Educational guides and reference articles from Supreme Steroids EU.'}
         activeHref="/blog"
         backHref="/blog"
         backLabel="Back to Articles"
         answerCapsule={answer_capsule}
         heroMeta={
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/10 pt-5 text-xs text-slate-300">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-100 pt-4 text-xs text-slate-500">
             <span className="inline-flex items-center gap-1.5">
               <Calendar className="h-3.5 w-3.5 text-slate-400" aria-hidden />
               <time dateTime={post.published_at}>{post.published_at}</time>

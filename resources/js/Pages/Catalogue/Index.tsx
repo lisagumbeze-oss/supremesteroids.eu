@@ -49,8 +49,8 @@ function activeFilterChips(filters: FilterState, categories: Array<{ slug: strin
     chips.push({ key: 'availability', label: 'In stock', clear: { availability: null } });
   }
   if (filters.min_price || filters.max_price) {
-    const min = filters.min_price ? `£${filters.min_price}` : 'Any';
-    const max = filters.max_price ? `£${filters.max_price}` : 'Any';
+    const min = filters.min_price ? `€${filters.min_price}` : 'Any';
+    const max = filters.max_price ? `€${filters.max_price}` : 'Any';
     chips.push({ key: 'price', label: `${min} – ${max}`, clear: { min_price: null, max_price: null } });
   }
   Object.entries(filters.attributes ?? {}).forEach(([name, value]) => {
@@ -187,7 +187,7 @@ export default function CatalogueIndex({
             ) : null}
           </div>
           <p className="shrink-0 text-sm text-slate-500">
-            <span className="text-2xl font-bold tabular-nums text-slate-900">{total.toLocaleString('en-GB')}</span>
+            <span className="text-2xl font-bold tabular-nums text-slate-900">{total.toLocaleString('en-IE')}</span>
             <span className="ml-2">products</span>
           </p>
         </div>
@@ -250,7 +250,7 @@ export default function CatalogueIndex({
         </div>
       </form>
 
-      <div className="sticky top-[4rem] z-20 -mx-4 mt-4 flex gap-2 border-y border-slate-200 bg-[#f9f9f9]/95 px-4 py-3 backdrop-blur md:hidden">
+      <div className="sticky top-[4rem] z-20 -mx-4 mt-4 flex gap-2 border-y border-slate-200 bg-[#f8fafc]/95 px-4 py-3 backdrop-blur md:hidden">
         <Button variant="secondary" className="flex-1 gap-2" onClick={() => setFiltersOpen(true)}>
           <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
           Filters
@@ -280,7 +280,7 @@ export default function CatalogueIndex({
           <div className="mb-5 hidden items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm md:flex">
             <div className="min-w-0">
               <p className="text-sm text-slate-600">
-                Showing <strong className="font-semibold text-slate-900">{total.toLocaleString('en-GB')}</strong> products
+                Showing <strong className="font-semibold text-slate-900">{total.toLocaleString('en-IE')}</strong> products
               </p>
               {chips.length > 0 ? (
                 <div className="mt-2 flex flex-wrap gap-2">

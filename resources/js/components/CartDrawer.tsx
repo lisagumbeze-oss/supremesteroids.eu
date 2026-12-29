@@ -55,7 +55,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
 
   const panelRef = useRef<HTMLDivElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
-  const currency = cart?.totals?.currency ?? 'GBP';
+  const currency = cart?.totals?.currency ?? 'EUR';
   const eligibility = cart?.shipping_eligibility;
 
   useEffect(() => {
@@ -155,10 +155,10 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                 <span className="flex items-center gap-1.5 text-slate-600">
                   <Truck className="h-4 w-4 text-brand" aria-hidden="true" />
                   {eligibility.free_shipping_eligible ? (
-                    <span className="font-semibold text-emerald-600">Free UK Standard Delivery unlocked</span>
+                    <span className="font-semibold text-emerald-700">Free EU Standard Delivery unlocked</span>
                   ) : (
                     <span>
-                      Add <strong className="text-brand">{formatMoney(eligibility.remaining_to_threshold, eligibility.currency)}</strong> more for free UK delivery
+                      Add <strong className="font-mono tabular-nums text-brand">{formatMoney(eligibility.remaining_to_threshold, eligibility.currency)}</strong> more for free EU delivery
                     </span>
                   )}
                 </span>
@@ -192,6 +192,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                       src={item.image_url}
                       alt=""
                       className="h-16 w-16 shrink-0 rounded-lg object-contain bg-slate-50"
+                      referrerPolicy="no-referrer"
                       onError={() => setBrokenImages((prev) => ({ ...prev, [item.id]: true }))}
                     />
                   ) : (
@@ -253,7 +254,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
             <div className="space-y-3 border-t border-slate-200 bg-white/70 p-5">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-slate-500">Basket subtotal</span>
-                <span className="text-lg font-extrabold text-slate-900">{formatMoney(cart.totals.subtotal_amount, currency)}</span>
+                <span className="font-mono text-lg font-bold tabular-nums text-slate-900">{formatMoney(cart.totals.subtotal_amount, currency)}</span>
               </div>
               {checkoutError ? (
                 <Alert type="warning">{checkoutError}</Alert>

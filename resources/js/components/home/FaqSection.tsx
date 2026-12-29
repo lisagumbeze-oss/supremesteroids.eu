@@ -1,3 +1,5 @@
+import { Link } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
 import type { HomepagePayload } from '@/types';
 
 export function FaqSection({ faqs }: { faqs: HomepagePayload['faqs'] }) {
@@ -7,14 +9,28 @@ export function FaqSection({ faqs }: { faqs: HomepagePayload['faqs'] }) {
 
   return (
     <section aria-labelledby="faq-heading" className="mt-16">
-      <h2 id="faq-heading" className="text-2xl font-semibold text-slate-900">
-        Questions
-      </h2>
-      <div className="mt-6 space-y-3">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">Support</p>
+          <h2 id="faq-heading" className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+            Frequently asked questions
+          </h2>
+        </div>
+        <Link href="/faq" className="text-sm font-semibold text-brand hover:underline">
+          View all FAQs
+        </Link>
+      </div>
+      <div className="mt-2 divide-y divide-slate-200 border-b border-slate-200">
         {faqs.map((item) => (
-          <details key={item.id} className="rounded-2xl border border-slate-200 bg-white/80 open:border-blue-200 open:shadow-md">
-            <summary className="cursor-pointer px-4 py-4 text-sm font-semibold text-slate-900 transition-colors hover:text-brand">{item.question}</summary>
-            <p className="border-t border-slate-200 px-4 py-4 text-sm leading-relaxed text-slate-500">{item.answer}</p>
+          <details key={item.id} className="group py-4">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-slate-900 transition-colors hover:text-brand sm:text-[15px]">
+              <span>{item.question}</span>
+              <Plus
+                className="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 group-open:rotate-45 group-open:text-brand"
+                aria-hidden="true"
+              />
+            </summary>
+            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600">{item.answer}</p>
           </details>
         ))}
       </div>

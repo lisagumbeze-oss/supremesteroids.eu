@@ -59,13 +59,13 @@ type Instructions = {
 
 export default function OrdersShow({ order, paymentInstructions }: { order: Order; paymentInstructions?: Instructions }) {
   const payment = order.payments?.[0];
-  const currency = order.currency ?? 'GBP';
+  const currency = order.currency ?? 'EUR';
   const address = order.shipping_address;
 
   return (
     <AccountLayout title={order.order_number} seo={{ title: order.order_number, description: 'Order details.', robots: 'noindex,nofollow' }}>
       <p className="text-slate-500">
-        {order.placed_at ? new Date(order.placed_at).toLocaleDateString('en-GB') : ''}
+        {order.placed_at ? new Date(order.placed_at).toLocaleDateString('en-IE') : ''}
         {order.status_label ? ` · ${order.status_label}` : ''}
       </p>
 
@@ -74,7 +74,7 @@ export default function OrdersShow({ order, paymentInstructions }: { order: Orde
           {order.timeline.map((step) => (
             <li key={step.key}>
               <p className="text-sm font-semibold text-slate-900">{step.label}</p>
-              {step.at ? <p className="text-xs text-slate-500">{new Date(step.at).toLocaleString('en-GB')}</p> : null}
+              {step.at ? <p className="text-xs text-slate-500">{new Date(step.at).toLocaleString('en-IE')}</p> : null}
             </li>
           ))}
         </ol>

@@ -29,7 +29,7 @@ function buyNowInstantProps(product: ProductDetail, variantId: string, quantity:
   const variants = asList<NonNullable<ProductDetail['variants']>[number]>(product.variants);
   const images = asList<NonNullable<ProductDetail['images']>[number]>(product.images);
   const variant = variants.find((item) => item.id === variantId);
-  const currency = product.pricing?.currency ?? 'GBP';
+  const currency = product.pricing?.currency ?? 'EUR';
   const unit = variant?.effective_price ?? product.pricing?.effective_price ?? '0.00';
   const line = moneyTimes(unit, quantity);
   const image = images.find((item) => item.is_primary)?.url ?? product.image_url ?? null;
@@ -81,7 +81,7 @@ function buyNowInstantProps(product: ProductDetail, variantId: string, quantity:
       cart,
       checkout: null,
       checkoutPreview: {
-        country_code: 'GB',
+        country_code: 'DE',
         shipping_method_code: null,
         items_subtotal: line,
         discount: '0.00',
@@ -92,7 +92,7 @@ function buyNowInstantProps(product: ProductDetail, variantId: string, quantity:
       },
       addresses: [],
       countries: [
-        { code: 'GB', name: 'United Kingdom' },
+        { code: 'DE', name: 'Germany' },
       ],
       checkout_step: 'details',
       checkout_steps: [
@@ -257,7 +257,7 @@ export default function CatalogueShow({
   const useButtons = variants.length > 0 && variants.length <= 6;
   const selectedPricing = selectedVariant
     ? {
-        currency: product.pricing?.currency ?? 'GBP',
+        currency: product.pricing?.currency ?? 'EUR',
         base_price: selectedVariant.compare_at_price ?? selectedVariant.effective_price,
         sale_price: selectedVariant.is_on_sale ? selectedVariant.effective_price : null,
         effective_price: selectedVariant.effective_price,

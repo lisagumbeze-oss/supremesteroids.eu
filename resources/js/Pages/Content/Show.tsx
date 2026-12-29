@@ -13,7 +13,7 @@ export default function ContentShow({
   seo?: SeoProps;
 }) {
   const isFaq = page.slug === 'faq';
-  const isBpc = page.slug === 'bpc-157-uk';
+  const isBpc = page.slug === 'bpc-157-eu' || page.slug === 'bpc-157-uk';
 
   return (
     <StorefrontLayout seo={seo}>
@@ -24,14 +24,10 @@ export default function ContentShow({
         extraBadges={
           <>
             {isFaq ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-semibold text-emerald-300">
-                Help & Answers
-              </span>
+              <span className="text-slate-400">· Help &amp; Answers</span>
             ) : null}
             {isBpc ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-violet-500/20 px-3 py-1 text-xs font-semibold text-violet-300">
-                Peptide Protocol
-              </span>
+              <span className="text-slate-400">· Peptide Reference</span>
             ) : null}
           </>
         }

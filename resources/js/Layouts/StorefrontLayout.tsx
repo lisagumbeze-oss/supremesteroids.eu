@@ -38,7 +38,7 @@ export default function StorefrontLayout({
   return (
     <div
       className={clsx(
-        'flex min-h-screen flex-col bg-[#f9f9f9] text-slate-900 antialiased',
+        'flex min-h-screen flex-col bg-[#f8fafc] text-slate-900 antialiased',
         checkout ? null : 'pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0',
       )}
     >

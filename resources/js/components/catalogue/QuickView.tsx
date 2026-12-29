@@ -45,7 +45,7 @@ export function QuickView({ slug, open, onClose }: { slug: string | null; open: 
   const canBuy = selectedVariant ? selectedVariant.is_purchasable : Boolean(product?.is_purchasable);
   const pricing = selectedVariant
     ? {
-        currency: product?.pricing?.currency ?? 'GBP',
+        currency: product?.pricing?.currency ?? 'EUR',
         base_price: selectedVariant.compare_at_price ?? selectedVariant.effective_price,
         sale_price: selectedVariant.is_on_sale ? selectedVariant.effective_price : null,
         effective_price: selectedVariant.effective_price,

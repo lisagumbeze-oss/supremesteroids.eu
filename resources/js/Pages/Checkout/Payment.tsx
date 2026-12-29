@@ -85,7 +85,7 @@ export default function CheckoutPayment({
     shipping: checkoutPreview?.shipping,
     tax: checkoutPreview?.tax,
     grand_total: checkoutPreview?.grand_total ?? '0.00',
-    currency: checkoutPreview?.currency ?? 'GBP',
+    currency: checkoutPreview?.currency ?? 'EUR',
   };
 
   return (

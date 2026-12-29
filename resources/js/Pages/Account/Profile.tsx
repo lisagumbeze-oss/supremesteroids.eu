@@ -72,7 +72,7 @@ export default function Profile({
                   {order.status_label}
                   {order.payment_status_label ? ` · ${order.payment_status_label}` : ''}
                   {' · '}
-                  {formatMoney(order.total_amount, order.currency ?? 'GBP')}
+                  {formatMoney(order.total_amount, order.currency ?? 'EUR')}
                 </p>
               </li>
             ))}

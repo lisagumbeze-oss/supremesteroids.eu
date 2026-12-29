@@ -16,7 +16,7 @@ export default function CartIndex({ cart: initialCart }: { cart: CartPayload }) 
   const [syncing, setSyncing] = useState(() => isCartSyncing());
   const [checkingOut, setCheckingOut] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
-  const currency = cart.totals?.currency ?? 'GBP';
+  const currency = cart.totals?.currency ?? 'EUR';
   const eligibility = cart.shipping_eligibility;
   const serverItemsCount = page.props.cart?.totals?.items_count ?? initialCart.totals?.items_count ?? 0;
   const canCheckout = (cart.totals?.items_count ?? 0) > 0 || serverItemsCount > 0;
@@ -24,14 +24,14 @@ export default function CartIndex({ cart: initialCart }: { cart: CartPayload }) 
   useEffect(() => subscribeCartSync(setSyncing), []);
 
   return (
-    <StorefrontLayout seo={{ title: 'Cart', description: 'Review your Supreme Steroids basket.', robots: 'noindex,nofollow' }}>
+    <StorefrontLayout seo={{ title: 'Cart', description: 'Review your Supreme Steroids EU basket.', robots: 'noindex,nofollow' }}>
       <h1 className="text-3xl font-semibold text-slate-900">Cart</h1>
       {checkoutError ? <p className="mt-3 text-sm text-rose-600">{checkoutError}</p> : null}
       {eligibility ? (
         <p className="mt-3 text-sm text-slate-500">
           {eligibility.free_shipping_eligible
-            ? 'Free UK Standard Delivery is available on this basket.'
-            : `${formatMoney(eligibility.remaining_to_threshold, eligibility.currency)} remaining to unlock free UK delivery.`}
+            ? 'Free EU Standard Delivery is available on this basket.'
+            : `${formatMoney(eligibility.remaining_to_threshold, eligibility.currency)} remaining to unlock free EU delivery.`}
         </p>
       ) : null}
       <div className="mt-8 space-y-4">

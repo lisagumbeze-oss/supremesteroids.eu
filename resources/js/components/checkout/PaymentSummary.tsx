@@ -3,7 +3,7 @@ import { formatMoney } from '@/lib/money';
 export function PaymentSummary({
   method,
   amountDue,
-  currency = 'GBP',
+  currency = 'EUR',
   status,
   statusLabel,
   reference,
