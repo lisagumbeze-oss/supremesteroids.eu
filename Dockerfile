@@ -1,62 +1,28 @@
-# Generic production image. FrankenPHP serves Laravel from /app/public.
-# Nginx + PHP-FPM is documented in docs/DEPLOYMENT_STANDARD_SERVER.md and docker/nginx.conf.
-# Symfony 8.1 in composer.lock requires PHP >= 8.4.1.
+# Production container image for Supreme Steroids EU (Node.js 22 + Express + Vite)
 
-FROM node:22-alpine AS frontend-builder
+FROM node:22-alpine AS builder
 
 WORKDIR /app
 
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN corepack enable \
-  && corepack prepare pnpm@12.4.2 --activate \
-  && pnpm install --frozen-lockfile
+COPY package.json package-lock.json* ./
+RUN npm install --no-audit --no-fund
 
 COPY . .
-RUN corepack enable && corepack prepare pnpm@12.4.2 --activate && pnpm run build
+RUN npm run build
 
-FROM dunglas/frankenphp:1.13.4-php8.4-alpine@sha256:64607d4d22bc747e7e7183ffff11620decd23112b50cb7008c9b48547bd34e2d AS runner
-
-RUN apk add --no-cache \
-    curl \
-    git \
-    unzip \
-    postgresql-client \
-    && install-php-extensions \
-    pdo_pgsql \
-    pgsql \
-    intl \
-    zip \
-    bcmath \
-    opcache \
-    pcntl
-
-RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+FROM node:22-alpine AS runner
 
 WORKDIR /app
 
-COPY --from=composer:2.8 /usr/bin/composer /usr/bin/composer
-COPY composer.json composer.lock* ./
-RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-scripts
-
-COPY . .
-COPY --from=frontend-builder /app/public/build ./public/build
-COPY Caddyfile /etc/caddy/Caddyfile
-COPY docker/entrypoint.sh /usr/local/bin/app-entrypoint.sh
-
-RUN chmod +x /usr/local/bin/app-entrypoint.sh \
-    && composer dump-autoload --optimize --no-dev --no-interaction \
-    && rm -f bootstrap/cache/packages.php bootstrap/cache/services.php bootstrap/cache/config.php \
-    && mkdir -p \
-        storage/framework/sessions \
-        storage/framework/views \
-        storage/framework/cache \
-        storage/logs \
-        bootstrap/cache \
-    && chown -R www-data:www-data storage bootstrap/cache \
-    && chmod -R 775 storage bootstrap/cache
-
+ENV NODE_ENV=production
 ENV PORT=8080
+
+COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/server.ts ./server.ts
+COPY --from=builder /app/storage/app/catalogue-import ./storage/app/catalogue-import
 
 EXPOSE 8080
 
-ENTRYPOINT ["/usr/local/bin/app-entrypoint.sh"]
+CMD ["node", "node_modules/tsx/dist/cli.mjs", "server.ts"]

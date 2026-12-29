@@ -33,6 +33,7 @@ export function Header({ cartCount, wishlistCount = 0, onOpenCart, compact = fal
   const [searchOpen, setSearchOpen] = useState(false);
   const [nav, setNav] = useState<CatalogueNav | undefined>(() => catalogueNavCache ?? undefined);
   const storeName = page.props.store?.name ?? 'Supreme Steroids EU';
+  const logoUrl = page.props.store?.logo_url ?? '/assets/branding/supreme-steroids-logo-white.png';
 
   const openMobileMenu = () => {
     setMobileOpen(true);
@@ -61,13 +62,15 @@ export function Header({ cartCount, wishlistCount = 0, onOpenCart, compact = fal
             cacheFor="2m"
             className="flex shrink-0 items-center gap-2 rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand text-xs font-extrabold tracking-tight text-white">
-              SS
-            </span>
-            <span className="font-display text-base font-bold tracking-tight text-slate-900 whitespace-nowrap">
-              {storeName.replace(/\s+EU$/i, '')}
-            </span>
-            <span className="hidden text-[11px] font-semibold uppercase tracking-widest text-slate-400 sm:inline">
+            <img
+              src={logoUrl}
+              alt={storeName}
+              className="h-9 w-auto rounded bg-white object-contain sm:h-10"
+              fetchPriority="high"
+              loading="eager"
+              decoding="async"
+            />
+            <span className="hidden text-[10px] font-bold uppercase tracking-widest text-slate-400 sm:inline">
               EU
             </span>
           </Link>

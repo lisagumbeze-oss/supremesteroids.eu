@@ -6,6 +6,7 @@ export function Footer() {
   const page = usePage<{
     store?: {
       name?: string;
+      logo_url?: string;
       support_email?: string;
       support_phone?: string | null;
       address?: {
@@ -22,6 +23,7 @@ export function Footer() {
     };
   }>();
   const storeName = page.props.store?.name ?? 'Supreme Steroids EU';
+  const logoUrl = page.props.store?.logo_url ?? '/assets/branding/supreme-steroids-logo-white.png';
   const supportEmail = page.props.store?.support_email ?? 'info@supremesteroids.eu';
   const policies = page.props.chrome?.policies ?? [];
   const social = Object.fromEntries(Object.entries(page.props.chrome?.social ?? {}).filter(([, url]) => Boolean(url)));
@@ -40,12 +42,15 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-1">
-            <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-brand text-[11px] font-extrabold text-white">
-                SS
-              </span>
-              <span className="font-display text-sm font-bold text-slate-900">{storeName}</span>
-            </div>
+            <Link href="/" className="inline-flex items-center gap-2 rounded-md">
+              <img
+                src={logoUrl}
+                alt={storeName}
+                className="h-9 w-auto rounded bg-white object-contain"
+                loading="lazy"
+                decoding="async"
+              />
+            </Link>
             <p className="mt-3 text-xs leading-relaxed text-slate-500">
               European Union Fulfilment Hub · Amsterdam, NL. All prices displayed in EUR with tracked, discreet EU dispatch.
             </p>

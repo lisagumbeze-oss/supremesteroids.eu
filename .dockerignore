@@ -6,6 +6,7 @@ bootstrap/cache/*.php
 .env.*
 !.env.example
 node_modules
+dist
 vendor
 tests
 docs

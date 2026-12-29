@@ -48,6 +48,25 @@ h4 {
   }
 }
 
+@keyframes hero-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-hero-marquee {
+  animation: hero-marquee 38s linear infinite;
+  will-change: transform;
+}
+
+.hero-marquee-wrap:hover .animate-hero-marquee,
+.hero-marquee-wrap:focus-within .animate-hero-marquee {
+  animation-play-state: paused;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

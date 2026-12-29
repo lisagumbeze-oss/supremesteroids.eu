@@ -1257,7 +1257,7 @@ function buildSharedProps(session: SessionState) {
       name: STORE_NAME,
       legal_name: 'Supreme Steroids EU',
       support_email: SUPPORT_EMAIL,
-      logo_url: '/assets/branding/supreme-steroids-logo.jpg',
+      logo_url: '/assets/branding/supreme-steroids-logo-white.png',
       domain: STORE_DOMAIN,
       currency: CURRENCY,
       address: {
@@ -1604,7 +1604,19 @@ async function createServer() {
     const featured = products.filter((p) => p.is_featured).slice(0, 8);
     const newProducts = products.filter((p) => p.is_new).slice(0, 8);
     const saleProducts = products.filter((p) => p.compare_at_price && p.compare_at_price > p.price).slice(0, 8);
-    const heroProducts = featured.slice(0, 3);
+    const peptideMatches = products.filter(
+      (p) =>
+        Boolean(p.images?.[0]?.url) &&
+        (p.category_slug === 'peptides' ||
+          /bpc[\s-]?157|tb[\s-]?500|sermorelin|cjc[\s-]?1295|mots[\s-]?c|nad\+|ipamorelin|ghrp/i.test(
+            `${p.name} ${p.slug}`,
+          )),
+    );
+    const heroProducts = (
+      peptideMatches.length >= 6
+        ? peptideMatches
+        : [...peptideMatches, ...products.filter((p) => Boolean(p.images?.[0]?.url) && !peptideMatches.includes(p))]
+    ).slice(0, 10);
 
     const topCategories = categories
       .filter((c) => !c.parent_id)
@@ -1643,11 +1655,11 @@ async function createServer() {
       homepage: {
         announcement: getAnnouncement(),
         hero: {
-          eyebrow: 'Supreme Steroids Europe',
-          headline: 'Clinical-grade performance catalogue, delivered across Europe',
+          eyebrow: 'PEPTIDES',
+          headline: 'Peptides for every goal',
           description:
-            'Authentic, batch-verifiable formulations from Pharmaqo Labs, Proper Labs, Beligas, and Deus Medical. Priced transparently in EUR with discreet tracked EU shipping.',
-          primary_cta: { label: 'Explore catalogue', url: '/shop' },
+            'Recovery, sleep, energy or skin: BPC-157, TB-500, MOTS-c, NAD+ and more from lab tested brands, all in stock.',
+          primary_cta: { label: 'Shop peptides', url: '/category/peptides' },
           secondary_cta: { label: 'Browse categories', url: '/#categories' },
           products: heroProducts.map(toProductCard),
           image_url: '/assets/editorial/hero-clinical.jpg',
@@ -1707,6 +1719,7 @@ async function createServer() {
         description:
           'Browse 466 batch-verifiable products priced in EUR at Supreme Steroids EU (supremesteroids.eu) with discreet tracked delivery across Europe.',
         canonical: `${STORE_DOMAIN}/`,
+        og_image: `${STORE_DOMAIN}/assets/branding/supreme-steroids-og.png`,
       },
     });
   });
@@ -1920,7 +1933,7 @@ async function createServer() {
       seo: {
         title: `${prod.name} | Supreme Steroids EU`,
         description: prod.short_description,
-        og_image: prod.images[0]?.url ?? null,
+        og_image: prod.images[0]?.url ?? `${STORE_DOMAIN}/assets/branding/supreme-steroids-og.png`,
       },
     });
   });

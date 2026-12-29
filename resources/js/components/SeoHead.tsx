@@ -1,11 +1,13 @@
 import { Head } from '@inertiajs/react';
 import type { SeoProps } from '@/types';
 
-export default function SeoHead({ seo, defaultTitle = 'Supreme Steroids' }: { seo?: SeoProps; defaultTitle?: string }) {
+const DEFAULT_OG_IMAGE = '/assets/branding/supreme-steroids-og.png';
+
+export default function SeoHead({ seo, defaultTitle = 'Supreme Steroids EU' }: { seo?: SeoProps; defaultTitle?: string }) {
   const title = seo?.title || defaultTitle;
-  const description = seo?.description || 'Explore the published Supreme Steroids catalogue with server-confirmed product information.';
+  const description = seo?.description || 'Explore the published Supreme Steroids EU catalogue priced in EUR with tracked European shipping.';
   const canonical = seo?.canonical || undefined;
-  const ogImage = seo?.og_image || undefined;
+  const ogImage = seo?.og_image || DEFAULT_OG_IMAGE;
 
   return (
     <Head title={title}>
@@ -16,14 +18,15 @@ export default function SeoHead({ seo, defaultTitle = 'Supreme Steroids' }: { se
       <meta head-key="og:title" property="og:title" content={seo?.og_title || title} />
       <meta head-key="og:description" property="og:description" content={seo?.og_description || description} />
       <meta head-key="og:type" property="og:type" content="website" />
-      <meta head-key="og:site_name" property="og:site_name" content="Supreme Steroids" />
-      <meta head-key="og:locale" property="og:locale" content="en_GB" />
+      <meta head-key="og:site_name" property="og:site_name" content="Supreme Steroids EU" />
+      <meta head-key="og:locale" property="og:locale" content="en_IE" />
       {canonical ? <meta head-key="og:url" property="og:url" content={canonical} /> : null}
-      {ogImage ? <meta head-key="og:image" property="og:image" content={ogImage} /> : null}
+      <meta head-key="og:image" property="og:image" content={ogImage} />
+      <meta head-key="og:image:alt" property="og:image:alt" content={seo?.og_title || title} />
       <meta head-key="twitter:card" name="twitter:card" content="summary_large_image" />
       <meta head-key="twitter:title" name="twitter:title" content={seo?.og_title || title} />
       <meta head-key="twitter:description" name="twitter:description" content={seo?.og_description || description} />
-      {ogImage ? <meta head-key="twitter:image" name="twitter:image" content={ogImage} /> : null}
+      <meta head-key="twitter:image" name="twitter:image" content={ogImage} />
     </Head>
   );
 }

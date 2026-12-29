@@ -1,118 +1,143 @@
 import { Link } from '@inertiajs/react';
-import { ArrowRight } from 'lucide-react';
-import { useState, type MouseEvent } from 'react';
-import type { HomepagePayload } from '@/types';
+import { useState } from 'react';
+import { formatMoney } from '@/lib/money';
+import type { HomepagePayload, ProductCard } from '@/types';
 
-function inPageHash(url: string): string | null {
-  if (url.startsWith('#')) return url;
-  if (url.startsWith('/#')) return url.slice(1);
-  try {
-    const parsed = new URL(url, typeof window !== 'undefined' ? window.location.origin : 'http://localhost');
-    if (typeof window !== 'undefined' && parsed.pathname === window.location.pathname && parsed.hash) {
-      return parsed.hash;
-    }
-  } catch {
-    // Fall through
-  }
-  return null;
-}
+const CRYPTO_DISCOUNT_MULTIPLIER = 0.8; // 20% crypto discount
 
-function scrollToHash(hash: string) {
-  const id = decodeURIComponent(hash.replace(/^#/, ''));
-  const target = id ? document.getElementById(id) : null;
-  if (!target) return;
-  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  if (window.location.hash !== hash) {
-    history.pushState(null, '', hash);
-  }
+function HeroMarqueeCard({ product }: { product: ProductCard }) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const currency = product.pricing?.currency ?? 'EUR';
+  const regularPrice = Number(product.pricing?.effective_price ?? 0);
+  const cryptoPrice = Number.isFinite(regularPrice) ? regularPrice * CRYPTO_DISCOUNT_MULTIPLIER : 0;
+  const brandLabel = (product.brand || product.category || 'LAB TESTED').toUpperCase();
+
+  return (
+    <Link
+      href={`/product/${product.slug}`}
+      prefetch="hover"
+      cacheFor="1m"
+      className="group flex w-[210px] shrink-0 flex-col overflow-hidden rounded-2xl bg-white shadow-[0_12px_30px_rgba(0,0,0,0.35)] transition-transform duration-200 hover:-translate-y-1 sm:w-[228px]"
+    >
+      <div className="flex aspect-[4/3.6] items-center justify-center overflow-hidden bg-slate-50/70 p-4">
+        {product.image_url && !imageFailed ? (
+          <img
+            src={product.image_url}
+            alt={product.image_alt || product.name}
+            className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
+            loading="eager"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            onError={() => setImageFailed(true)}
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center text-[11px] font-medium uppercase tracking-widest text-slate-300">
+            {brandLabel.slice(0, 10)}
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col p-4">
+        <p className="truncate text-[10px] font-bold uppercase tracking-[0.08em] text-[#3b5bfd]">
+          {brandLabel}
+        </p>
+
+        <h3 className="mt-1 line-clamp-2 min-h-[2.45rem] text-[13.5px] font-bold leading-snug text-slate-900 transition-colors group-hover:text-[#2f54f5]">
+          {product.name}
+        </h3>
+
+        <div className="mt-auto flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pt-3">
+          <span className="font-mono text-[15px] font-bold tabular-nums text-slate-900">
+            {formatMoney(regularPrice, currency)}
+          </span>
+          {regularPrice > 0 ? (
+            <span className="font-mono text-[11px] font-medium tabular-nums text-[#6b4eff]">
+              {formatMoney(cryptoPrice, currency)} with crypto
+            </span>
+          ) : null}
+        </div>
+      </div>
+    </Link>
+  );
 }
 
 export function HeroSection({ hero }: { hero: HomepagePayload['hero'] & { image_url?: string } }) {
-  const [imageFailed, setImageFailed] = useState(false);
-  const secondaryHash = inPageHash(hero.secondary_cta.url);
-  const heroImage = hero.image_url || '/assets/editorial/hero-clinical.jpg';
-
-  const onSecondaryClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (!secondaryHash) return;
-    event.preventDefault();
-    scrollToHash(secondaryHash);
-  };
+  const products = (hero.products ?? []).filter(Boolean);
+  // Ensure the marquee track is wide enough for a seamless -50% infinite loop
+  const baseTrack =
+    products.length > 0 && products.length < 6
+      ? [...products, ...products]
+      : products;
+  const loopTrack = [...baseTrack, ...baseTrack];
 
   return (
     <section
       aria-labelledby="hero-heading"
-      className="overflow-hidden rounded-2xl border border-slate-200 bg-white"
+      className="relative overflow-hidden rounded-[24px] bg-[#070a18] text-white shadow-[0_20px_50px_-20px_rgba(7,10,24,0.65)]"
+      style={{
+        backgroundImage:
+          'radial-gradient(ellipse 60% 80% at 6% 12%, rgba(30, 58, 168, 0.55) 0%, rgba(16, 26, 78, 0.18) 45%, transparent 72%), radial-gradient(ellipse 45% 65% at 95% 96%, rgba(109, 40, 217, 0.42) 0%, rgba(55, 22, 108, 0.15) 50%, transparent 75%)',
+      }}
     >
-      <div className="grid items-stretch lg:grid-cols-12">
-        <div className="flex flex-col justify-center px-6 py-10 sm:px-10 sm:py-14 lg:col-span-6 lg:px-12 lg:py-16">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">
-            {hero.eyebrow || 'European Storefront · EUR'}
-          </p>
+      <div className="grid items-center lg:min-h-[380px] lg:grid-cols-12">
+        {/* Left copy zone */}
+        <div className="relative z-20 flex flex-col items-start px-7 pb-6 pt-10 sm:px-11 sm:py-12 lg:col-span-5 lg:py-14 lg:pl-12 lg:pr-8">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-200 backdrop-blur-sm">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#6d8dff]" aria-hidden="true" />
+            {hero.eyebrow || 'PEPTIDES'}
+          </span>
 
           <h1
             id="hero-heading"
-            className="mt-3 text-balance text-3xl font-bold leading-[1.12] tracking-tight text-slate-900 sm:text-4xl lg:text-[2.75rem]"
+            className="mt-5 text-balance font-display text-4xl font-extrabold leading-[1.06] tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.15rem]"
           >
-            {hero.headline}
+            {hero.headline || 'Peptides for every goal'}
           </h1>
 
-          <p className="mt-4 max-w-lg text-pretty text-base leading-relaxed text-slate-600">
+          <p className="mt-4 max-w-md text-pretty text-[15px] leading-relaxed text-slate-300/90">
             {hero.description}
           </p>
 
-          <div className="mt-7 flex flex-wrap items-center gap-4">
+          <div className="mt-7">
             <Link
-              href={hero.primary_cta.url}
+              href={hero.primary_cta?.url || '/category/peptides'}
               prefetch="mount"
               cacheFor="2m"
-              className="inline-flex h-11 items-center gap-2 rounded-lg bg-brand px-6 text-sm font-semibold text-white transition-colors hover:bg-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+              className="inline-flex h-12 items-center justify-center rounded-xl bg-[#2f54f5] px-7 text-[15px] font-semibold text-white shadow-[0_8px_24px_-6px_rgba(47,84,245,0.7)] transition-colors hover:bg-[#2546d9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#070a18]"
             >
-              {hero.primary_cta.label}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              {hero.primary_cta?.label || 'Shop peptides'}
             </Link>
-
-            {secondaryHash ? (
-              <a
-                href={secondaryHash}
-                onClick={onSecondaryClick}
-                className="inline-flex h-11 items-center rounded-lg px-2 text-sm font-semibold text-slate-700 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-brand hover:decoration-brand"
-              >
-                {hero.secondary_cta.label}
-              </a>
-            ) : (
-              <Link
-                href={hero.secondary_cta.url}
-                prefetch="hover"
-                cacheFor="2m"
-                className="inline-flex h-11 items-center rounded-lg px-2 text-sm font-semibold text-slate-700 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-brand hover:decoration-brand"
-              >
-                {hero.secondary_cta.label}
-              </Link>
-            )}
           </div>
-
-          <p className="mt-8 border-t border-slate-100 pt-5 text-xs text-slate-500">
-            Free EU Standard over <span className="font-mono font-medium text-slate-700">€351.00</span> · Discreet tracked dispatch · SEPA &amp; crypto
-          </p>
         </div>
 
-        <div className="relative min-h-[260px] border-t border-slate-200 bg-slate-100 lg:col-span-6 lg:min-h-[420px] lg:border-l lg:border-t-0">
-          {!imageFailed ? (
-            <img
-              src={heroImage}
-              alt="Clinical laboratory packaging and sealed pharmaceutical vials"
-              className="h-full w-full object-cover"
-              fetchPriority="high"
-              loading="eager"
-              decoding="async"
-              referrerPolicy="no-referrer"
-              onError={() => setImageFailed(true)}
-            />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-blue-50 to-slate-100 p-8 text-center">
-              <p className="text-sm font-medium text-slate-500">Supreme Steroids EU · Clinical Retail Catalogue</p>
+        {/* Right infinitely scrolling product marquee */}
+        <div className="hero-marquee-wrap relative z-10 overflow-hidden pb-10 pt-2 lg:col-span-7 lg:py-10">
+          {/* Subtle left edge dark mask so cards glide smoothly out from behind left column */}
+          <div
+            className="pointer-events-none absolute inset-y-0 left-0 z-20 hidden w-20 lg:block"
+            style={{
+              background:
+                'linear-gradient(90deg, #070a18 0%, rgba(7, 10, 24, 0.72) 45%, rgba(7, 10, 24, 0) 100%)',
+            }}
+            aria-hidden="true"
+          />
+          {/* Subtle right edge dark vignette */}
+          <div
+            className="pointer-events-none absolute inset-y-0 right-0 z-20 w-8"
+            style={{
+              background:
+                'linear-gradient(270deg, rgba(7, 10, 24, 0.5) 0%, rgba(7, 10, 24, 0) 100%)',
+            }}
+            aria-hidden="true"
+          />
+
+          {loopTrack.length > 0 ? (
+            <div className="animate-hero-marquee flex w-max gap-4 px-6 lg:px-0">
+              {loopTrack.map((product, index) => (
+                <HeroMarqueeCard key={`${product.id}-${index}`} product={product} />
+              ))}
             </div>
-          )}
+          ) : null}
         </div>
       </div>
     </section>
