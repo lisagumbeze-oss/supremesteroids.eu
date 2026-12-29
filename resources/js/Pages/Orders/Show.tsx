@@ -86,6 +86,7 @@ export default function OrdersShow({ order, paymentInstructions }: { order: Orde
           totals={{
             subtotal: order.subtotal_amount,
             discount: order.discount_amount,
+            discount_label: payment?.method === 'CRYPTOCURRENCY' ? 'Crypto discount (20%)' : null,
             shipping: order.shipping_amount,
             tax: order.tax_amount,
             grand_total: order.total_amount,

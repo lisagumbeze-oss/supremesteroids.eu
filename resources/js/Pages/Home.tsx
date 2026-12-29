@@ -1,6 +1,7 @@
 import StorefrontLayout from '../Layouts/StorefrontLayout';
 import { Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
+import { ApprovedReviews } from '@/components/home/ApprovedReviews';
 import { BrandShowcase } from '@/components/home/BrandShowcase';
 import { CategoryShowcase } from '@/components/home/CategoryShowcase';
 import { EditorialFeature } from '@/components/home/EditorialFeature';
@@ -18,10 +19,11 @@ const DEFAULT_SECTIONS = [
   { key: 'featured', enabled: true, position: 20 },
   { key: 'categories', enabled: true, position: 30 },
   { key: 'editorial', enabled: true, position: 40 },
-  { key: 'shipping', enabled: true, position: 50 },
-  { key: 'brands', enabled: true, position: 60 },
-  { key: 'faq', enabled: true, position: 70 },
-  { key: 'newsletter', enabled: true, position: 80 },
+  { key: 'reviews', enabled: true, position: 50 },
+  { key: 'shipping', enabled: true, position: 60 },
+  { key: 'brands', enabled: true, position: 70 },
+  { key: 'faq', enabled: true, position: 80 },
+  { key: 'newsletter', enabled: true, position: 90 },
 ];
 
 export default function Home({
@@ -139,6 +141,8 @@ export default function Home({
             return <CategoryShowcase key={section.key} categories={data.categories} />;
           case 'editorial':
             return data.editorial ? <EditorialFeature key={section.key} editorial={data.editorial} /> : null;
+          case 'reviews':
+            return <ApprovedReviews key={section.key} reviews={data.reviews} />;
           case 'shipping':
             return <ShippingInformation key={section.key} shipping={data.shipping} />;
           case 'brands':

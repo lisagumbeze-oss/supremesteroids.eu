@@ -13,6 +13,7 @@ export type OrderSummaryItem = {
 export type OrderSummaryTotals = {
   subtotal?: string;
   discount?: string;
+  discount_label?: string | null;
   shipping?: string;
   tax?: string;
   grand_total: string;
@@ -60,30 +61,30 @@ export function OrderSummary({
         {totals.subtotal ? (
           <div className="flex justify-between text-slate-500">
             <dt>Subtotal</dt>
-            <dd>{formatMoney(totals.subtotal, currency)}</dd>
+            <dd className="font-mono tabular-nums">{formatMoney(totals.subtotal, currency)}</dd>
           </div>
         ) : null}
-        {totals.discount && totals.discount !== '0.00' ? (
-          <div className="flex justify-between text-slate-500">
-            <dt>Discount</dt>
-            <dd>{formatMoney(totals.discount, currency)}</dd>
+        {totals.discount && Number(totals.discount) > 0 ? (
+          <div className="flex justify-between font-medium text-emerald-700">
+            <dt>{totals.discount_label || 'Discount'}</dt>
+            <dd className="font-mono tabular-nums">−{formatMoney(totals.discount, currency)}</dd>
           </div>
         ) : null}
         {totals.shipping ? (
           <div className="flex justify-between text-slate-500">
             <dt>Shipping</dt>
-            <dd>{formatMoney(totals.shipping, currency)}</dd>
+            <dd className="font-mono tabular-nums">{formatMoney(totals.shipping, currency)}</dd>
           </div>
         ) : null}
         {totals.tax && totals.tax !== '0.00' ? (
           <div className="flex justify-between text-slate-500">
             <dt>Tax</dt>
-            <dd>{formatMoney(totals.tax, currency)}</dd>
+            <dd className="font-mono tabular-nums">{formatMoney(totals.tax, currency)}</dd>
           </div>
         ) : null}
         <div className="flex justify-between border-t border-slate-200 pt-3 text-lg font-bold text-slate-900">
           <dt>Total</dt>
-          <dd>{formatMoney(totals.grand_total, currency)}</dd>
+          <dd className="font-mono tabular-nums">{formatMoney(totals.grand_total, currency)}</dd>
         </div>
       </dl>
     </section>

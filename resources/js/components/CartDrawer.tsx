@@ -252,9 +252,17 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
 
           {(cart?.items?.length ?? 0) > 0 ? (
             <div className="space-y-3 border-t border-slate-200 bg-white/70 p-5">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-slate-500">Basket subtotal</span>
-                <span className="font-mono text-lg font-bold tabular-nums text-slate-900">{formatMoney(cart.totals.subtotal_amount, currency)}</span>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-slate-500">Basket subtotal</span>
+                  <span className="font-mono text-lg font-bold tabular-nums text-slate-900">{formatMoney(cart.totals.subtotal_amount, currency)}</span>
+                </div>
+                <div className="flex items-center justify-between text-xs text-emerald-700">
+                  <span>With crypto (20% off at checkout)</span>
+                  <span className="font-mono font-semibold tabular-nums">
+                    {formatMoney(Math.round(Number(cart.totals.subtotal_amount ?? 0) * 0.8 * 100) / 100, currency)}
+                  </span>
+                </div>
               </div>
               {checkoutError ? (
                 <Alert type="warning">{checkoutError}</Alert>

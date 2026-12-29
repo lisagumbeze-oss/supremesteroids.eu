@@ -63,7 +63,22 @@ export default function CartIndex({ cart: initialCart }: { cart: CartPayload }) 
           </div>
         ))}
       </div>
-      <p className="mt-8 text-lg text-slate-900">Subtotal {formatMoney(cart.totals?.subtotal_amount, currency)}</p>
+      <div className="mt-8 space-y-1">
+        <p className="text-lg font-semibold text-slate-900">
+          Subtotal <span className="font-mono tabular-nums">{formatMoney(cart.totals?.subtotal_amount, currency)}</span>
+        </p>
+        {Number(cart.totals?.subtotal_amount ?? 0) > 0 ? (
+          <p className="text-sm font-medium text-emerald-700">
+            Pay with crypto (BTC, ETH, USDT):{' '}
+            <span className="font-mono font-semibold tabular-nums">
+              {formatMoney(Math.round(Number(cart.totals?.subtotal_amount ?? 0) * 0.8 * 100) / 100, currency)}
+            </span>{' '}
+            <span className="text-emerald-600">
+              (save {formatMoney(Math.round(Number(cart.totals?.subtotal_amount ?? 0) * 0.2 * 100) / 100, currency)} · 20% off)
+            </span>
+          </p>
+        ) : null}
+      </div>
       <Button
         className="mt-4"
         disabled={!canCheckout || syncing || checkingOut || pending !== null}

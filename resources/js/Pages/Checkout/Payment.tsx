@@ -57,6 +57,7 @@ export default function CheckoutPayment({
     : (paymentMethods[0]?.code ?? '');
   const [method, setMethod] = useState(initialMethod);
   const [submitting, setSubmitting] = useState(false);
+  const [updatingMethod, setUpdatingMethod] = useState(false);
 
   useEffect(() => {
     if (Object.keys(errors).length > 0) {
@@ -79,9 +80,12 @@ export default function CheckoutPayment({
   const address = checkout?.shipping_destination;
   const shipping = checkout?.shipping_method ?? selectedShippingMethod;
   const selectedMethod = paymentMethods.find((item) => item.code === method);
+  const subtotalNum = Number(checkoutPreview?.items_subtotal ?? cart?.totals?.subtotal_amount ?? 0);
+  const cryptoSavings = Math.round(subtotalNum * 0.2 * 100) / 100;
   const totals = {
     subtotal: checkoutPreview?.items_subtotal,
     discount: checkoutPreview?.discount,
+    discount_label: checkoutPreview?.discount_label ?? (method === 'CRYPTOCURRENCY' ? 'Crypto discount (20%)' : null),
     shipping: checkoutPreview?.shipping,
     tax: checkoutPreview?.tax,
     grand_total: checkoutPreview?.grand_total ?? '0.00',
@@ -138,10 +142,23 @@ export default function CheckoutPayment({
                     checked={method === option.code}
                     onChange={() => {
                       setMethod(option.code);
-                      router.post('/checkout/payment', { payment_method: option.code }, { preserveScroll: true });
+                      setUpdatingMethod(true);
+                      router.post(
+                        '/checkout/payment',
+                        { payment_method: option.code },
+                        {
+                          preserveScroll: true,
+                          onFinish: () => setUpdatingMethod(false),
+                        },
+                      );
                     }}
                   />
                   <span className="font-semibold text-slate-900">{option.name}</span>
+                  {option.code === 'CRYPTOCURRENCY' && cryptoSavings > 0 ? (
+                    <span className="ml-2 text-xs font-semibold text-emerald-700">
+                      Save €{cryptoSavings.toFixed(2)} (20% off)
+                    </span>
+                  ) : null}
                   {option.description ? <span className="mt-1 block text-sm text-slate-500">{option.description}</span> : null}
                 </label>
               ))}
@@ -165,8 +182,8 @@ export default function CheckoutPayment({
             type="button"
             variant="gold"
             className="w-full"
-            isLoading={submitting}
-            disabled={submitting || !method}
+            isLoading={submitting || updatingMethod}
+            disabled={submitting || updatingMethod || !method}
             onClick={() => {
               if (submitting) {
                 return;

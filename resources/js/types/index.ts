@@ -254,6 +254,7 @@ export type CheckoutPreview = {
   shipping_method_code: string;
   items_subtotal: string;
   discount: string;
+  discount_label?: string | null;
   shipping: string;
   tax: string;
   grand_total: string;
