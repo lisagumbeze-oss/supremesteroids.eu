@@ -1,11 +1,13 @@
 import { AccountLayout } from '@/Layouts/AccountLayout';
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
+import { BackInStockAlert } from '@/components/catalogue/BackInStockAlert';
 import { Button } from '@/components/ui/Button';
 import { addCartItem } from '@/lib/cartApi';
 import { formatMoney } from '@/lib/money';
 import type { ProductCard as ProductCardType } from '@/types';
 
 export default function Wishlist({ products }: { products: ProductCardType[] }) {
+  const page = usePage<{ auth?: { user?: { email?: string } | null } }>();
   return (
     <AccountLayout title="Wishlist" seo={{ title: 'Wishlist', description: 'Saved products.', robots: 'noindex,nofollow' }}>
       {products.length === 0 ? (
@@ -34,24 +36,34 @@ export default function Wishlist({ products }: { products: ProductCardType[] }) 
                 ) : null}
                 <p className="mt-1 text-sm text-slate-500">{product.stock?.label ?? (product.is_purchasable ? 'Available' : 'Unavailable')}</p>
               </div>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  variant="gold"
-                  disabled={!product.is_purchasable}
-                  onClick={() => {
-                    if (!product.is_purchasable) {
-                      return;
-                    }
-                    void addCartItem({ product_id: product.id, quantity: 1 }).then(() => {
-                      window.dispatchEvent(new CustomEvent('ss:open-cart'));
-                    });
-                  }}
-                >
-                  {product.is_purchasable ? 'Add to cart' : 'Unavailable'}
-                </Button>
-                <Button variant="ghost" onClick={() => router.post('/wishlist', { product_id: product.id }, { preserveScroll: true })}>
-                  Remove
-                </Button>
+              <div className="flex flex-col gap-2 sm:items-end">
+                <div className="flex flex-wrap gap-2">
+                  {product.is_purchasable ? (
+                    <Button
+                      variant="gold"
+                      onClick={() => {
+                        void addCartItem({ product_id: product.id, quantity: 1 }).then(() => {
+                          window.dispatchEvent(new CustomEvent('ss:open-cart'));
+                        });
+                      }}
+                    >
+                      Add to cart
+                    </Button>
+                  ) : null}
+                  <Button variant="ghost" onClick={() => router.post('/wishlist', { product_id: product.id }, { preserveScroll: true })}>
+                    Remove
+                  </Button>
+                </div>
+                {!product.is_purchasable ? (
+                  <div className="w-full sm:w-72">
+                    <BackInStockAlert
+                      compact
+                      slug={product.slug}
+                      productName={product.name}
+                      initialEmail={page.props.auth?.user?.email ?? ''}
+                    />
+                  </div>
+                ) : null}
               </div>
             </li>
           ))}

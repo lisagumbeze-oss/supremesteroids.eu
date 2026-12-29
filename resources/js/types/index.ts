@@ -114,17 +114,27 @@ export type CartItem = {
   variant_id: string | null;
   variant_name: string | null;
   unit_price: string;
+  discounted_unit_price?: string;
   quantity: number;
   subtotal: string;
   line_total: string;
+  discount_amount?: string;
+  discount_percent?: number;
+  discount_source?: 'volume' | 'bundle' | null;
+  discount_label?: string | null;
+  next_tier?: { min_qty: number; discount_percent: number; units_away: number } | null;
   image_url?: string | null;
   is_eligible: boolean;
   ineligibility_reasons: string[];
 };
 
 export type CartTotals = {
+  base_subtotal_amount?: string;
   subtotal_amount: string;
+  volume_discount_amount?: string;
+  bundle_discount_amount?: string;
   discount_amount: string;
+  discount_label?: string | null;
   shipping_amount: string;
   tax_amount: string;
   grand_total_amount: string;
@@ -147,6 +157,31 @@ export type CartPayload = {
   totals: CartTotals;
   shipping_eligibility: ShippingEligibility;
   is_checkout_ready: boolean;
+};
+
+export type BundleItem = {
+  product_id: string;
+  slug: string;
+  name: string;
+  brand?: string | null;
+  unit_price: string;
+  image_url?: string | null;
+  quantity: number;
+};
+
+export type CuratedBundle = {
+  id: string;
+  slug: string;
+  goal: string;
+  name: string;
+  description: string;
+  discount_percent: number;
+  regular_total: string;
+  bundle_total: string;
+  savings_amount: string;
+  crypto_total: string;
+  currency: string;
+  items: BundleItem[];
 };
 
 export type ShippingMethod = {
@@ -243,6 +278,7 @@ export type HomepagePayload = {
   trustItems: Array<{ title: string; body: string }>;
   shipping: { currency: string; free_shipping_threshold: string; methods: ShippingMethod[] };
   faqs: Array<{ id: string; question: string; answer: string }>;
+  bundles?: CuratedBundle[];
   reviews?: Array<{ id: string; rating: number; title?: string | null; body?: string | null; display_name?: string | null; product_name?: string | null; product_url?: string | null; verified_purchase?: boolean }>;
   newsletter?: { heading: string; body: string } | null;
   answer_capsule?: string | null;
@@ -252,6 +288,8 @@ export type HomepagePayload = {
 export type CheckoutPreview = {
   country_code: string;
   shipping_method_code: string;
+  base_items_subtotal?: string;
+  volume_discount?: string;
   items_subtotal: string;
   discount: string;
   discount_label?: string | null;

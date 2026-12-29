@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ApprovedReviews } from '@/components/home/ApprovedReviews';
 import { BrandShowcase } from '@/components/home/BrandShowcase';
 import { CategoryShowcase } from '@/components/home/CategoryShowcase';
+import { CuratedBundles } from '@/components/home/CuratedBundles';
 import { EditorialFeature } from '@/components/home/EditorialFeature';
 import { FaqSection } from '@/components/home/FaqSection';
 import { HeroSection } from '@/components/home/HeroSection';
@@ -17,6 +18,7 @@ type TabKey = 'featured' | 'new' | 'offers';
 const DEFAULT_SECTIONS = [
   { key: 'hero', enabled: true, position: 10 },
   { key: 'featured', enabled: true, position: 20 },
+  { key: 'bundles', enabled: true, position: 25 },
   { key: 'categories', enabled: true, position: 30 },
   { key: 'editorial', enabled: true, position: 40 },
   { key: 'reviews', enabled: true, position: 50 },
@@ -137,6 +139,8 @@ export default function Home({
                 </div>
               </section>
             );
+          case 'bundles':
+            return <CuratedBundles key={section.key} bundles={data.bundles} />;
           case 'categories':
             return <CategoryShowcase key={section.key} categories={data.categories} />;
           case 'editorial':

@@ -8,11 +8,13 @@ export function PaymentInstructions({
   bank,
   crypto,
   orderNumber,
+  selectedNetwork,
 }: {
   method?: string | null;
   bank?: Bank;
   crypto?: { networks?: Network[]; reference_hint?: string | null };
   orderNumber?: string | null;
+  selectedNetwork?: string | null;
 }) {
   if (method === 'BANK_TRANSFER') {
     const rows = [
@@ -60,15 +62,30 @@ export function PaymentInstructions({
           {crypto?.reference_hint || 'Submit the transaction hash after sending the exact order total. Payment is not confirmed until staff approve it.'}
         </p>
         <ul className="mt-4 space-y-4">
-          {networks.map((network) => (
-            <li key={network.code} className="rounded-lg border border-slate-200 p-3 text-sm">
-              <p className="font-semibold text-slate-900">{network.label}</p>
-              <p className="mt-1 break-all font-mono text-xs text-slate-600">{network.address}</p>
-              <div className="mt-3">
-                <CopyButton value={network.address} label="Copy address" />
-              </div>
-            </li>
-          ))}
+          {networks.map((network) => {
+            const isSelected = Boolean(selectedNetwork && network.code === selectedNetwork);
+            return (
+              <li
+                key={network.code}
+                className={`rounded-lg border p-3 text-sm transition-colors ${
+                  isSelected
+                    ? 'border-emerald-400 bg-emerald-50/50'
+                    : 'border-slate-200'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-semibold text-slate-900">{network.label}</p>
+                  {isSelected ? (
+                    <span className="text-[11px] font-semibold text-emerald-700">Selected · 20% off</span>
+                  ) : null}
+                </div>
+                <p className="mt-1 break-all font-mono text-xs text-slate-600">{network.address}</p>
+                <div className="mt-3">
+                  <CopyButton value={network.address} label="Copy address" />
+                </div>
+              </li>
+            );
+          })}
         </ul>
         {networks.length === 0 ? <p className="mt-4 text-sm text-slate-500">Wallet details will appear here once the store has configured them.</p> : null}
       </section>

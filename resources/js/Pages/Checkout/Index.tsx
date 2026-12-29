@@ -140,7 +140,9 @@ export default function CheckoutIndex({
   const items = checkout?.items ?? cart?.items ?? [];
   const totals = {
     subtotal: checkoutPreview?.items_subtotal ?? cart?.totals?.subtotal_amount,
-    discount: checkoutPreview?.discount ?? cart?.totals?.discount_amount,
+    volume_discount: checkoutPreview?.volume_discount ?? cart?.totals?.discount_amount,
+    discount: checkoutPreview?.discount,
+    discount_label: checkoutPreview?.discount_label ?? null,
     shipping: checkoutPreview?.shipping,
     tax: checkoutPreview?.tax ?? cart?.totals?.tax_amount,
     grand_total: checkoutPreview?.grand_total ?? cart?.totals?.grand_total_amount ?? '0.00',

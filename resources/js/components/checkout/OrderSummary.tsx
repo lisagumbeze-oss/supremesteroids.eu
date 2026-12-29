@@ -12,6 +12,7 @@ export type OrderSummaryItem = {
 
 export type OrderSummaryTotals = {
   subtotal?: string;
+  volume_discount?: string;
   discount?: string;
   discount_label?: string | null;
   shipping?: string;
@@ -62,6 +63,12 @@ export function OrderSummary({
           <div className="flex justify-between text-slate-500">
             <dt>Subtotal</dt>
             <dd className="font-mono tabular-nums">{formatMoney(totals.subtotal, currency)}</dd>
+          </div>
+        ) : null}
+        {totals.volume_discount && Number(totals.volume_discount) > 0 ? (
+          <div className="flex justify-between text-xs font-medium text-emerald-700">
+            <dt>Includes volume / bundle savings</dt>
+            <dd className="font-mono tabular-nums">{formatMoney(totals.volume_discount, currency)} saved</dd>
           </div>
         ) : null}
         {totals.discount && Number(totals.discount) > 0 ? (

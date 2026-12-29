@@ -84,6 +84,9 @@ export function Header({ cartCount, wishlistCount = 0, onOpenCart, compact = fal
             <Link href="/shop" prefetch="hover" cacheFor="2m" className={navLinkClass}>
               Shop
             </Link>
+            <Link href="/bundles" prefetch="hover" cacheFor="2m" className={navLinkClass}>
+              Bundles
+            </Link>
             <Link href="/#categories" className={navLinkClass}>
               Categories
             </Link>
@@ -92,9 +95,6 @@ export function Header({ cartCount, wishlistCount = 0, onOpenCart, compact = fal
             </Link>
             <Link href="/blog" prefetch="hover" cacheFor="2m" className={navLinkClass}>
               Guides
-            </Link>
-            <Link href="/faq" prefetch="hover" cacheFor="2m" className={navLinkClass}>
-              FAQ
             </Link>
           </nav>
         )}

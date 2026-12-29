@@ -225,6 +225,7 @@ interface CheckoutState {
   shipping_destination?: AddressRecord;
   shipping_method_code?: string;
   payment_method?: string;
+  crypto_network?: string;
   buy_now_items?: CartLineRecord[] | null;
   acknowledged?: boolean;
 }
@@ -1055,7 +1056,17 @@ const users = new Map<string, UserRecord>();
 const usersByEmail = new Map<string, UserRecord>();
 const orders = new Map<string, OrderRecord>();
 const newsletterEmails = new Set<string>();
-const stockAlerts: Array<{ email: string; slug: string }> = [];
+interface StockAlertRecord {
+  id: string;
+  email: string;
+  slug: string;
+  product_id: string | null;
+  product_name: string;
+  variant_id: string | null;
+  created_at: string;
+  notified_at: string | null;
+}
+const stockAlerts: StockAlertRecord[] = [];
 let orderSequence = 1001;
 
 function getSession(req: Request, res: Response): SessionState {
@@ -1261,12 +1272,239 @@ function toProductDetail(p: ProductRecord) {
   };
 }
 
+const VOLUME_TIER_RULES: Array<{ minQty: number; discountPercent: number }> = [
+  { minQty: 5, discountPercent: 15 },
+  { minQty: 3, discountPercent: 10 },
+  { minQty: 2, discountPercent: 5 },
+  { minQty: 1, discountPercent: 0 },
+];
+
+function getVolumeTierPercent(quantity: number): number {
+  const safeQty = Math.max(1, Math.floor(quantity));
+  return VOLUME_TIER_RULES.find((rule) => safeQty >= rule.minQty)?.discountPercent ?? 0;
+}
+
+function getNextVolumeTierMeta(quantity: number): { min_qty: number; discount_percent: number; units_away: number } | null {
+  const safeQty = Math.max(1, Math.floor(quantity));
+  const asc = [...VOLUME_TIER_RULES].reverse();
+  const next = asc.find((rule) => rule.minQty > safeQty && rule.discountPercent > 0);
+  if (!next) return null;
+  return {
+    min_qty: next.minQty,
+    discount_percent: next.discountPercent,
+    units_away: next.minQty - safeQty,
+  };
+}
+
+interface CuratedBundleDef {
+  id: string;
+  slug: string;
+  goal: string;
+  name: string;
+  description: string;
+  discount_percent: number;
+  slots: Array<{ preferredSlugs: string[]; fallbackRegex: RegExp }>;
+}
+
+const CURATED_BUNDLE_DEFS: CuratedBundleDef[] = [
+  {
+    id: 'bundle-recovery',
+    slug: 'recovery-stack',
+    goal: 'Recovery',
+    name: 'Recovery & Tissue Support Stack',
+    description: 'BPC-157, TB-500, and Ipamorelin paired for tendon, joint, and restorative recovery cycles.',
+    discount_percent: 10,
+    slots: [
+      { preferredSlugs: ['bpc-157-pharmaqo-labs-5mg', 'bpc-157-5mg-beligas-pharmaceuticals'], fallbackRegex: /bpc[- ]?157/i },
+      { preferredSlugs: ['tb-500-pharmaqo-labs-10mg', 'hemi-pharma-tb-500-10mg', 'hemi-pharma-tb-500-2mg'], fallbackRegex: /tb[- ]?500/i },
+      { preferredSlugs: ['deus-medical-ipamorelin-growth-hormone-releasing-peptide', 'deus-medical-cjc-1295-dac'], fallbackRegex: /ipamorelin|cjc[- ]?1295|sermorelin/i },
+    ],
+  },
+  {
+    id: 'bundle-cutting',
+    slug: 'cutting-stack',
+    goal: 'Cutting',
+    name: 'Lean Cutting Stack',
+    description: 'Anavar, Clenbuterol, and Winstrol curated for lean mass retention during definition phases.',
+    discount_percent: 10,
+    slots: [
+      { preferredSlugs: ['anavar-10mg-pharmaqo-labs', 'anavar-10mg-proper-labs'], fallbackRegex: /anavar|oxandrolone/i },
+      { preferredSlugs: ['clenbuterol-pharmaqo-labs', 'clenbuterol-proper-labs'], fallbackRegex: /clenbuterol/i },
+      { preferredSlugs: ['winstrol-10mg-pharmaqo-labs', 'winstrol-10mg-proper-labs'], fallbackRegex: /winstrol|stanozolol/i },
+    ],
+  },
+  {
+    id: 'bundle-pct',
+    slug: 'pct-essentials-stack',
+    goal: 'PCT',
+    name: 'PCT Essentials Stack',
+    description: 'Complete post-cycle support pairing Tamoxifen, Clomid, and HCG with sealed manufacturer codes.',
+    discount_percent: 10,
+    slots: [
+      { preferredSlugs: ['tamoxifen-nolvadex-20mg-pharmaqo-labs', 'intex-pharma-nolvadex-tamoxifen-20mg-x-60-tabs'], fallbackRegex: /tamoxifen|nolvadex/i },
+      { preferredSlugs: ['clomid-50mg-pharmaqo-labs', 'intex-pharma-clomid-50mg-x-60-tabs', 'hemi-pharma-clomiphene-citrate'], fallbackRegex: /clomid|clomiphene/i },
+      { preferredSlugs: ['hemi-pharma-hcg-5000iu', 'intex-pharma-hcg-5000iu', 'hcg-eutrig-hp-5000-iu'], fallbackRegex: /\bhcg\b/i },
+    ],
+  },
+  {
+    id: 'bundle-foundation',
+    slug: 'lean-foundation-stack',
+    goal: 'Performance',
+    name: 'Lean Foundation Stack',
+    description: 'Balanced Testosterone-E base paired with Masteron-E and Arimidex for clean, structured cycles.',
+    discount_percent: 10,
+    slots: [
+      { preferredSlugs: ['testosterone-e-300-test-e-pharmaqo-labs', 'testosterone-enanthate-300-proper-labs'], fallbackRegex: /testosterone[- ]?e|testosterone enanthate/i },
+      { preferredSlugs: ['masteron-e-200-pharmaqo-labs', 'hemi-pharma-masteron-e-drostanolone-200'], fallbackRegex: /masteron/i },
+      { preferredSlugs: ['arimidex-1mg-pharmaqo-labs', 'arimidex-1mg-proper-labs', 'hemi-pharma-anastrozole'], fallbackRegex: /arimidex|anastrozole/i },
+    ],
+  },
+];
+
+interface ResolvedBundle {
+  id: string;
+  slug: string;
+  goal: string;
+  name: string;
+  description: string;
+  discount_percent: number;
+  regular_total: string;
+  bundle_total: string;
+  savings_amount: string;
+  crypto_total: string;
+  currency: string;
+  items: Array<{
+    product_id: string;
+    slug: string;
+    name: string;
+    brand: string | null;
+    unit_price: string;
+    image_url: string | null;
+    quantity: number;
+  }>;
+}
+
+const curatedBundles: ResolvedBundle[] = CURATED_BUNDLE_DEFS.map((def) => {
+  const usedIds = new Set<string>();
+  const resolvedProducts: ProductRecord[] = [];
+  for (const slot of def.slots) {
+    let pick: ProductRecord | undefined;
+    for (const slug of slot.preferredSlugs) {
+      const candidate = productBySlug.get(slug);
+      if (candidate && candidate.stock_qty > 0 && candidate.images[0]?.url && !usedIds.has(candidate.id)) {
+        pick = candidate;
+        break;
+      }
+    }
+    if (!pick) {
+      pick = products.find(
+        (p) =>
+          p.stock_qty > 0 &&
+          Boolean(p.images[0]?.url) &&
+          !usedIds.has(p.id) &&
+          slot.fallbackRegex.test(`${p.name} ${p.slug}`),
+      );
+    }
+    if (pick) {
+      usedIds.add(pick.id);
+      resolvedProducts.push(pick);
+    }
+  }
+  if (resolvedProducts.length < 2) {
+    return null;
+  }
+  const regularTotal = Math.round(resolvedProducts.reduce((sum, p) => sum + p.price, 0) * 100) / 100;
+  const savingsAmount = Math.round(regularTotal * (def.discount_percent / 100) * 100) / 100;
+  const bundleTotal = Math.max(0, Math.round((regularTotal - savingsAmount) * 100) / 100);
+  const cryptoTotal = Math.max(0, Math.round(bundleTotal * (1 - CRYPTO_DISCOUNT_RATE) * 100) / 100);
+
+  return {
+    id: def.id,
+    slug: def.slug,
+    goal: def.goal,
+    name: def.name,
+    description: def.description,
+    discount_percent: def.discount_percent,
+    regular_total: money(regularTotal),
+    bundle_total: money(bundleTotal),
+    savings_amount: money(savingsAmount),
+    crypto_total: money(cryptoTotal),
+    currency: CURRENCY,
+    items: resolvedProducts.map((p) => ({
+      product_id: p.id,
+      slug: p.slug,
+      name: p.name,
+      brand: p.brand_name || null,
+      unit_price: money(p.price),
+      image_url: p.images[0]?.url ?? null,
+      quantity: 1,
+    })),
+  };
+}).filter((b): b is ResolvedBundle => b !== null);
+
+const bundleBySlug = new Map(curatedBundles.map((b) => [b.slug, b]));
+
 function buildCartPayload(lines: CartLineRecord[], sessionId: string) {
+  // Determine which products belong to a complete active bundle in this basket
+  const presentProductIds = new Set(
+    lines
+      .filter((line) => {
+        const p = productById.get(line.product_id);
+        return Boolean(p && p.stock_qty > 0 && line.quantity > 0);
+      })
+      .map((line) => line.product_id),
+  );
+  const bundleEligibleProductMap = new Map<string, { percent: number; bundleName: string }>();
+  for (const bundle of curatedBundles) {
+    const allPresent = bundle.items.every((item) => presentProductIds.has(item.product_id));
+    if (allPresent) {
+      for (const item of bundle.items) {
+        const existing = bundleEligibleProductMap.get(item.product_id);
+        if (!existing || bundle.discount_percent > existing.percent) {
+          bundleEligibleProductMap.set(item.product_id, {
+            percent: bundle.discount_percent,
+            bundleName: bundle.goal,
+          });
+        }
+      }
+    }
+  }
+
+  let baseSubtotal = 0;
+  let volumeDiscountTotal = 0;
+  let bundleDiscountTotal = 0;
+
   const items = lines
     .map((line) => {
       const p = productById.get(line.product_id);
       if (!p) return null;
-      const lineTotal = p.price * line.quantity;
+      const lineBase = Math.round(p.price * line.quantity * 100) / 100;
+      const volumePct = getVolumeTierPercent(line.quantity);
+      const bundleInfo = bundleEligibleProductMap.get(p.id);
+      const bundlePct = bundleInfo?.percent ?? 0;
+
+      // Apply whichever discount is higher (never confusingly double-discount a line)
+      let discountPct = 0;
+      let discountSource: 'volume' | 'bundle' | null = null;
+      let discountLabel: string | null = null;
+      if (volumePct >= bundlePct && volumePct > 0) {
+        discountPct = volumePct;
+        discountSource = 'volume';
+        discountLabel = `Volume tier (−${volumePct}%)`;
+      } else if (bundlePct > 0) {
+        discountPct = bundlePct;
+        discountSource = 'bundle';
+        discountLabel = `${bundleInfo!.bundleName} bundle (−${bundlePct}%)`;
+      }
+
+      const discountAmt = discountPct > 0 ? Math.round(lineBase * (discountPct / 100) * 100) / 100 : 0;
+      const lineTotal = Math.max(0, Math.round((lineBase - discountAmt) * 100) / 100);
+      const discountedUnit = line.quantity > 0 ? Math.round((lineTotal / line.quantity) * 100) / 100 : p.price;
+
+      baseSubtotal += lineBase;
+      if (discountSource === 'volume') volumeDiscountTotal += discountAmt;
+      else if (discountSource === 'bundle') bundleDiscountTotal += discountAmt;
+
       return {
         id: line.id,
         product_id: p.id,
@@ -1276,9 +1514,15 @@ function buildCartPayload(lines: CartLineRecord[], sessionId: string) {
         variant_id: line.variant_id,
         variant_name: null,
         unit_price: money(p.price),
+        discounted_unit_price: money(discountedUnit),
         quantity: line.quantity,
-        subtotal: money(lineTotal),
+        subtotal: money(lineBase),
         line_total: money(lineTotal),
+        discount_amount: money(discountAmt),
+        discount_percent: discountPct,
+        discount_source: discountSource,
+        discount_label: discountLabel,
+        next_tier: getNextVolumeTierMeta(line.quantity),
         image_url: p.images[0]?.url ?? null,
         is_eligible: p.stock_qty > 0,
         ineligibility_reasons: p.stock_qty > 0 ? [] : ['Out of stock'],
@@ -1286,17 +1530,34 @@ function buildCartPayload(lines: CartLineRecord[], sessionId: string) {
     })
     .filter((x): x is NonNullable<typeof x> => x !== null);
 
-  const subtotal = items.reduce((sum, item) => sum + Number(item.line_total), 0);
+  baseSubtotal = Math.round(baseSubtotal * 100) / 100;
+  volumeDiscountTotal = Math.round(volumeDiscountTotal * 100) / 100;
+  bundleDiscountTotal = Math.round(bundleDiscountTotal * 100) / 100;
+  const totalSavings = Math.round((volumeDiscountTotal + bundleDiscountTotal) * 100) / 100;
+  const subtotal = Math.max(0, Math.round((baseSubtotal - totalSavings) * 100) / 100);
   const itemsCount = items.reduce((sum, item) => sum + item.quantity, 0);
   const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
   const progress = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
+
+  const discountLabel =
+    volumeDiscountTotal > 0 && bundleDiscountTotal > 0
+      ? 'Volume & bundle savings'
+      : bundleDiscountTotal > 0
+        ? 'Bundle savings (10%)'
+        : volumeDiscountTotal > 0
+          ? 'Volume tier savings'
+          : null;
 
   return {
     id: `cart-${sessionId.slice(0, 8)}`,
     items,
     totals: {
+      base_subtotal_amount: money(baseSubtotal),
       subtotal_amount: money(subtotal),
-      discount_amount: '0.00',
+      volume_discount_amount: money(volumeDiscountTotal),
+      bundle_discount_amount: money(bundleDiscountTotal),
+      discount_amount: money(totalSavings),
+      discount_label: discountLabel,
       shipping_amount: '0.00',
       tax_amount: '0.00',
       grand_total_amount: money(subtotal),
@@ -1490,6 +1751,8 @@ function buildCheckoutPreview(session: SessionState, methodOverride?: string, pa
     preview: {
       country_code: country,
       shipping_method_code: selected?.code ?? 'EU_STANDARD',
+      base_items_subtotal: cart.totals.base_subtotal_amount,
+      volume_discount: cart.totals.discount_amount,
       items_subtotal: money(subtotal),
       discount: money(discountAmt),
       discount_label: cryptoDiscountApplied ? 'Crypto discount (20%)' : null,
@@ -1805,6 +2068,7 @@ async function createServer() {
           image_url: '/assets/editorial/eu-packaging.jpg',
         },
         faqs,
+        bundles: curatedBundles,
         reviews: approvedReviews.map((r) => ({
           id: r.id,
           rating: r.rating,
@@ -1824,6 +2088,7 @@ async function createServer() {
         sections: [
           { key: 'hero', enabled: true, position: 10 },
           { key: 'featured', enabled: true, position: 20 },
+          { key: 'bundles', enabled: true, position: 25 },
           { key: 'categories', enabled: true, position: 30 },
           { key: 'editorial', enabled: true, position: 40 },
           { key: 'reviews', enabled: true, position: 50 },
@@ -2061,14 +2326,69 @@ async function createServer() {
 
   app.post('/product/:slug/notify', (req, res) => {
     const session = getSession(req, res);
-    const email = String(req.body?.email ?? '').trim();
-    if (!email) {
+    const wantsJson = Boolean(req.get('Accept')?.includes('application/json') && req.get('X-Inertia') !== 'true');
+    const slug = req.params.slug;
+    const prod = productBySlug.get(slug);
+    const email = String(req.body?.email ?? '').trim().toLowerCase();
+    const variantId = req.body?.product_variant_id ? String(req.body.product_variant_id) : null;
+    const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+
+    if (!isValidEmail) {
+      if (wantsJson) {
+        res.status(422).json({
+          message: 'Please enter a valid email address.',
+          errors: { email: 'Please enter a valid email address.' },
+        });
+        return;
+      }
       session.errors = { email: 'Please enter a valid email address.' };
-    } else {
-      stockAlerts.push({ email, slug: req.params.slug });
-      session.flash = { success: 'We will email that address if this item becomes available.' };
+      res.redirect(303, `/product/${slug}`);
+      return;
     }
-    res.redirect(303, `/product/${req.params.slug}`);
+
+    const existing = stockAlerts.find(
+      (alert) => alert.email === email && alert.slug === slug && alert.variant_id === variantId,
+    );
+
+    if (existing) {
+      const msg = 'You are already subscribed to restock alerts for this item.';
+      if (wantsJson) {
+        res.status(200).json({
+          status: 'already_subscribed',
+          already_subscribed: true,
+          email,
+          message: msg,
+        });
+        return;
+      }
+      session.flash = { success: msg };
+      res.redirect(303, `/product/${slug}`);
+      return;
+    }
+
+    stockAlerts.push({
+      id: `sa-${crypto.randomBytes(6).toString('hex')}`,
+      email,
+      slug,
+      product_id: prod?.id ?? null,
+      product_name: prod?.name ?? slug,
+      variant_id: variantId,
+      created_at: new Date().toISOString(),
+      notified_at: null,
+    });
+
+    const successMsg = 'We will send a one-time email as soon as this item is back in stock.';
+    if (wantsJson) {
+      res.status(201).json({
+        status: 'subscribed',
+        already_subscribed: false,
+        email,
+        message: successMsg,
+      });
+      return;
+    }
+    session.flash = { success: successMsg };
+    res.redirect(303, `/product/${slug}`);
   });
 
   app.post('/product/:slug/reviews', (req, res) => {
@@ -2132,6 +2452,48 @@ async function createServer() {
       });
     }
     res.json({ message: 'Added to cart.', cart: buildCartPayload(session.cart, session.id) });
+  });
+
+  app.get('/bundles', async (req, res) => {
+    await renderInertia(req, res, 'Catalogue/Bundles', {
+      bundles: curatedBundles,
+      seo: {
+        title: 'Curated Bundles & Volume Tiers — Supreme Steroids EU',
+        description:
+          'Goal-based Recovery, Cutting, PCT, and Performance stacks with 10% automatic bundle savings and multi-unit volume tiers up to 15% off.',
+        canonical: `${STORE_DOMAIN}/bundles`,
+        og_image: `${STORE_DOMAIN}/assets/branding/supreme-steroids-og.png`,
+      },
+    });
+  });
+
+  app.post('/cart/bundles/:slug', (req, res) => {
+    const session = getSession(req, res);
+    const bundle = bundleBySlug.get(req.params.slug);
+    if (!bundle) {
+      res.status(404).json({ message: 'Bundle not found.' });
+      return;
+    }
+    for (const item of bundle.items) {
+      const prod = productById.get(item.product_id);
+      if (!prod || prod.stock_qty <= 0) continue;
+      const existing = session.cart.find((line) => line.product_id === item.product_id);
+      if (existing) {
+        existing.quantity += item.quantity;
+      } else {
+        session.cart.push({
+          id: `ci-${crypto.randomBytes(6).toString('hex')}`,
+          product_id: item.product_id,
+          variant_id: null,
+          quantity: item.quantity,
+        });
+      }
+    }
+    res.json({
+      message: `${bundle.name} added to basket.`,
+      bundle: { slug: bundle.slug, name: bundle.name },
+      cart: buildCartPayload(session.cart, session.id),
+    });
   });
 
   app.patch('/cart/items/:id', (req, res) => {
@@ -2312,6 +2674,7 @@ async function createServer() {
         items: cart.items,
         shipping_destination: session.checkout.shipping_destination,
         payment_method: effectivePaymentMethod,
+        crypto_network: session.checkout.crypto_network ?? null,
         shipping_method: selected,
       },
       cart,
@@ -2325,10 +2688,39 @@ async function createServer() {
     });
   });
 
+  app.post('/checkout/payment-preference', (req, res) => {
+    const session = getSession(req, res);
+    const coinRaw = req.body?.coin;
+    const validCoins = new Set(['BTC', 'ETH', 'USDT_TRC20']);
+    if (typeof coinRaw === 'string' && validCoins.has(coinRaw)) {
+      session.checkout.payment_method = 'CRYPTOCURRENCY';
+      session.checkout.crypto_network = coinRaw;
+    } else if (coinRaw === null) {
+      session.checkout.crypto_network = undefined;
+      session.checkout.payment_method = undefined;
+    }
+    const { preview } = buildCheckoutPreview(session);
+    res.json({
+      payment_method: session.checkout.payment_method ?? null,
+      crypto_network: session.checkout.crypto_network ?? null,
+      checkoutPreview: preview,
+    });
+  });
+
   app.post('/checkout/payment', (req, res) => {
     const session = getSession(req, res);
     const requested = String(req.body?.payment_method || '');
-    session.checkout.payment_method = requested === 'BANK_TRANSFER' ? 'BANK_TRANSFER' : 'CRYPTOCURRENCY';
+    const coinRaw = req.body?.crypto_network;
+    const validCoins = new Set(['BTC', 'ETH', 'USDT_TRC20']);
+    if (requested === 'BANK_TRANSFER') {
+      session.checkout.payment_method = 'BANK_TRANSFER';
+      session.checkout.crypto_network = undefined;
+    } else {
+      session.checkout.payment_method = 'CRYPTOCURRENCY';
+      if (typeof coinRaw === 'string' && validCoins.has(coinRaw)) {
+        session.checkout.crypto_network = coinRaw;
+      }
+    }
     res.redirect(303, '/checkout/payment');
   });
 

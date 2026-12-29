@@ -3,10 +3,12 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useState } from 'react';
 import { CheckoutAlerts } from '@/components/checkout/CheckoutAlerts';
 import { CheckoutProgress, type CheckoutStep } from '@/components/checkout/CheckoutProgress';
+import { CryptoDiscountBanner } from '@/components/checkout/CryptoDiscountBanner';
 import { OrderSummary } from '@/components/checkout/OrderSummary';
 import { PaymentInstructions } from '@/components/checkout/PaymentInstructions';
 import { PaymentSummary } from '@/components/checkout/PaymentSummary';
 import { Button } from '@/components/ui/Button';
+import { isValidCryptoCoin, useCryptoPreference, type CryptoCoinCode } from '@/lib/cryptoPreference';
 import type { CartPayload, CheckoutPreview, ShippingMethod } from '@/types';
 
 type PaymentMethod = { code: string; name: string; description?: string };
@@ -39,6 +41,7 @@ export default function CheckoutPayment({
     items?: Array<{ product_name?: string; variant_name?: string | null; quantity: number; unit_price?: string; line_total: string; image_url?: string | null }>;
     shipping_destination?: { full_name?: string; address_line_1?: string; city?: string; postal_code?: string; country_code?: string };
     payment_method?: string | null;
+    crypto_network?: string | null;
     shipping_method?: ShippingMethod;
   } | null;
   cart?: CartPayload;
@@ -76,20 +79,71 @@ export default function CheckoutPayment({
   }, [method, paymentMethods]);
 
   const idempotencyKey = useMemo(() => idempotency_key || crypto.randomUUID(), [idempotency_key]);
+  const [preferredCoin, setPreferredCoin] = useCryptoPreference();
+  const serverCoin = isValidCryptoCoin(checkout?.crypto_network) ? checkout?.crypto_network : null;
+  const [selectedCoin, setSelectedCoin] = useState<CryptoCoinCode | null>(
+    () => serverCoin ?? preferredCoin ?? null,
+  );
+  const hasBankTransfer = paymentMethods.some((item) => item.code === 'BANK_TRANSFER');
+  const activeBannerCoin: CryptoCoinCode | null =
+    method === 'CRYPTOCURRENCY'
+      ? (selectedCoin ?? 'BTC')
+      : null;
+
+  useEffect(() => {
+    if (serverCoin) {
+      setSelectedCoin(serverCoin);
+      setPreferredCoin(serverCoin, { syncServer: false });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [serverCoin]);
+
   const items = checkout?.items ?? cart?.items ?? [];
   const address = checkout?.shipping_destination;
   const shipping = checkout?.shipping_method ?? selectedShippingMethod;
   const selectedMethod = paymentMethods.find((item) => item.code === method);
   const subtotalNum = Number(checkoutPreview?.items_subtotal ?? cart?.totals?.subtotal_amount ?? 0);
+  const shippingNum = Number(checkoutPreview?.shipping ?? shipping?.rate ?? 0);
   const cryptoSavings = Math.round(subtotalNum * 0.2 * 100) / 100;
   const totals = {
     subtotal: checkoutPreview?.items_subtotal,
+    volume_discount: checkoutPreview?.volume_discount,
     discount: checkoutPreview?.discount,
     discount_label: checkoutPreview?.discount_label ?? (method === 'CRYPTOCURRENCY' ? 'Crypto discount (20%)' : null),
     shipping: checkoutPreview?.shipping,
     tax: checkoutPreview?.tax,
     grand_total: checkoutPreview?.grand_total ?? '0.00',
     currency: checkoutPreview?.currency ?? 'EUR',
+  };
+
+  const handleSelectBannerCoin = (coin: CryptoCoinCode | null) => {
+    if (coin === null) {
+      if (!hasBankTransfer) {
+        return;
+      }
+      setSelectedCoin(null);
+      setPreferredCoin(null, { syncServer: false });
+      setMethod('BANK_TRANSFER');
+      setUpdatingMethod(true);
+      router.post(
+        '/checkout/payment',
+        { payment_method: 'BANK_TRANSFER' },
+        { preserveScroll: true, onFinish: () => setUpdatingMethod(false) },
+      );
+      return;
+    }
+
+    setSelectedCoin(coin);
+    setPreferredCoin(coin, { syncServer: method === 'CRYPTOCURRENCY' });
+    if (method !== 'CRYPTOCURRENCY') {
+      setMethod('CRYPTOCURRENCY');
+      setUpdatingMethod(true);
+      router.post(
+        '/checkout/payment',
+        { payment_method: 'CRYPTOCURRENCY', crypto_network: coin },
+        { preserveScroll: true, onFinish: () => setUpdatingMethod(false) },
+      );
+    }
   };
 
   return (
@@ -141,11 +195,25 @@ export default function CheckoutPayment({
                     className="mr-3"
                     checked={method === option.code}
                     onChange={() => {
-                      setMethod(option.code);
+                      const nextMethod = option.code;
+                      setMethod(nextMethod);
+                      const nextCoin =
+                        nextMethod === 'CRYPTOCURRENCY'
+                          ? (selectedCoin ?? preferredCoin ?? 'BTC')
+                          : null;
+                      setSelectedCoin(nextCoin);
+                      if (nextMethod === 'BANK_TRANSFER') {
+                        setPreferredCoin(null, { syncServer: false });
+                      } else if (nextCoin) {
+                        setPreferredCoin(nextCoin, { syncServer: false });
+                      }
                       setUpdatingMethod(true);
                       router.post(
                         '/checkout/payment',
-                        { payment_method: option.code },
+                        {
+                          payment_method: nextMethod,
+                          ...(nextCoin ? { crypto_network: nextCoin } : {}),
+                        },
                         {
                           preserveScroll: true,
                           onFinish: () => setUpdatingMethod(false),
@@ -165,7 +233,22 @@ export default function CheckoutPayment({
             </div>
           </fieldset>
 
-          <PaymentInstructions method={method} bank={paymentInstructions?.bank_transfer} crypto={paymentInstructions?.crypto} />
+          <CryptoDiscountBanner
+            subtotal={subtotalNum}
+            shipping={shippingNum}
+            currency={totals.currency}
+            selectedCoin={activeBannerCoin}
+            onSelectCoin={handleSelectBannerCoin}
+            allowReset={hasBankTransfer}
+            disabled={updatingMethod || submitting}
+          />
+
+          <PaymentInstructions
+            method={method}
+            bank={paymentInstructions?.bank_transfer}
+            crypto={paymentInstructions?.crypto}
+            selectedNetwork={activeBannerCoin}
+          />
           <p className="text-sm text-slate-500">Use your order number as the payment reference unless the store provides another reference.</p>
         </div>
 

@@ -1,9 +1,11 @@
 import StorefrontLayout from '../../Layouts/StorefrontLayout';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import { CryptoDiscountBanner } from '@/components/checkout/CryptoDiscountBanner';
 import { Button } from '@/components/ui/Button';
 import { useCart } from '@/hooks/useCart';
 import { checkoutWhenReady, isCartSyncing, removeCartItem, subscribeCartSync } from '@/lib/cartApi';
+import { calculateCryptoDiscount, getCryptoCoinMeta, useCryptoPreference } from '@/lib/cryptoPreference';
 import { formatMoney } from '@/lib/money';
 import type { CartPayload } from '@/types';
 
@@ -16,7 +18,11 @@ export default function CartIndex({ cart: initialCart }: { cart: CartPayload }) 
   const [syncing, setSyncing] = useState(() => isCartSyncing());
   const [checkingOut, setCheckingOut] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [selectedCoin, setSelectedCoin] = useCryptoPreference();
   const currency = cart.totals?.currency ?? 'EUR';
+  const subtotalNum = Number(cart.totals?.subtotal_amount ?? 0);
+  const activeCoin = getCryptoCoinMeta(selectedCoin);
+  const { discountedSubtotal } = calculateCryptoDiscount(subtotalNum);
   const eligibility = cart.shipping_eligibility;
   const serverItemsCount = page.props.cart?.totals?.items_count ?? initialCart.totals?.items_count ?? 0;
   const canCheckout = (cart.totals?.items_count ?? 0) > 0 || serverItemsCount > 0;
@@ -42,12 +48,22 @@ export default function CartIndex({ cart: initialCart }: { cart: CartPayload }) 
                 {item.product_name}
               </Link>
               <p className="text-sm text-slate-500">
-                {item.quantity} × {formatMoney(item.unit_price, currency)}
+                {item.quantity} × {formatMoney(item.discounted_unit_price ?? item.unit_price, currency)}
+                {item.discount_label ? (
+                  <span className="ml-2 text-xs font-semibold text-emerald-700">{item.discount_label}</span>
+                ) : null}
               </p>
               {!item.is_eligible ? <p className="text-xs text-rose-600">Unavailable</p> : null}
             </div>
             <div className="flex items-center gap-3">
-              <span className="text-blue-600">{formatMoney(item.line_total, currency)}</span>
+              <div className="text-right">
+                <span className="font-mono font-semibold tabular-nums text-blue-600">{formatMoney(item.line_total, currency)}</span>
+                {item.discount_amount && Number(item.discount_amount) > 0 ? (
+                  <span className="ml-2 font-mono text-xs text-slate-400 line-through tabular-nums">
+                    {formatMoney(item.subtotal, currency)}
+                  </span>
+                ) : null}
+              </div>
               <Button
                 size="sm"
                 variant="ghost"
@@ -63,21 +79,34 @@ export default function CartIndex({ cart: initialCart }: { cart: CartPayload }) 
           </div>
         ))}
       </div>
-      <div className="mt-8 space-y-1">
-        <p className="text-lg font-semibold text-slate-900">
-          Subtotal <span className="font-mono tabular-nums">{formatMoney(cart.totals?.subtotal_amount, currency)}</span>
-        </p>
-        {Number(cart.totals?.subtotal_amount ?? 0) > 0 ? (
-          <p className="text-sm font-medium text-emerald-700">
-            Pay with crypto (BTC, ETH, USDT):{' '}
-            <span className="font-mono font-semibold tabular-nums">
-              {formatMoney(Math.round(Number(cart.totals?.subtotal_amount ?? 0) * 0.8 * 100) / 100, currency)}
-            </span>{' '}
-            <span className="text-emerald-600">
-              (save {formatMoney(Math.round(Number(cart.totals?.subtotal_amount ?? 0) * 0.2 * 100) / 100, currency)} · 20% off)
+      <div className="mt-8 max-w-xl space-y-4">
+        <CryptoDiscountBanner
+          subtotal={subtotalNum}
+          currency={currency}
+          selectedCoin={selectedCoin}
+          onSelectCoin={(coin) => setSelectedCoin(coin)}
+        />
+        {Number(cart.totals?.discount_amount ?? 0) > 0 ? (
+          <div className="flex items-center justify-between text-sm font-semibold text-emerald-700">
+            <span>{cart.totals?.discount_label || 'Volume / bundle savings'}</span>
+            <span className="font-mono tabular-nums">−{formatMoney(cart.totals?.discount_amount, currency)}</span>
+          </div>
+        ) : null}
+        <div className="flex items-baseline justify-between">
+          <p className="text-lg font-semibold text-slate-900">
+            {activeCoin ? `Estimated total with ${activeCoin.symbol}` : 'Subtotal'}
+          </p>
+          <p className="flex items-baseline gap-2.5">
+            {activeCoin ? (
+              <span className="font-mono text-sm text-slate-400 line-through tabular-nums">
+                {formatMoney(cart.totals?.subtotal_amount, currency)}
+              </span>
+            ) : null}
+            <span className={`font-mono text-xl font-bold tabular-nums ${activeCoin ? 'text-emerald-700' : 'text-slate-900'}`}>
+              {formatMoney(activeCoin ? discountedSubtotal : cart.totals?.subtotal_amount, currency)}
             </span>
           </p>
-        ) : null}
+        </div>
       </div>
       <Button
         className="mt-4"

@@ -1,11 +1,13 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { CheckCircle2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { BackInStockAlert } from '@/components/catalogue/BackInStockAlert';
 import { LabVerificationBadge, StarRating } from '@/components/catalogue/LabVerificationBadge';
 import { PriceDisplay } from '@/components/catalogue/PriceDisplay';
+import { VolumeTierSelector } from '@/components/catalogue/VolumeTierSelector';
 import { asList } from '@/lib/asList';
 import { addCartItem } from '@/lib/cartApi';
 import { formatMoney } from '@/lib/money';
@@ -14,11 +16,13 @@ import type { HomepagePayload, ProductDetail } from '@/types';
 type StoreReviewItem = NonNullable<HomepagePayload['reviews']>[number];
 
 export function QuickView({ slug, open, onClose }: { slug: string | null; open: boolean; onClose: () => void }) {
+  const page = usePage<{ auth?: { user?: { email?: string } | null } }>();
   const [product, setProduct] = useState<ProductDetail | null>(null);
   const [storeReviews, setStoreReviews] = useState<StoreReviewItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [variantId, setVariantId] = useState('');
+  const [quantity, setQuantity] = useState(1);
   const [adding, setAdding] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
 
@@ -30,6 +34,7 @@ export function QuickView({ slug, open, onClose }: { slug: string | null; open: 
     setError(null);
     setProduct(null);
     setStoreReviews([]);
+    setQuantity(1);
     setImgFailed(false);
     void fetch(`/product/${slug}/quick-view`)
       .then((response) => {
@@ -128,6 +133,28 @@ export function QuickView({ slug, open, onClose }: { slug: string | null; open: 
                 />
               </div>
 
+              {canBuy && effectiveNum !== null && effectiveNum > 0 ? (
+                <div className="mt-4">
+                  <VolumeTierSelector
+                    compact
+                    unitPrice={effectiveNum}
+                    quantity={quantity}
+                    onSelectQuantity={setQuantity}
+                    currency={pricing?.currency ?? 'EUR'}
+                  />
+                </div>
+              ) : (
+                <div className="mt-4">
+                  <BackInStockAlert
+                    compact
+                    slug={product.slug}
+                    productName={product.name}
+                    variantId={variantId || null}
+                    initialEmail={page.props.auth?.user?.email ?? ''}
+                  />
+                </div>
+              )}
+
               {variants.length ? (
                 <div className="mt-4">
                   <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Choose option</p>
@@ -163,7 +190,7 @@ export function QuickView({ slug, open, onClose }: { slug: string | null; open: 
                     void addCartItem({
                       product_id: product.id,
                       product_variant_id: variantId || null,
-                      quantity: 1,
+                      quantity,
                     })
                       .then(() => {
                         window.dispatchEvent(new CustomEvent('ss:open-cart'));
@@ -175,7 +202,7 @@ export function QuickView({ slug, open, onClose }: { slug: string | null; open: 
                       .finally(() => setAdding(false));
                   }}
                 >
-                  {canBuy ? 'Add to cart' : 'Unavailable'}
+                  {canBuy ? (quantity > 1 ? `Add ${quantity} to cart` : 'Add to cart') : 'Unavailable'}
                 </Button>
                 <Link href={`/product/${product.slug}`} className="inline-flex min-h-12 items-center px-2 text-sm font-medium text-blue-600 hover:underline">
                   View full details

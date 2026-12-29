@@ -1,6 +1,7 @@
-import { Link, router } from '@inertiajs/react';
-import { Eye, GitCompare } from 'lucide-react';
+import { Link, router, usePage } from '@inertiajs/react';
+import { Bell, Eye, GitCompare } from 'lucide-react';
 import { useEffect, useState, type MouseEvent } from 'react';
+import { BackInStockAlert } from '@/components/catalogue/BackInStockAlert';
 import { QuickView } from '@/components/catalogue/QuickView';
 import { useCart } from '@/hooks/useCart';
 import { addCartItem, getCartOverride, optimisticAddToCart } from '@/lib/cartApi';
@@ -62,11 +63,13 @@ function productShowLinkProps(product: ProductCardType) {
 }
 
 export function ProductCard({ product }: { product: ProductCardType }) {
+  const page = usePage<{ auth?: { user?: { email?: string } | null } }>();
   const cart = useCart();
   const [added, setAdded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
   const [quickViewOpen, setQuickViewOpen] = useState(false);
+  const [alertOpen, setAlertOpen] = useState(false);
   const [variantPicker, setVariantPicker] = useState<ProductVariant[] | null>(null);
   const [comparing, setComparing] = useState(false);
   const currency = product.pricing?.currency ?? 'EUR';
@@ -270,12 +273,37 @@ export function ProductCard({ product }: { product: ProductCardType }) {
               {added ? 'Added to basket' : product.has_variants ? 'Choose option' : 'Add to cart'}
             </button>
           ) : (
-            <p className="flex h-10 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 px-3 text-center text-xs font-medium text-slate-400">
-              Unavailable
-            </p>
+            <button
+              type="button"
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                setAlertOpen((open) => !open);
+              }}
+              aria-expanded={alertOpen}
+              className={`flex h-10 w-full items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1 ${
+                alertOpen
+                  ? 'border-brand bg-blue-50 text-brand'
+                  : 'border-slate-300 bg-white text-slate-700 hover:border-brand hover:text-brand'
+              }`}
+            >
+              <Bell className="h-3.5 w-3.5" aria-hidden="true" />
+              {alertOpen ? 'Close alert form' : 'Notify me'}
+            </button>
           )}
         </div>
       </div>
+
+      {!product.is_purchasable && alertOpen ? (
+        <div className="border-t border-slate-100 bg-slate-50/70 p-3">
+          <BackInStockAlert
+            compact
+            slug={product.slug}
+            productName={product.name}
+            initialEmail={page.props.auth?.user?.email ?? ''}
+          />
+        </div>
+      ) : null}
 
       {variantPicker ? (
         <div className="border-t border-slate-100 bg-slate-50/50 px-3.5 pb-3.5 sm:px-4">

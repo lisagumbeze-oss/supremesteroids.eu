@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { ProductCard } from '@/components/ProductCard';
+import { BackInStockAlert } from '@/components/catalogue/BackInStockAlert';
 import { Breadcrumbs } from '@/components/catalogue/Breadcrumbs';
 import { PriceDisplay } from '@/components/catalogue/PriceDisplay';
 import { ProductGallery } from '@/components/catalogue/ProductGallery';
@@ -11,6 +12,7 @@ import { ProductGuidance, ProductRelatedReading } from '@/components/catalogue/P
 import { ProductInfoPanels } from '@/components/catalogue/ProductInfoPanels';
 import { RecentlyViewed } from '@/components/catalogue/RecentlyViewed';
 import { TrustBlocks } from '@/components/catalogue/TrustBlocks';
+import { VolumeTierSelector } from '@/components/catalogue/VolumeTierSelector';
 import { AnswerCapsule } from '@/components/seo/AnswerCapsule';
 import { useCart } from '@/hooks/useCart';
 import { asList } from '@/lib/asList';
@@ -130,7 +132,7 @@ export default function CatalogueShow({
   preview?: boolean;
   related_groups?: RelatedGroups | null;
 }) {
-  const page = usePage<{ auth?: { user?: unknown }; wishlistProductIds?: string[]; cart?: CartPayload }>();
+  const page = usePage<{ auth?: { user?: { email?: string } | null }; wishlistProductIds?: string[]; cart?: CartPayload }>();
   const cart = useCart();
   const wishlistIds = asList<string>(page.props.wishlistProductIds);
   const initialVariants = asList<NonNullable<ProductDetail['variants']>[number]>(product?.variants);
@@ -362,19 +364,27 @@ export default function CatalogueShow({
           ) : null}
 
           {canBuy ? (
-            <div className="mt-6 space-y-3">
-              <label htmlFor="qty" className="block text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Quantity
-              </label>
-              <input
-                id="qty"
-                type="number"
-                min={1}
-                max={99}
-                value={quantity}
-                onChange={(event) => setQuantity(Math.max(1, Number(event.target.value) || 1))}
-                className="w-32 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"
+            <div className="mt-6 space-y-4">
+              <VolumeTierSelector
+                unitPrice={Number(selectedPricing?.effective_price ?? 0)}
+                quantity={quantity}
+                onSelectQuantity={(nextQty) => setQuantity(nextQty)}
+                currency={selectedPricing?.currency ?? 'EUR'}
               />
+              <div>
+                <label htmlFor="qty" className="block text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Quantity
+                </label>
+                <input
+                  id="qty"
+                  type="number"
+                  min={1}
+                  max={99}
+                  value={quantity}
+                  onChange={(event) => setQuantity(Math.max(1, Number(event.target.value) || 1))}
+                  className="mt-1.5 w-32 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono tabular-nums"
+                />
+              </div>
               <div className="flex flex-wrap gap-2">
                 <Button variant="secondary" className="min-h-12" onClick={() => submitCart('add')}>
                   Add to cart
@@ -395,32 +405,24 @@ export default function CatalogueShow({
               {cartError ? <p className="text-sm text-rose-600">{cartError}</p> : null}
             </div>
           ) : (
-            <div className="mt-6">
+            <div className="mt-6 space-y-3">
               {isPreview ? (
                 <p className="text-sm text-blue-700">Preview only — purchasing is disabled.</p>
               ) : (
                 <>
-                  <p className="text-sm text-rose-600">Out of Stock</p>
-                  {product.allow_stock_notification ? (
-                    <form
-                      className="mt-3 flex flex-col gap-2 sm:flex-row"
-                      onSubmit={(event) => {
-                        event.preventDefault();
-                        notify.post(`/product/${product.slug}/notify`);
-                      }}
-                    >
-                      <input
-                        type="email"
-                        required
-                        placeholder="Email for restock notice"
-                        value={notify.data.email}
-                        onChange={(event) => notify.setData('email', event.target.value)}
-                        className="flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"
-                      />
-                      <Button type="submit" variant="secondary" isLoading={notify.processing}>
-                        Notify me
-                      </Button>
-                    </form>
+                  <p className="text-sm font-semibold text-rose-600">Currently out of stock</p>
+                  {product.allow_stock_notification !== false ? (
+                    <BackInStockAlert
+                      slug={product.slug}
+                      productName={product.name}
+                      variantId={variantId || null}
+                      initialEmail={page.props.auth?.user?.email ?? ''}
+                    />
+                  ) : null}
+                  {relatedProducts.length > 0 ? (
+                    <p className="text-xs text-slate-500">
+                      Need something now? Browse similar in-stock options below.
+                    </p>
                   ) : null}
                 </>
               )}

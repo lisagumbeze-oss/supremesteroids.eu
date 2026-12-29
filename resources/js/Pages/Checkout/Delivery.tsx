@@ -68,7 +68,9 @@ export default function CheckoutDelivery({
   const items = checkout?.items ?? cart?.items ?? [];
   const totals = {
     subtotal: checkoutPreview?.items_subtotal,
+    volume_discount: checkoutPreview?.volume_discount,
     discount: checkoutPreview?.discount,
+    discount_label: checkoutPreview?.discount_label ?? null,
     shipping: checkoutPreview?.shipping,
     tax: checkoutPreview?.tax,
     grand_total: checkoutPreview?.grand_total ?? '0.00',

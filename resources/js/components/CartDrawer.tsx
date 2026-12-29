@@ -1,11 +1,13 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { ArrowRight, ShoppingBag, Trash2, Truck, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { CryptoDiscountBanner } from '@/components/checkout/CryptoDiscountBanner';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Portal } from '@/components/ui/Portal';
 import { useCart } from '@/hooks/useCart';
 import { bumpCartItemQuantity, checkoutWhenReady, clearCart, isCartSyncing, publishCart, removeCartItem, subscribeCartSync } from '@/lib/cartApi';
+import { calculateCryptoDiscount, getCryptoCoinMeta, useCryptoPreference } from '@/lib/cryptoPreference';
 import { jsonFetch } from '@/lib/http';
 import { formatMoney } from '@/lib/money';
 import type { CartPayload } from '@/types';
@@ -23,6 +25,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
   const [checkingOut, setCheckingOut] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [brokenImages, setBrokenImages] = useState<Record<string, true>>({});
+  const [selectedCoin, setSelectedCoin] = useCryptoPreference();
   const serverItemsCount = page.props.cart?.totals?.items_count ?? 0;
   const canCheckout = (cart?.totals?.items_count ?? 0) > 0 || serverItemsCount > 0;
 
@@ -203,8 +206,31 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                       {item.product_name}
                     </Link>
                     {item.variant_name ? <p className="text-[10px] text-slate-500">{item.variant_name}</p> : null}
-                    <p className="mt-1 text-xs font-bold text-slate-900">{formatMoney(item.line_total, currency)}</p>
-                    <p className="text-[10px] text-slate-500">{formatMoney(item.unit_price, currency)} each</p>
+                    <div className="mt-1 flex flex-wrap items-baseline gap-1.5">
+                      <p className="font-mono text-xs font-bold tabular-nums text-slate-900">
+                        {formatMoney(item.line_total, currency)}
+                      </p>
+                      {item.discount_amount && Number(item.discount_amount) > 0 ? (
+                        <span className="font-mono text-[10px] text-slate-400 line-through tabular-nums">
+                          {formatMoney(item.subtotal, currency)}
+                        </span>
+                      ) : null}
+                    </div>
+                    <p className="text-[10px] text-slate-500">
+                      {formatMoney(item.discounted_unit_price ?? item.unit_price, currency)} each
+                      {item.discount_label ? (
+                        <span className="ml-1.5 font-semibold text-emerald-700">{item.discount_label}</span>
+                      ) : null}
+                    </p>
+                    {item.next_tier && !item.discount_source ? (
+                      <p className="mt-0.5 text-[10px] font-medium text-brand">
+                        Add {item.next_tier.units_away} more for {item.next_tier.discount_percent}% off
+                      </p>
+                    ) : item.next_tier && item.discount_source === 'volume' ? (
+                      <p className="mt-0.5 text-[10px] text-slate-500">
+                        +{item.next_tier.units_away} more unlocks −{item.next_tier.discount_percent}%
+                      </p>
+                    ) : null}
                     {!item.is_eligible ? <p className="text-[10px] text-rose-600">Unavailable</p> : null}
                     <div className="mt-2 flex items-center justify-between">
                       <div className="flex items-center rounded border border-slate-200 bg-slate-50 text-xs">
@@ -250,20 +276,45 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
             )}
           </div>
 
-          {(cart?.items?.length ?? 0) > 0 ? (
-            <div className="space-y-3 border-t border-slate-200 bg-white/70 p-5">
-              <div className="space-y-1">
+          {(cart?.items?.length ?? 0) > 0 ? (() => {
+            const subtotalNum = Number(cart.totals.subtotal_amount ?? 0);
+            const activeCoin = getCryptoCoinMeta(selectedCoin);
+            const { discountedSubtotal } = calculateCryptoDiscount(subtotalNum);
+            return (
+            <div className="space-y-3 border-t border-slate-200 bg-white/80 p-4">
+              <CryptoDiscountBanner
+                compact
+                subtotal={subtotalNum}
+                currency={currency}
+                selectedCoin={selectedCoin}
+                onSelectCoin={(coin) => setSelectedCoin(coin)}
+              />
+              {Number(cart.totals.discount_amount ?? 0) > 0 ? (
+                <div className="flex items-center justify-between text-xs font-semibold text-emerald-700">
+                  <span>{cart.totals.discount_label || 'Volume / bundle savings'}</span>
+                  <span className="font-mono tabular-nums">−{formatMoney(cart.totals.discount_amount, currency)}</span>
+                </div>
+              ) : null}
+              {!activeCoin ? (
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-slate-500">Basket subtotal</span>
                   <span className="font-mono text-lg font-bold tabular-nums text-slate-900">{formatMoney(cart.totals.subtotal_amount, currency)}</span>
                 </div>
-                <div className="flex items-center justify-between text-xs text-emerald-700">
-                  <span>With crypto (20% off at checkout)</span>
-                  <span className="font-mono font-semibold tabular-nums">
-                    {formatMoney(Math.round(Number(cart.totals.subtotal_amount ?? 0) * 0.8 * 100) / 100, currency)}
+              ) : (
+                <div className="flex items-center justify-between text-sm">
+                  <span className="font-medium text-emerald-800">
+                    Total with {activeCoin.symbol} (20% off)
+                  </span>
+                  <span className="flex items-baseline gap-2">
+                    <span className="font-mono text-xs text-slate-400 line-through tabular-nums">
+                      {formatMoney(cart.totals.subtotal_amount, currency)}
+                    </span>
+                    <span className="font-mono text-lg font-bold tabular-nums text-emerald-700">
+                      {formatMoney(discountedSubtotal, currency)}
+                    </span>
                   </span>
                 </div>
-              </div>
+              )}
               {checkoutError ? (
                 <Alert type="warning">{checkoutError}</Alert>
               ) : null}
@@ -304,7 +355,8 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                 Clear basket
               </Button>
             </div>
-          ) : null}
+            );
+          })() : null}
         </div>
       </div>
     </div>
