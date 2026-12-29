@@ -1,13 +1,23 @@
 import { Head } from '@inertiajs/react';
 import type { SeoProps } from '@/types';
 
-const DEFAULT_OG_IMAGE = '/assets/branding/supreme-steroids-og.png';
+const SITE_ORIGIN = 'https://supremesteroids.eu';
+const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/assets/branding/supreme-steroids-og.png`;
+
+function toAbsoluteSeoUrl(raw?: string | null): string | undefined {
+  if (!raw) return undefined;
+  if (/^https?:\/\//i.test(raw)) return raw;
+  return `${SITE_ORIGIN}${raw.startsWith('/') ? '' : '/'}${raw}`;
+}
 
 export default function SeoHead({ seo, defaultTitle = 'Supreme Steroids EU' }: { seo?: SeoProps; defaultTitle?: string }) {
   const title = seo?.title || defaultTitle;
-  const description = seo?.description || 'Explore the published Supreme Steroids EU catalogue priced in EUR with tracked European shipping.';
-  const canonical = seo?.canonical || undefined;
-  const ogImage = seo?.og_image || DEFAULT_OG_IMAGE;
+  const description = seo?.description || 'Explore the published Supreme Steroids EU catalogue priced in EUR with discreet tracked European shipping.';
+  const canonical =
+    toAbsoluteSeoUrl(seo?.canonical) ??
+    (typeof window !== 'undefined' ? `${SITE_ORIGIN}${window.location.pathname}` : undefined);
+  const ogImage = toAbsoluteSeoUrl(seo?.og_image) || DEFAULT_OG_IMAGE;
+  const ogType = seo?.og_type || 'website';
 
   return (
     <Head title={title}>
@@ -17,7 +27,7 @@ export default function SeoHead({ seo, defaultTitle = 'Supreme Steroids EU' }: {
       <meta head-key="robots" name="robots" content={seo?.robots || 'index,follow'} />
       <meta head-key="og:title" property="og:title" content={seo?.og_title || title} />
       <meta head-key="og:description" property="og:description" content={seo?.og_description || description} />
-      <meta head-key="og:type" property="og:type" content="website" />
+      <meta head-key="og:type" property="og:type" content={ogType} />
       <meta head-key="og:site_name" property="og:site_name" content="Supreme Steroids EU" />
       <meta head-key="og:locale" property="og:locale" content="en_IE" />
       {canonical ? <meta head-key="og:url" property="og:url" content={canonical} /> : null}

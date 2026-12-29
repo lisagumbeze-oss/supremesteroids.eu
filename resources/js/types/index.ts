@@ -206,6 +206,7 @@ export type SeoProps = {
   og_title?: string;
   og_description?: string;
   og_image?: string | null;
+  og_type?: string;
 };
 
 export type Paginated<T> = {

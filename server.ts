@@ -1337,6 +1337,261 @@ function summarizeProductReviews(slug: string) {
   };
 }
 
+function escapeXml(raw: string): string {
+  return String(raw)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function escapeHtmlAttr(raw: string): string {
+  return String(raw)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function toAbsoluteStoreUrl(raw?: string | null): string | null {
+  if (!raw) return null;
+  if (/^https?:\/\//i.test(raw)) return raw;
+  return `${STORE_DOMAIN}${raw.startsWith('/') ? '' : '/'}${raw}`;
+}
+
+function buildOrganizationSchema(): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'Supreme Steroids EU',
+    url: STORE_DOMAIN,
+    logo: `${STORE_DOMAIN}/assets/branding/supreme-steroids-logo-white.png`,
+    email: SUPPORT_EMAIL,
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      email: SUPPORT_EMAIL,
+      areaServed: 'EU',
+      availableLanguage: ['English', 'German', 'French', 'Spanish', 'Dutch'],
+    },
+    sameAs: [STORE_DOMAIN],
+  };
+}
+
+function buildWebSiteSchema(): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'Supreme Steroids EU',
+    url: STORE_DOMAIN,
+    inLanguage: ['en', 'de', 'fr', 'es', 'nl'],
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: `${STORE_DOMAIN}/shop?q={search_term_string}`,
+      },
+      'query-input': 'required name=search_term_string',
+    },
+  };
+}
+
+function buildBreadcrumbSchema(items: Array<{ name: string; url: string }>): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: item.name,
+      item: toAbsoluteStoreUrl(item.url) || `${STORE_DOMAIN}/`,
+    })),
+  };
+}
+
+function buildProductStructuredData(
+  p: ProductRecord,
+  batchNumber: string,
+  breadcrumbs: Array<{ name: string; url: string }>,
+  productReviews: ReturnType<typeof summarizeProductReviews>,
+): Array<Record<string, unknown>> {
+  const productUrl = `${STORE_DOMAIN}/product/${p.slug}`;
+  const imageUrls = (p.images || [])
+    .map((img) => toAbsoluteStoreUrl(img.url))
+    .filter((u): u is string => Boolean(u));
+  if (imageUrls.length === 0) {
+    imageUrls.push(`${STORE_DOMAIN}/assets/branding/supreme-steroids-og.png`);
+  }
+
+  const priceValidUntil = new Date(Date.now() + 90 * 86400000).toISOString().slice(0, 10);
+  const productNode: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    '@id': `${productUrl}#product`,
+    name: p.name,
+    url: productUrl,
+    sku: p.sku,
+    mpn: batchNumber,
+    description: (p.short_description || p.description || `${p.name} listed in EUR at Supreme Steroids EU.`)
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 500),
+    image: imageUrls,
+    ...(p.brand_name
+      ? {
+          brand: {
+            '@type': 'Brand',
+            name: p.brand_name,
+          },
+        }
+      : {}),
+    ...(p.category_name ? { category: p.category_name } : {}),
+    offers: {
+      '@type': 'Offer',
+      url: productUrl,
+      priceCurrency: CURRENCY,
+      price: money(p.price),
+      priceValidUntil,
+      availability: p.stock_qty > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      itemCondition: 'https://schema.org/NewCondition',
+      seller: {
+        '@type': 'Organization',
+        name: 'Supreme Steroids EU',
+        url: STORE_DOMAIN,
+      },
+      shippingDetails: {
+        '@type': 'OfferShippingDetails',
+        shippingDestination: {
+          '@type': 'DefinedRegion',
+          addressCountry: ['NL', 'DE', 'FR', 'ES', 'BE', 'AT', 'IT', 'PT', 'PL', 'IE', 'SE', 'DK', 'FI', 'CZ'],
+        },
+        shippingRate: {
+          '@type': 'MonetaryAmount',
+          value: p.price >= FREE_SHIPPING_THRESHOLD ? '0.00' : '11.95',
+          currency: CURRENCY,
+        },
+        deliveryTime: {
+          '@type': 'ShippingDeliveryTime',
+          handlingTime: {
+            '@type': 'QuantitativeValue',
+            minValue: 0,
+            maxValue: 1,
+            unitCode: 'DAY',
+          },
+          transitTime: {
+            '@type': 'QuantitativeValue',
+            minValue: 2,
+            maxValue: 5,
+            unitCode: 'DAY',
+          },
+        },
+      },
+      hasMerchantReturnPolicy: {
+        '@type': 'MerchantReturnPolicy',
+        applicableCountry: ['NL', 'DE', 'FR', 'ES', 'BE', 'AT', 'IT', 'PT', 'PL', 'IE'],
+        returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+        merchantReturnDays: 14,
+      },
+    },
+  };
+
+  if (productReviews.count > 0 && productReviews.average !== null) {
+    productNode.aggregateRating = {
+      '@type': 'AggregateRating',
+      ratingValue: productReviews.average,
+      reviewCount: productReviews.count,
+      bestRating: 5,
+      worstRating: 1,
+    };
+    productNode.review = productReviews.items.slice(0, 5).map((r) => ({
+      '@type': 'Review',
+      author: {
+        '@type': 'Person',
+        name: r.display_name || 'Verified EU customer',
+      },
+      datePublished: r.created_at ? r.created_at.slice(0, 10) : new Date().toISOString().slice(0, 10),
+      name: r.title,
+      reviewBody: r.body,
+      reviewRating: {
+        '@type': 'Rating',
+        ratingValue: r.rating,
+        bestRating: 5,
+        worstRating: 1,
+      },
+    }));
+  }
+
+  return [productNode, buildBreadcrumbSchema(breadcrumbs)];
+}
+
+function buildListingStructuredData(
+  heading: string,
+  basePath: string,
+  breadcrumbs: Array<{ name: string; url: string }>,
+  items: ReturnType<typeof toProductCard>[],
+): Array<Record<string, unknown>> {
+  const url = `${STORE_DOMAIN}${basePath}`;
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: heading,
+      url,
+      isPartOf: {
+        '@type': 'WebSite',
+        name: 'Supreme Steroids EU',
+        url: STORE_DOMAIN,
+      },
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: items.length,
+        itemListElement: items.slice(0, 12).map((item, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          url: `${STORE_DOMAIN}/product/${item.slug}`,
+          name: item.name,
+        })),
+      },
+    },
+    buildBreadcrumbSchema(breadcrumbs),
+  ];
+}
+
+function buildHomeStructuredData(featuredItems: ProductRecord[]): Array<Record<string, unknown>> {
+  const schemas: Array<Record<string, unknown>> = [
+    buildOrganizationSchema(),
+    buildWebSiteSchema(),
+    {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: 'Featured Supreme Steroids EU Products',
+      itemListElement: featuredItems.slice(0, 12).map((p, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        url: `${STORE_DOMAIN}/product/${p.slug}`,
+        name: p.name,
+      })),
+    },
+  ];
+  if (faqs.length > 0) {
+    schemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faqs.slice(0, 10).map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: f.answer,
+        },
+      })),
+    });
+  }
+  return schemas;
+}
+
 function toProductCard(p: ProductRecord) {
   const isOnSale = p.compare_at_price !== null && p.compare_at_price > p.price;
   const discountPercent =
@@ -1429,7 +1684,7 @@ function toProductDetail(p: ProductRecord) {
     faqs: faqs.slice(0, 4).map((f) => ({ question: f.question, answer: f.answer })),
     reviews: productReviews,
     breadcrumbs,
-    structured_data: [],
+    structured_data: buildProductStructuredData(p, labMeta.batch_number, breadcrumbs, productReviews),
     allow_stock_notification: true,
     is_preview: false,
   };
@@ -2002,7 +2257,62 @@ async function createServer() {
       return;
     }
 
-    const seoTitle = (mergedProps.seo as { title?: string } | undefined)?.title;
+    const seoObj = (mergedProps.seo ?? {}) as {
+      title?: string;
+      description?: string;
+      canonical?: string;
+      robots?: string;
+      og_title?: string;
+      og_description?: string;
+      og_image?: string | null;
+      og_type?: string;
+    };
+    const seoTitle = seoObj.title || 'Supreme Steroids EU';
+    const seoDesc =
+      seoObj.description ||
+      'Browse batch-verifiable performance compounds, peptides, SARMs, and PCT essentials priced in EUR with discreet tracked EU shipping.';
+    const cleanPath = (req.originalUrl || req.url || '/').split('?')[0];
+    const seoCanonical = toAbsoluteStoreUrl(seoObj.canonical) || `${STORE_DOMAIN}${cleanPath}`;
+    const seoImage = toAbsoluteStoreUrl(seoObj.og_image) || `${STORE_DOMAIN}/assets/branding/supreme-steroids-og.png`;
+    const seoRobots = seoObj.robots || 'index,follow';
+    const seoOgTitle = seoObj.og_title || seoTitle;
+    const seoOgDesc = seoObj.og_description || seoDesc;
+    const seoOgType = seoObj.og_type || 'website';
+
+    const pageSchemas: Array<Record<string, unknown>> = [];
+    if (Array.isArray(mergedProps.structured_data)) {
+      for (const s of mergedProps.structured_data) {
+        if (s && typeof s === 'object') pageSchemas.push(s as Record<string, unknown>);
+      }
+    }
+    const productProp = mergedProps.product as { structured_data?: Array<Record<string, unknown>> } | undefined;
+    if (pageSchemas.length === 0 && Array.isArray(productProp?.structured_data)) {
+      for (const s of productProp.structured_data) {
+        if (s && typeof s === 'object') pageSchemas.push(s);
+      }
+    }
+
+    const headTags = [
+      `<title inertia>${escapeHtmlAttr(seoTitle)}</title>`,
+      `<meta inertia="description" name="description" content="${escapeHtmlAttr(seoDesc)}" />`,
+      `<meta inertia="robots" name="robots" content="${escapeHtmlAttr(seoRobots)}" />`,
+      `<link inertia="canonical" rel="canonical" href="${escapeHtmlAttr(seoCanonical)}" />`,
+      `<meta inertia="og:type" property="og:type" content="${escapeHtmlAttr(seoOgType)}" />`,
+      `<meta inertia="og:site_name" property="og:site_name" content="Supreme Steroids EU" />`,
+      `<meta inertia="og:title" property="og:title" content="${escapeHtmlAttr(seoOgTitle)}" />`,
+      `<meta inertia="og:description" property="og:description" content="${escapeHtmlAttr(seoOgDesc)}" />`,
+      `<meta inertia="og:url" property="og:url" content="${escapeHtmlAttr(seoCanonical)}" />`,
+      `<meta inertia="og:image" property="og:image" content="${escapeHtmlAttr(seoImage)}" />`,
+      `<meta inertia="twitter:card" name="twitter:card" content="summary_large_image" />`,
+      `<meta inertia="twitter:title" name="twitter:title" content="${escapeHtmlAttr(seoOgTitle)}" />`,
+      `<meta inertia="twitter:description" name="twitter:description" content="${escapeHtmlAttr(seoOgDesc)}" />`,
+      `<meta inertia="twitter:image" name="twitter:image" content="${escapeHtmlAttr(seoImage)}" />`,
+      ...pageSchemas.map(
+        (schema, i) =>
+          `<script data-ssr-schema="${i}" type="application/ld+json">${safeJsonForScript(schema)}</script>`,
+      ),
+    ].join('\n    ');
+
     let template: string;
     if (vite) {
       const rawHtml = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
@@ -2013,8 +2323,8 @@ async function createServer() {
 
     const scriptTag = `<div id="app"></div>\n<script data-page="app" type="application/json">${safeJsonForScript(page)}</script>`;
     let html = template.replace('<!--INERTIA_PAGE-->', scriptTag);
-    html = html.replace('<!--INERTIA_HEAD-->', seoTitle ? `<title inertia>${seoTitle}</title>` : '');
-    res.status(statusCode).set({ 'Content-Type': 'text/html' }).end(html);
+    html = html.replace('<!--INERTIA_HEAD-->', headTags);
+    res.status(statusCode).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(html);
   }
 
   // Operational & SEO Endpoints
@@ -2043,22 +2353,148 @@ async function createServer() {
   });
 
   app.get('/robots.txt', (_req, res) => {
-    res.type('text/plain').send('User-agent: *\nAllow: /\nDisallow: /checkout\nDisallow: /cart\nDisallow: /account\n');
+    const body = [
+      'User-agent: *',
+      'Allow: /',
+      'Disallow: /admin',
+      'Disallow: /checkout',
+      'Disallow: /cart',
+      'Disallow: /account',
+      'Disallow: /wishlist',
+      'Disallow: /login',
+      'Disallow: /register',
+      'Disallow: /forgot-password',
+      'Disallow: /reset-password',
+      'Disallow: /api/',
+      'Disallow: /internal/',
+      'Disallow: /search/suggest',
+      'Disallow: /compare',
+      '',
+      `Host: supremesteroids.eu`,
+      `Sitemap: ${STORE_DOMAIN}/sitemap.xml`,
+      `Sitemap: ${STORE_DOMAIN}/sitemap-products.xml`,
+      '',
+    ].join('\n');
+    res.set('Cache-Control', 'public, max-age=3600').type('text/plain; charset=utf-8').send(body);
   });
 
   app.get('/sitemap.xml', (_req, res) => {
-    const urls = [
-      '/',
-      '/shop',
-      '/blog',
-      ...POLICY_SLUGS.filter((p) => p.slug !== 'bpc-157-uk' && p.slug !== 'return-policy').map((p) => `/${p.slug}`),
-      ...categories.slice(0, 20).map((c) => `/category/${c.slug}`),
-      ...products.slice(0, 50).map((p) => `/product/${p.slug}`),
+    const today = new Date().toISOString().slice(0, 10);
+    const entries: Array<{
+      loc: string;
+      lastmod?: string;
+      changefreq?: string;
+      priority?: string;
+      image?: { loc: string; title: string };
+    }> = [
+      { loc: `${STORE_DOMAIN}/`, lastmod: today, changefreq: 'daily', priority: '1.0' },
+      { loc: `${STORE_DOMAIN}/shop`, lastmod: today, changefreq: 'daily', priority: '0.9' },
+      { loc: `${STORE_DOMAIN}/bundles`, lastmod: today, changefreq: 'weekly', priority: '0.8' },
+      { loc: `${STORE_DOMAIN}/reviews`, lastmod: today, changefreq: 'daily', priority: '0.8' },
+      { loc: `${STORE_DOMAIN}/lab-tests`, lastmod: today, changefreq: 'weekly', priority: '0.8' },
+      { loc: `${STORE_DOMAIN}/blog`, lastmod: today, changefreq: 'weekly', priority: '0.8' },
+      { loc: `${STORE_DOMAIN}/track-order`, lastmod: today, changefreq: 'monthly', priority: '0.4' },
     ];
-    const xml = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls
-      .map((u) => `<url><loc>${STORE_DOMAIN}${u}</loc></url>`)
-      .join('')}</urlset>`;
-    res.type('application/xml').send(xml);
+
+    const seenLocs = new Set(entries.map((e) => e.loc));
+    const pushUnique = (entry: (typeof entries)[number]) => {
+      if (seenLocs.has(entry.loc)) return;
+      seenLocs.add(entry.loc);
+      entries.push(entry);
+    };
+
+    for (const p of POLICY_SLUGS) {
+      if (p.slug === 'bpc-157-uk' || p.slug === 'return-policy') continue;
+      pushUnique({
+        loc: `${STORE_DOMAIN}/${p.slug}`,
+        lastmod: today,
+        changefreq: 'monthly',
+        priority: '0.5',
+      });
+    }
+
+    for (const c of categories) {
+      pushUnique({
+        loc: `${STORE_DOMAIN}/category/${c.slug}`,
+        lastmod: today,
+        changefreq: 'weekly',
+        priority: '0.8',
+      });
+    }
+
+    for (const b of brands) {
+      pushUnique({
+        loc: `${STORE_DOMAIN}/brand/${b.slug}`,
+        lastmod: today,
+        changefreq: 'weekly',
+        priority: '0.7',
+      });
+    }
+
+    for (const p of products) {
+      const imgUrl = toAbsoluteStoreUrl(p.images?.[0]?.url);
+      pushUnique({
+        loc: `${STORE_DOMAIN}/product/${p.slug}`,
+        lastmod: today,
+        changefreq: 'weekly',
+        priority: p.is_featured ? '0.9' : '0.7',
+        image: imgUrl ? { loc: imgUrl, title: p.name } : undefined,
+      });
+    }
+
+    for (const post of blogPosts) {
+      const published = post.published_at ? String(post.published_at).slice(0, 10) : today;
+      pushUnique({
+        loc: `${STORE_DOMAIN}/blog/${post.slug}`,
+        lastmod: /^\d{4}-\d{2}-\d{2}$/.test(published) ? published : today,
+        changefreq: 'monthly',
+        priority: '0.7',
+      });
+    }
+
+    const xml =
+      `<?xml version="1.0" encoding="UTF-8"?>\n` +
+      `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n` +
+      entries
+        .map((e) => {
+          const parts = [`<loc>${escapeXml(e.loc)}</loc>`];
+          if (e.lastmod) parts.push(`<lastmod>${escapeXml(e.lastmod)}</lastmod>`);
+          if (e.changefreq) parts.push(`<changefreq>${escapeXml(e.changefreq)}</changefreq>`);
+          if (e.priority) parts.push(`<priority>${escapeXml(e.priority)}</priority>`);
+          if (e.image) {
+            parts.push(
+              `<image:image><image:loc>${escapeXml(e.image.loc)}</image:loc><image:title>${escapeXml(
+                e.image.title,
+              )}</image:title></image:image>`,
+            );
+          }
+          return `  <url>${parts.join('')}</url>`;
+        })
+        .join('\n') +
+      `\n</urlset>`;
+
+    res.set('Cache-Control', 'public, max-age=3600').type('application/xml; charset=utf-8').send(xml);
+  });
+
+  app.get('/sitemap-products.xml', (_req, res) => {
+    const today = new Date().toISOString().slice(0, 10);
+    const xml =
+      `<?xml version="1.0" encoding="UTF-8"?>\n` +
+      `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n` +
+      products
+        .map((p) => {
+          const loc = `${STORE_DOMAIN}/product/${p.slug}`;
+          const imgUrl = toAbsoluteStoreUrl(p.images?.[0]?.url);
+          const imgTag = imgUrl
+            ? `<image:image><image:loc>${escapeXml(imgUrl)}</image:loc><image:title>${escapeXml(p.name)}</image:title></image:image>`
+            : '';
+          return `  <url><loc>${escapeXml(loc)}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>${
+            p.is_featured ? '0.9' : '0.7'
+          }</priority>${imgTag}</url>`;
+        })
+        .join('\n') +
+      `\n</urlset>`;
+    res.set('Cache-Control', 'public, max-age=3600').type('application/xml; charset=utf-8').send(xml);
   });
 
   // Catalogue JSON helpers
@@ -2286,7 +2722,7 @@ async function createServer() {
         ],
       },
       featuredProducts: featured.map(toProductCard),
-      structured_data: [],
+      structured_data: buildHomeStructuredData(featured),
       seo: {
         title: 'Supreme Steroids EU — Catalogue, EUR Pricing & Tracked EU Delivery',
         description:
@@ -2401,7 +2837,7 @@ async function createServer() {
       listing_path: basePath,
       result_count: paginated.total,
       breadcrumbs,
-      structured_data: [],
+      structured_data: buildListingStructuredData(heading, basePath, breadcrumbs, paginated.data),
       context: contextObj
         ? {
             type: listingKind,
@@ -2436,7 +2872,9 @@ async function createServer() {
       answer_capsule: `${heading} — browse ${paginated.total} published listings from Supreme Steroids EU priced in EUR (1 GBP = 1.17 EUR).`,
       seo: {
         title: `${heading} | Supreme Steroids EU`,
-        description: contextObj?.description || `Shop ${heading} in EUR at Supreme Steroids EU.`,
+        description: contextObj?.description || `Shop ${heading} in EUR at Supreme Steroids EU with discreet tracked European shipping.`,
+        canonical: `${STORE_DOMAIN}${basePath}`,
+        og_image: `${STORE_DOMAIN}/assets/branding/supreme-steroids-og.png`,
       },
     });
   }
@@ -2506,7 +2944,9 @@ async function createServer() {
       seo: {
         title: `${prod.name} | Supreme Steroids EU`,
         description: prod.short_description,
-        og_image: prod.images[0]?.url ?? `${STORE_DOMAIN}/assets/branding/supreme-steroids-og.png`,
+        canonical: `${STORE_DOMAIN}/product/${prod.slug}`,
+        og_type: 'product',
+        og_image: toAbsoluteStoreUrl(prod.images[0]?.url) ?? `${STORE_DOMAIN}/assets/branding/supreme-steroids-og.png`,
       },
     });
   });
@@ -3275,10 +3715,25 @@ async function createServer() {
           name: p.name,
           brand: p.brand_name,
         })),
+      structured_data: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: 'Customer Reviews — Supreme Steroids EU',
+          url: `${STORE_DOMAIN}/reviews`,
+          isPartOf: { '@type': 'WebSite', name: 'Supreme Steroids EU', url: STORE_DOMAIN },
+        },
+        buildBreadcrumbSchema([
+          { name: 'Home', url: '/' },
+          { name: 'Customer Reviews', url: '/reviews' },
+        ]),
+      ],
       seo: {
         title: 'Customer Reviews | Supreme Steroids EU',
         description:
           'Verified European customer reviews on discreet packaging, EU courier delivery speed, and product authenticity.',
+        canonical: `${STORE_DOMAIN}/reviews`,
+        og_image: `${STORE_DOMAIN}/assets/branding/supreme-steroids-og.png`,
       },
     });
   });
@@ -3882,9 +4337,33 @@ async function createServer() {
     await renderInertia(req, res, 'Blog/Show', {
       post,
       recent_posts: blogPosts.filter((p) => p.slug !== post.slug).slice(0, 4),
-      structured_data: [],
+      structured_data: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: post.title,
+          description: post.excerpt,
+          url: `${STORE_DOMAIN}/blog/${post.slug}`,
+          mainEntityOfPage: `${STORE_DOMAIN}/blog/${post.slug}`,
+          datePublished: post.published_at || new Date().toISOString(),
+          author: { '@type': 'Organization', name: 'Supreme Steroids EU', url: STORE_DOMAIN },
+          publisher: buildOrganizationSchema(),
+          image: toAbsoluteStoreUrl(post.image_url) || `${STORE_DOMAIN}/assets/branding/supreme-steroids-og.png`,
+        },
+        buildBreadcrumbSchema([
+          { name: 'Home', url: '/' },
+          { name: 'Blog', url: '/blog' },
+          { name: post.title, url: `/blog/${post.slug}` },
+        ]),
+      ],
       answer_capsule: `${post.title} is an educational article from Supreme Steroids EU.`,
-      seo: { title: `${post.title} | Supreme Steroids EU`, description: post.excerpt },
+      seo: {
+        title: `${post.title} | Supreme Steroids EU`,
+        description: post.excerpt,
+        canonical: `${STORE_DOMAIN}/blog/${post.slug}`,
+        og_type: 'article',
+        og_image: toAbsoluteStoreUrl(post.image_url) || `${STORE_DOMAIN}/assets/branding/supreme-steroids-og.png`,
+      },
     });
   });
 
@@ -3916,8 +4395,19 @@ async function createServer() {
             initial_batch_matches: initialBatchQuery ? findBatchRecords(initialBatchQuery, 12) : [],
           }
         : {}),
+      structured_data: [
+        buildBreadcrumbSchema([
+          { name: 'Home', url: '/' },
+          { name: page.title, url: `/${page.slug}` },
+        ]),
+      ],
       answer_capsule: `${page.title} — official Supreme Steroids EU store information.`,
-      seo: { title: `${page.seo_title} | Supreme Steroids EU`, description: page.seo_description },
+      seo: {
+        title: `${page.seo_title} | Supreme Steroids EU`,
+        description: page.seo_description,
+        canonical: `${STORE_DOMAIN}/${page.slug}`,
+        og_image: `${STORE_DOMAIN}/assets/branding/supreme-steroids-og.png`,
+      },
     });
   });
 
