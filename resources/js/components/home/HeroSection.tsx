@@ -1,11 +1,12 @@
 import { Link } from '@inertiajs/react';
 import { useState } from 'react';
+import { useI18n } from '@/lib/i18n';
 import { formatMoney } from '@/lib/money';
 import type { HomepagePayload, ProductCard } from '@/types';
 
 const CRYPTO_DISCOUNT_MULTIPLIER = 0.8; // 20% crypto discount
 
-function HeroMarqueeCard({ product }: { product: ProductCard }) {
+function HeroMarqueeCard({ product, cryptoLabel }: { product: ProductCard; cryptoLabel: string }) {
   const [imageFailed, setImageFailed] = useState(false);
   const currency = product.pricing?.currency ?? 'EUR';
   const regularPrice = Number(product.pricing?.effective_price ?? 0);
@@ -52,7 +53,7 @@ function HeroMarqueeCard({ product }: { product: ProductCard }) {
           </span>
           {regularPrice > 0 ? (
             <span className="font-mono text-[11px] font-medium tabular-nums text-[#6b4eff]">
-              {formatMoney(cryptoPrice, currency)} with crypto
+              {formatMoney(cryptoPrice, currency)} {cryptoLabel}
             </span>
           ) : null}
         </div>
@@ -62,6 +63,7 @@ function HeroMarqueeCard({ product }: { product: ProductCard }) {
 }
 
 export function HeroSection({ hero }: { hero: HomepagePayload['hero'] & { image_url?: string } }) {
+  const { t } = useI18n();
   const products = (hero.products ?? []).filter(Boolean);
   // Ensure the marquee track is wide enough for a seamless -50% infinite loop
   const baseTrack =
@@ -84,18 +86,18 @@ export function HeroSection({ hero }: { hero: HomepagePayload['hero'] & { image_
         <div className="relative z-20 flex flex-col items-start px-7 pb-6 pt-10 sm:px-11 sm:py-12 lg:col-span-5 lg:py-14 lg:pl-12 lg:pr-8">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-200 backdrop-blur-sm">
             <span className="h-1.5 w-1.5 rounded-full bg-[#6d8dff]" aria-hidden="true" />
-            {hero.eyebrow || 'PEPTIDES'}
+            {t('hero.eyebrow')}
           </span>
 
           <h1
             id="hero-heading"
             className="mt-5 text-balance font-display text-4xl font-extrabold leading-[1.06] tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.15rem]"
           >
-            {hero.headline || 'Peptides for every goal'}
+            {t('hero.headline')}
           </h1>
 
           <p className="mt-4 max-w-md text-pretty text-[15px] leading-relaxed text-slate-300/90">
-            {hero.description}
+            {t('hero.description')}
           </p>
 
           <div className="mt-7">
@@ -105,7 +107,7 @@ export function HeroSection({ hero }: { hero: HomepagePayload['hero'] & { image_
               cacheFor="2m"
               className="inline-flex h-12 items-center justify-center rounded-xl bg-[#2f54f5] px-7 text-[15px] font-semibold text-white shadow-[0_8px_24px_-6px_rgba(47,84,245,0.7)] transition-colors hover:bg-[#2546d9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#070a18]"
             >
-              {hero.primary_cta?.label || 'Shop peptides'}
+              {t('hero.cta')}
             </Link>
           </div>
         </div>
@@ -134,7 +136,7 @@ export function HeroSection({ hero }: { hero: HomepagePayload['hero'] & { image_
           {loopTrack.length > 0 ? (
             <div className="animate-hero-marquee flex w-max gap-4 px-6 lg:px-0">
               {loopTrack.map((product, index) => (
-                <HeroMarqueeCard key={`${product.id}-${index}`} product={product} />
+                <HeroMarqueeCard key={`${product.id}-${index}`} product={product} cryptoLabel={t('hero.withCrypto')} />
               ))}
             </div>
           ) : null}

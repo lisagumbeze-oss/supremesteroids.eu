@@ -3,12 +3,13 @@ import { ArrowRight, CheckCircle2, Layers, PackagePlus } from 'lucide-react';
 import { useState } from 'react';
 import { publishCart } from '@/lib/cartApi';
 import { csrfHeaders } from '@/lib/http';
+import { useI18n } from '@/lib/i18n';
 import { formatMoney } from '@/lib/money';
 import type { CartPayload, CuratedBundle } from '@/types';
 
 export function CuratedBundles({
   bundles = [],
-  heading = 'Goal-based bundles',
+  heading,
   showHeaderLink = true,
   defaultGoal = 'All',
 }: {
@@ -17,6 +18,7 @@ export function CuratedBundles({
   showHeaderLink?: boolean;
   defaultGoal?: string;
 }) {
+  const { t } = useI18n();
   const [selectedGoal, setSelectedGoal] = useState(defaultGoal);
   const [addingSlug, setAddingSlug] = useState<string | null>(null);
   const [addedSlug, setAddedSlug] = useState<string | null>(null);
@@ -71,13 +73,13 @@ export function CuratedBundles({
         <div>
           <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">
             <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-            Stacks &amp; Volume Savings
+            {t('bundles.eyebrow')}
           </p>
           <h2 id="bundles-heading" className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-            {heading}
+            {heading ?? t('bundles.heading')}
           </h2>
           <p className="mt-1 text-sm text-slate-600">
-            Save 10% automatically on complete stacks — plus stack with 20% off at crypto checkout.
+            {t('bundles.subtitle')}
           </p>
         </div>
 
@@ -113,7 +115,7 @@ export function CuratedBundles({
               href="/bundles"
               className="inline-flex items-center gap-1 whitespace-nowrap text-sm font-semibold text-brand hover:underline"
             >
-              All bundles
+              {t('bundles.allBundles')}
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           ) : null}
@@ -147,7 +149,7 @@ export function CuratedBundles({
                     </h3>
                   </div>
                   <span className="inline-flex items-center rounded-md bg-emerald-50 px-2.5 py-1 font-mono text-xs font-bold tabular-nums text-emerald-700">
-                    Save {bundle.discount_percent}%
+                    {t('bundles.savePct', { pct: bundle.discount_percent })}
                   </span>
                 </div>
 
@@ -202,11 +204,11 @@ export function CuratedBundles({
                     </span>
                   </div>
                   <p className="mt-0.5 text-xs text-emerald-700">
-                    Saves{' '}
+                    {t('bundles.saves')}{' '}
                     <span className="font-mono font-semibold tabular-nums">
                       {formatMoney(bundle.savings_amount, bundle.currency)}
                     </span>{' '}
-                    · With crypto:{' '}
+                    · {t('bundles.withCrypto')}:{' '}
                     <span className="font-mono font-semibold tabular-nums">
                       {formatMoney(bundle.crypto_total, bundle.currency)}
                     </span>
@@ -226,12 +228,12 @@ export function CuratedBundles({
                   {isAdded ? (
                     <>
                       <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                      Added to basket
+                      {t('bundles.addedBtn')}
                     </>
                   ) : (
                     <>
                       <PackagePlus className="h-4 w-4" aria-hidden="true" />
-                      {isAdding ? 'Adding stack…' : 'Add bundle to basket'}
+                      {isAdding ? t('bundles.addingBtn') : t('bundles.addBtn')}
                     </>
                   )}
                 </button>

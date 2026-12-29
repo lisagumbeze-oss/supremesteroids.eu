@@ -5,6 +5,7 @@ import { CheckoutAlerts } from '@/components/checkout/CheckoutAlerts';
 import { CheckoutProgress, type CheckoutStep } from '@/components/checkout/CheckoutProgress';
 import { OrderSummary } from '@/components/checkout/OrderSummary';
 import { Button } from '@/components/ui/Button';
+import { localizeCountryName, useI18n } from '@/lib/i18n';
 import { formatMoney } from '@/lib/money';
 import type { CartPayload, CheckoutPreview, ShippingMethod } from '@/types';
 
@@ -42,6 +43,7 @@ export default function CheckoutDelivery({
   affected_items?: Array<{ name: string; quantity?: number }>;
   requires_acknowledgement?: boolean;
 }) {
+  const { locale, t } = useI18n();
   const page = usePage<{ errors: Record<string, string> }>();
   const errors = page.props.errors ?? {};
   const [method, setMethod] = useState(selectedShippingMethod?.code ?? availableShippingMethods[0]?.code ?? '');
@@ -84,15 +86,15 @@ export default function CheckoutDelivery({
   };
 
   return (
-    <StorefrontLayout chrome="checkout" seo={{ title: 'Delivery', description: 'Choose delivery.', robots: 'noindex,nofollow' }}>
+    <StorefrontLayout chrome="checkout" seo={{ title: t('checkout.deliveryTitle'), description: 'Choose delivery.', robots: 'noindex,nofollow' }}>
       <CheckoutProgress current={checkout_step} steps={checkout_steps} />
-      <h1 className="text-3xl font-semibold text-slate-900">Delivery</h1>
+      <h1 className="text-3xl font-semibold text-slate-900">{t('checkout.deliveryTitle')}</h1>
       <CheckoutAlerts warnings={warnings} errors={errors} affectedItems={affected_items} requiresAcknowledgement={requires_acknowledgement} />
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <div className="space-y-6">
           <section className="rounded-2xl border border-slate-200 p-5">
-            <h2 className="text-lg font-semibold text-slate-900">Delivering to</h2>
+            <h2 className="text-lg font-semibold text-slate-900">{t('checkout.deliveringTo')}</h2>
             {address ? (
               <p className="mt-3 text-sm leading-relaxed text-slate-600">
                 {address.full_name}
@@ -101,16 +103,16 @@ export default function CheckoutDelivery({
                 <br />
                 {address.city} {address.postal_code}
                 <br />
-                {address.country_code}
+                {address.country_code ? localizeCountryName(address.country_code, locale, address.country_code) : null}
               </p>
             ) : null}
             <Link href="/checkout" className="mt-3 inline-block text-sm text-blue-600">
-              Change address
+              {t('checkout.changeAddress')}
             </Link>
           </section>
 
           <fieldset>
-            <legend className="text-lg font-semibold text-slate-900">Shipping method</legend>
+            <legend className="text-lg font-semibold text-slate-900">{t('checkout.shippingMethod')}</legend>
             <div className="mt-4 space-y-3">
               {availableShippingMethods.map((option) => {
                 const selected = method === option.code;
@@ -134,7 +136,7 @@ export default function CheckoutDelivery({
                         </span>
                       </span>
                       <span className="shrink-0 font-mono text-blue-600">
-                        {option.is_free ? 'Free' : formatMoney(option.rate_amount ?? String(option.rate ?? 0), option.currency)}
+                        {option.is_free ? t('shipping.free') : formatMoney(option.rate_amount ?? String(option.rate ?? 0), option.currency)}
                       </span>
                     </div>
                   </label>
@@ -183,7 +185,7 @@ export default function CheckoutDelivery({
               );
             }}
           >
-            Continue to payment
+            {t('checkout.continuePayment')}
           </Button>
         </aside>
       </div>

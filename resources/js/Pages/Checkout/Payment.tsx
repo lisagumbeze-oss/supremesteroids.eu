@@ -9,6 +9,7 @@ import { PaymentInstructions } from '@/components/checkout/PaymentInstructions';
 import { PaymentSummary } from '@/components/checkout/PaymentSummary';
 import { Button } from '@/components/ui/Button';
 import { isValidCryptoCoin, useCryptoPreference, type CryptoCoinCode } from '@/lib/cryptoPreference';
+import { useI18n } from '@/lib/i18n';
 import type { CartPayload, CheckoutPreview, ShippingMethod } from '@/types';
 
 type PaymentMethod = { code: string; name: string; description?: string };
@@ -53,6 +54,7 @@ export default function CheckoutPayment({
   affected_items?: Array<{ name: string; quantity?: number }>;
   requires_acknowledgement?: boolean;
 }) {
+  const { t } = useI18n();
   const page = usePage<{ errors: Record<string, string> }>();
   const errors = page.props.errors ?? {};
   const initialMethod = paymentMethods.some((item) => item.code === checkout?.payment_method)
@@ -147,18 +149,18 @@ export default function CheckoutPayment({
   };
 
   return (
-    <StorefrontLayout chrome="checkout" seo={{ title: 'Payment', description: 'Review and place your order.', robots: 'noindex,nofollow' }}>
+    <StorefrontLayout chrome="checkout" seo={{ title: t('checkout.paymentTitle'), description: 'Review and place your order.', robots: 'noindex,nofollow' }}>
       <CheckoutProgress current={checkout_step} steps={checkout_steps} />
-      <h1 className="text-3xl font-semibold text-slate-900">Payment</h1>
+      <h1 className="text-3xl font-semibold text-slate-900">{t('checkout.paymentTitle')}</h1>
       <CheckoutAlerts warnings={warnings} errors={errors} affectedItems={affected_items} requiresAcknowledgement={requires_acknowledgement} />
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <div className="space-y-6">
           <section className="rounded-2xl border border-slate-200 p-5">
-            <h2 className="text-lg font-semibold text-slate-900">Review</h2>
+            <h2 className="text-lg font-semibold text-slate-900">{t('checkout.review')}</h2>
             <div className="mt-4 grid gap-4 text-sm text-slate-600 md:grid-cols-2">
               <div>
-                <h3 className="font-semibold text-slate-900">Delivery</h3>
+                <h3 className="font-semibold text-slate-900">{t('checkout.deliveryTitle')}</h3>
                 <p className="mt-2">{shipping?.name}</p>
                 {address ? (
                   <p className="mt-2 text-slate-500">
@@ -166,18 +168,18 @@ export default function CheckoutPayment({
                   </p>
                 ) : null}
                 <Link href="/checkout/delivery" className="mt-2 inline-block text-blue-600">
-                  Change delivery
+                  {t('checkout.changeDelivery')}
                 </Link>
               </div>
               <div>
-                <h3 className="font-semibold text-slate-900">Payment method</h3>
+                <h3 className="font-semibold text-slate-900">{t('checkout.paymentMethod')}</h3>
                 <p className="mt-2">{selectedMethod?.name ?? 'Choose a method'}</p>
               </div>
             </div>
           </section>
 
           <fieldset>
-            <legend className="text-lg font-semibold text-slate-900">How would you like to pay?</legend>
+            <legend className="text-lg font-semibold text-slate-900">{t('checkout.howToPay')}</legend>
             {payment_method_notice ? (
               <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
                 {payment_method_notice}
@@ -249,7 +251,7 @@ export default function CheckoutPayment({
             crypto={paymentInstructions?.crypto}
             selectedNetwork={activeBannerCoin}
           />
-          <p className="text-sm text-slate-500">Use your order number as the payment reference unless the store provides another reference.</p>
+          <p className="text-sm text-slate-500">{t('checkout.paymentRefNote')}</p>
         </div>
 
         <aside className="lg:sticky lg:top-6 space-y-4">
@@ -297,7 +299,7 @@ export default function CheckoutPayment({
               );
             }}
           >
-            Place order
+            {t('checkout.placeOrder')}
           </Button>
         </aside>
       </div>

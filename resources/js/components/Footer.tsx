@@ -1,8 +1,10 @@
 import { Link, usePage } from '@inertiajs/react';
+import { useI18n } from '@/lib/i18n';
 
 type Policy = { title: string; slug: string; url: string };
 
 export function Footer() {
+  const { t } = useI18n();
   const page = usePage<{
     store?: {
       name?: string;
@@ -52,18 +54,18 @@ export function Footer() {
               />
             </Link>
             <p className="mt-3 text-xs leading-relaxed text-slate-500">
-              European Union Fulfilment Hub · Amsterdam, NL. All prices displayed in EUR with tracked, discreet EU dispatch.
+              {t('footer.hubNote')}
             </p>
             <p className="mt-3 text-xs">
               <a href={`mailto:${supportEmail}`} className="font-medium text-slate-800 hover:text-brand">
                 {supportEmail}
               </a>
             </p>
-            <p className="mt-1 text-xs text-slate-500">SEPA Bank Transfer &amp; Cryptocurrency</p>
+            <p className="mt-1 text-xs text-slate-500">{t('footer.paymentsNote')}</p>
           </div>
 
           <div>
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-900">Catalogue</h2>
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-900">{t('footer.colCatalogue')}</h2>
             <ul className="mt-3 space-y-2 text-[13px]">
               <li><Link href="/shop" prefetch="hover" cacheFor="2m" className="hover:text-brand">All Products</Link></li>
               <li><Link href="/shop?collection=featured" prefetch="hover" cacheFor="2m" className="hover:text-brand">Featured</Link></li>
@@ -74,10 +76,11 @@ export function Footer() {
           </div>
 
           <div>
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-900">Customer Support</h2>
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-900">{t('footer.colSupport')}</h2>
             <ul className="mt-3 space-y-2 text-[13px]">
               <li><Link href="/about-us" prefetch="hover" cacheFor="2m" className="hover:text-brand">About Us</Link></li>
               <li><Link href="/contact-us" prefetch="hover" cacheFor="2m" className="hover:text-brand">Contact Us</Link></li>
+              <li><Link href="/track-order" prefetch="hover" cacheFor="2m" className="hover:text-brand">Track Your Order</Link></li>
               <li><Link href="/delivery-info" prefetch="hover" cacheFor="2m" className="hover:text-brand">EU Delivery &amp; Shipping</Link></li>
               <li><Link href="/returns-refunds" prefetch="hover" cacheFor="2m" className="hover:text-brand">Returns &amp; Refunds</Link></li>
               <li><Link href="/payment-methods" prefetch="hover" cacheFor="2m" className="hover:text-brand">Payment Methods</Link></li>
@@ -86,7 +89,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-900">Guides &amp; Standards</h2>
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-900">{t('footer.colGuides')}</h2>
             <ul className="mt-3 space-y-2 text-[13px]">
               <li><Link href="/blog" prefetch="hover" cacheFor="2m" className="hover:text-brand">Articles &amp; Guides</Link></li>
               <li><Link href="/lab-tests" prefetch="hover" cacheFor="2m" className="hover:text-brand">Lab Tests &amp; Authenticity</Link></li>
@@ -98,7 +101,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-900">Legal &amp; Policies</h2>
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-900">{t('footer.colLegal')}</h2>
             <ul className="mt-3 space-y-2 text-[13px]">
               {legal.map((item) => (
                 <li key={item.slug}>
@@ -122,7 +125,12 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col gap-2 border-t border-slate-200 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} {storeName} · All prices in EUR (1 GBP = 1.17 EUR conversion basis).</p>
-          <p className="font-mono text-[11px] text-slate-400">supremesteroids.eu</p>
+          <div className="flex items-center gap-4">
+            <Link href="/admin" className="text-slate-400 transition-colors hover:text-brand">
+              Admin
+            </Link>
+            <p className="font-mono text-[11px] text-slate-400">supremesteroids.eu</p>
+          </div>
         </div>
       </div>
     </footer>

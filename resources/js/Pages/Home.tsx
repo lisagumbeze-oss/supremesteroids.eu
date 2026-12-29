@@ -11,6 +11,7 @@ import { HeroSection } from '@/components/home/HeroSection';
 import { NewsletterSignup } from '@/components/home/NewsletterSignup';
 import { ShippingInformation } from '@/components/home/ShippingInformation';
 import { ProductCard } from '@/components/ProductCard';
+import { useI18n } from '@/lib/i18n';
 import type { HomepagePayload, ProductCard as ProductCardType, SeoProps } from '@/types';
 
 type TabKey = 'featured' | 'new' | 'offers';
@@ -39,6 +40,7 @@ export default function Home({
   structured_data?: Array<Record<string, unknown>>;
   seo?: SeoProps;
 }) {
+  const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<TabKey>('featured');
 
   const data = homepage ?? {
@@ -66,9 +68,9 @@ export default function Home({
   };
 
   const tabItems: Array<{ key: TabKey; label: string; count: number; products: ProductCardType[]; href: string }> = [
-    { key: 'featured' as const, label: 'Featured', count: data.featuredProducts.length, products: data.featuredProducts, href: '/shop?collection=featured' },
-    { key: 'new' as const, label: 'New Arrivals', count: data.newProducts.length, products: data.newProducts, href: '/shop?collection=new' },
-    { key: 'offers' as const, label: 'On Offer', count: data.saleProducts.length, products: data.saleProducts, href: '/shop?on_sale=1' },
+    { key: 'featured' as const, label: t('home.tabFeatured'), count: data.featuredProducts.length, products: data.featuredProducts, href: '/shop?collection=featured' },
+    { key: 'new' as const, label: t('home.tabNew'), count: data.newProducts.length, products: data.newProducts, href: '/shop?collection=new' },
+    { key: 'offers' as const, label: t('home.tabOffers'), count: data.saleProducts.length, products: data.saleProducts, href: '/shop?on_sale=1' },
   ].filter((t) => t.products.length > 0);
 
   const currentTab = tabItems.find((t) => t.key === activeTab) ?? tabItems[0];
@@ -97,9 +99,11 @@ export default function Home({
               <section key="collections" id="featured" aria-labelledby="collections-heading" className="mt-14 scroll-mt-24">
                 <div className="flex flex-col gap-4 border-b border-slate-200 pb-4 sm:flex-row sm:items-end sm:justify-between">
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">Catalogue</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">
+                      {t('home.catalogueEyebrow')}
+                    </p>
                     <h2 id="collections-heading" className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-                      Curated selection
+                      {t('home.curatedHeading')}
                     </h2>
                   </div>
 
@@ -127,7 +131,7 @@ export default function Home({
                     </div>
 
                     <Link href={currentTab.href} className="whitespace-nowrap text-sm font-semibold text-brand hover:underline">
-                      View all
+                      {t('home.viewAll')}
                     </Link>
                   </div>
                 </div>
@@ -161,7 +165,7 @@ export default function Home({
       })}
 
       <p className="mt-14 border-t border-slate-200 pt-6 text-xs leading-relaxed text-slate-500">
-        Supreme Steroids EU supplies products for informed adult customers across the European Union. Pricing is converted from GBP reference listings at a fixed rate of <span className="font-mono">1 GBP = 1.17 EUR</span>. Please verify local import regulations before placing an order.
+        {t('home.disclaimer')}
       </p>
     </StorefrontLayout>
   );

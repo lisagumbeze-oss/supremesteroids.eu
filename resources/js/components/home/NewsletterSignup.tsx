@@ -1,5 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import { Button } from '@/components/ui/Button';
+import { persistNewsletterSignup } from '@/lib/firestoreStore';
 import type { HomepagePayload } from '@/types';
 
 export function NewsletterSignup({ newsletter }: { newsletter: NonNullable<HomepagePayload['newsletter']> }) {
@@ -23,6 +24,11 @@ export function NewsletterSignup({ newsletter }: { newsletter: NonNullable<Homep
           className="space-y-3 lg:col-span-6"
           onSubmit={(event) => {
             event.preventDefault();
+            if (form.data.email.trim() && form.data.consent) {
+              void persistNewsletterSignup(form.data.email, 'homepage').catch(() => {
+                // Express session copy still records signup
+              });
+            }
             form.post('/newsletter', { preserveScroll: true });
           }}
         >

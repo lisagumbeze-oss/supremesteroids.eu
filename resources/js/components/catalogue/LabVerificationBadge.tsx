@@ -52,26 +52,32 @@ export function LabVerificationBadge({
           </div>
         </div>
         <Link
-          href="/lab-tests"
+          href={batchNumber ? `/lab-tests?q=${encodeURIComponent(batchNumber)}` : reference ? `/lab-tests?q=${encodeURIComponent(reference)}` : '/lab-tests'}
           className="shrink-0 text-[11px] font-semibold text-emerald-800 underline decoration-emerald-300 underline-offset-2 hover:text-emerald-950"
         >
-          Standards
+          {batchNumber || reference ? 'Verify lot' : 'Standards'}
         </Link>
       </div>
 
       {batchNumber || reference ? (
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-emerald-200/70 pt-2.5 text-[11px] text-emerald-900/90">
           {batchNumber ? (
-            <span>
+            <Link
+              href={`/lab-tests?q=${encodeURIComponent(batchNumber)}`}
+              className="hover:text-emerald-950 hover:underline"
+            >
               Batch:{' '}
               <span className="font-mono font-semibold tabular-nums">{batchNumber}</span>
-            </span>
+            </Link>
           ) : null}
           {reference ? (
-            <span>
+            <Link
+              href={`/lab-tests?q=${encodeURIComponent(reference)}`}
+              className="hover:text-emerald-950 hover:underline"
+            >
               Ref:{' '}
               <span className="font-mono font-semibold tabular-nums">{reference}</span>
-            </span>
+            </Link>
           ) : null}
           <span className="inline-flex items-center gap-1 text-emerald-700">
             <CheckCircle2 className="h-3 w-3" aria-hidden="true" />

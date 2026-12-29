@@ -1,18 +1,26 @@
 import { HelpCircle } from 'lucide-react';
+import { BatchLookupTool, type BatchLookupRecord } from '@/components/content/BatchLookupTool';
 import { InfoPageChrome } from '@/components/content/InfoPageChrome';
 import StorefrontLayout from '../../Layouts/StorefrontLayout';
 import type { SeoProps } from '@/types';
 
 export default function ContentShow({
   page,
+  sample_batches = [],
+  initial_batch_query = '',
+  initial_batch_matches = [],
   answer_capsule = null,
   seo,
 }: {
   page: { title: string; slug: string; content?: string | null; is_placeholder: boolean };
+  sample_batches?: BatchLookupRecord[];
+  initial_batch_query?: string;
+  initial_batch_matches?: BatchLookupRecord[];
   answer_capsule?: string | null;
   seo?: SeoProps;
 }) {
   const isFaq = page.slug === 'faq';
+  const isLabTests = page.slug === 'lab-tests';
   const isBpc = page.slug === 'bpc-157-eu' || page.slug === 'bpc-157-uk';
 
   return (
@@ -26,12 +34,23 @@ export default function ContentShow({
             {isFaq ? (
               <span className="text-slate-400">· Help &amp; Answers</span>
             ) : null}
+            {isLabTests ? (
+              <span className="text-slate-400">· Batch &amp; COA Lookup</span>
+            ) : null}
             {isBpc ? (
               <span className="text-slate-400">· Peptide Reference</span>
             ) : null}
           </>
         }
       >
+        {isLabTests ? (
+          <BatchLookupTool
+            initialQuery={initial_batch_query}
+            initialMatches={initial_batch_matches}
+            sampleBatches={sample_batches}
+          />
+        ) : null}
+
         {page.is_placeholder || !page.content ? (
           <div className="py-12 text-center">
             <HelpCircle className="mx-auto h-12 w-12 text-slate-300" />

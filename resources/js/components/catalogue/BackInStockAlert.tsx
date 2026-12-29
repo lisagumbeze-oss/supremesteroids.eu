@@ -1,5 +1,6 @@
 import { Bell, CheckCircle2 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
+import { persistStockAlert } from '@/lib/firestoreStore';
 import { csrfHeaders } from '@/lib/http';
 
 type BackInStockAlertProps = {
@@ -85,6 +86,11 @@ export function BackInStockAlert({
             ? "You're already on the restock list for this item."
             : "You'll receive a one-time email as soon as this item returns."),
       });
+      if (status === 'subscribed') {
+        void persistStockAlert(savedEmail, slug, productName).catch(() => {
+          // Server-side alert already saved
+        });
+      }
       onSubscribed?.(savedEmail);
     } catch {
       setError('Could not save your alert. Please try again.');

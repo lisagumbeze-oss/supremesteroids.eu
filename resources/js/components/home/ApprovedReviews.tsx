@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { CheckCircle2, FlaskConical, ShieldCheck } from 'lucide-react';
 import { StarRating } from '@/components/catalogue/LabVerificationBadge';
+import { useI18n } from '@/lib/i18n';
 import type { HomepagePayload } from '@/types';
 
 const LAB_STANDARDS = [
@@ -22,6 +23,7 @@ const LAB_STANDARDS = [
 ];
 
 export function ApprovedReviews({ reviews }: { reviews?: HomepagePayload['reviews'] }) {
+  const { t } = useI18n();
   if (!reviews || reviews.length === 0) {
     return null;
   }
@@ -32,9 +34,11 @@ export function ApprovedReviews({ reviews }: { reviews?: HomepagePayload['review
     <section id="reviews" aria-labelledby="reviews-heading" className="mt-16 scroll-mt-24">
       <div className="flex flex-col gap-4 border-b border-slate-200 pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">Trust &amp; Quality</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">
+            {t('reviews.eyebrow')}
+          </p>
           <h2 id="reviews-heading" className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-            Verified Reviews &amp; Lab Standards
+            {t('reviews.heading')}
           </h2>
           <div className="mt-2 flex flex-wrap items-center gap-2.5 text-sm text-slate-600">
             <StarRating rating={average} size="md" />
@@ -43,17 +47,17 @@ export function ApprovedReviews({ reviews }: { reviews?: HomepagePayload['review
             </span>
             <span className="text-slate-300" aria-hidden="true">|</span>
             <span className="text-xs font-medium text-slate-600">
-              {reviews.length} verified EU customer review{reviews.length === 1 ? '' : 's'}
+              {t('reviews.countLabel', { count: reviews.length })}
             </span>
           </div>
         </div>
 
         <div className="flex items-center gap-5 text-sm font-semibold">
           <Link href="/lab-tests" className="whitespace-nowrap text-emerald-700 hover:underline">
-            Lab test standards
+            {t('reviews.labStandards')}
           </Link>
           <Link href="/reviews" className="whitespace-nowrap text-brand hover:underline">
-            All reviews
+            {t('reviews.allReviews')}
           </Link>
         </div>
       </div>
@@ -87,7 +91,7 @@ export function ApprovedReviews({ reviews }: { reviews?: HomepagePayload['review
                 {review.verified_purchase ? (
                   <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700">
                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    Verified purchase
+                    {t('reviews.verifiedPurchase')}
                   </span>
                 ) : null}
               </div>

@@ -14,6 +14,7 @@ export type InfoNavLink = {
 const DEFAULT_LINKS: InfoNavLink[] = [
   { href: '/about-us', label: 'About Us', slug: 'about-us' },
   { href: '/contact-us', label: 'Contact Us', slug: 'contact-us' },
+  { href: '/track-order', label: 'Track Your Order' },
   { href: '/delivery-info', label: 'EU Shipping & Delivery', slug: 'delivery-info' },
   { href: '/returns-refunds', label: 'Returns & Refunds', slug: 'returns-refunds' },
   { href: '/payment-methods', label: 'Payment Methods', slug: 'payment-methods' },

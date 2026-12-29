@@ -1,0 +1,253 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted administrator membership document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Customer account profile synced to Firebase Auth UID without privilege fields.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "createdAt", "updatedAt"]
+    },
+    "UserAddress": {
+      "title": "UserAddress",
+      "description": "Saved EU shipping address belonging to a customer account.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "addressLine1": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "addressLine2": { "type": "string", "maxLength": 200 },
+        "city": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "postalCode": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "countryCode": { "type": "string", "minLength": 2, "maxLength": 2, "pattern": "^[A-Z]{2}$" },
+        "phone": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "addressLine1", "city", "postalCode", "countryCode", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Persistent storefront order with payment status, items, and courier tracking.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "minLength": 3, "maxLength": 40, "pattern": "^[A-Za-z0-9_\\-]+$" },
+        "trackingHash": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["PENDING_PAYMENT", "PAID", "DISPATCHED", "DELIVERED", "CANCELLED"] },
+        "statusLabel": { "type": "string", "maxLength": 80 },
+        "paymentMethod": { "type": "string", "enum": ["BANK_TRANSFER", "CRYPTOCURRENCY"] },
+        "paymentMethodLabel": { "type": "string", "maxLength": 80 },
+        "paymentStatus": { "type": "string", "enum": ["PENDING", "PAID", "REJECTED"] },
+        "paymentStatusLabel": { "type": "string", "maxLength": 80 },
+        "cryptoNetwork": { "type": "string", "maxLength": 20 },
+        "subtotalAmount": { "type": "string", "maxLength": 20 },
+        "discountAmount": { "type": "string", "maxLength": 20 },
+        "shippingAmount": { "type": "string", "maxLength": 20 },
+        "taxAmount": { "type": "string", "maxLength": 20 },
+        "totalAmount": { "type": "string", "maxLength": 20 },
+        "currency": { "type": "string", "enum": ["EUR"] },
+        "shippingMethod": { "type": "string", "maxLength": 120 },
+        "shippingMethodCode": { "type": "string", "maxLength": 40 },
+        "destinationCity": { "type": "string", "maxLength": 100 },
+        "destinationCountry": { "type": "string", "minLength": 2, "maxLength": 2, "pattern": "^[A-Z]{2}$" },
+        "itemsCount": { "type": "number" },
+        "items": { "type": "array", "description": "Bounded order line items (max 50)." },
+        "proofFilename": { "type": "string", "maxLength": 160 },
+        "proofNote": { "type": "string", "maxLength": 500 },
+        "trackingCarrier": { "type": "string", "maxLength": 80 },
+        "trackingNumber": { "type": "string", "maxLength": 100 },
+        "trackingUrl": { "type": "string", "maxLength": 300 },
+        "estimatedDelivery": { "type": "string", "maxLength": 80 },
+        "trackingMessage": { "type": "string", "maxLength": 240 },
+        "adminNote": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderNumber",
+        "trackingHash",
+        "email",
+        "status",
+        "statusLabel",
+        "paymentMethod",
+        "paymentMethodLabel",
+        "paymentStatus",
+        "paymentStatusLabel",
+        "subtotalAmount",
+        "discountAmount",
+        "shippingAmount",
+        "taxAmount",
+        "totalAmount",
+        "currency",
+        "shippingMethod",
+        "shippingMethodCode",
+        "destinationCity",
+        "destinationCountry",
+        "itemsCount",
+        "items",
+        "trackingMessage",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderTrackingProjection": {
+      "title": "OrderTrackingProjection",
+      "description": "Zero-PII guest tracking projection keyed by SHA-256(orderNumber:email).",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "minLength": 3, "maxLength": 40, "pattern": "^[A-Za-z0-9_\\-]+$" },
+        "placedAtIso": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["PENDING_PAYMENT", "PAID", "DISPATCHED", "DELIVERED", "CANCELLED"] },
+        "statusLabel": { "type": "string", "maxLength": 80 },
+        "paymentStatusLabel": { "type": "string", "maxLength": 80 },
+        "paymentMethodLabel": { "type": "string", "maxLength": 80 },
+        "shippingMethod": { "type": "string", "maxLength": 120 },
+        "destination": { "type": "string", "maxLength": 120 },
+        "currency": { "type": "string", "enum": ["EUR"] },
+        "totalAmount": { "type": "string", "maxLength": 20 },
+        "itemsCount": { "type": "number" },
+        "items": { "type": "array", "description": "Bounded non-PII item summary (max 50)." },
+        "trackingCarrier": { "type": "string", "maxLength": 80 },
+        "trackingNumber": { "type": "string", "maxLength": 100 },
+        "trackingUrl": { "type": "string", "maxLength": 300 },
+        "estimatedDelivery": { "type": "string", "maxLength": 80 },
+        "trackingMessage": { "type": "string", "maxLength": 240 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderNumber",
+        "placedAtIso",
+        "status",
+        "statusLabel",
+        "paymentStatusLabel",
+        "paymentMethodLabel",
+        "shippingMethod",
+        "destination",
+        "currency",
+        "totalAmount",
+        "itemsCount",
+        "items",
+        "trackingMessage",
+        "updatedAt"
+      ]
+    },
+    "PaymentProof": {
+      "title": "PaymentProof",
+      "description": "Metadata-only receipt/transaction submission linked to an order for admin approval.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "minLength": 3, "maxLength": 40, "pattern": "^[A-Za-z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 120 },
+        "method": { "type": "string", "enum": ["BANK_TRANSFER", "CRYPTOCURRENCY"] },
+        "reference": { "type": "string", "maxLength": 160 },
+        "txHash": { "type": "string", "maxLength": 160 },
+        "filename": { "type": "string", "maxLength": 160 },
+        "note": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["PENDING_REVIEW", "APPROVED", "REJECTED"] },
+        "adminNote": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "orderNumber", "email", "method", "status", "createdAt", "updatedAt"]
+    },
+    "NewsletterSignup": {
+      "title": "NewsletterSignup",
+      "description": "Email signup captured from storefront footer/homepage.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 120 },
+        "locale": { "type": "string", "enum": ["en", "de", "fr", "es", "nl"] },
+        "source": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "locale", "source", "createdAt"]
+    },
+    "StockAlert": {
+      "title": "StockAlert",
+      "description": "Back-in-stock email notification request for an out-of-stock listing.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 120 },
+        "productSlug": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "productSlug", "productName", "createdAt"]
+    },
+    "ProductOverride": {
+      "title": "ProductOverride",
+      "description": "Admin-managed live EUR price and stock quantity override for a catalogue SKU.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "priceEur": { "type": "number" },
+        "compareAtPriceEur": { "type": "number" },
+        "stockQty": { "type": "number" },
+        "updatedBy": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "slug", "name", "priceEur", "stockQty", "updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trusted administrator membership list."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Customer account profiles (PII restricted to owner or admin)."
+    },
+    "/users/{userId}/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/UserAddress" },
+      "description": "Customer saved EU shipping addresses."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Persistent orders visible only to owning signed-in user or admin."
+    },
+    "/order_tracking/{trackingHash}": {
+      "schema": { "$ref": "#/entities/OrderTrackingProjection" },
+      "description": "Non-PII tracking lookup keyed by SHA-256(ORDER_NUMBER:email)."
+    },
+    "/payment_proofs/{proofId}": {
+      "schema": { "$ref": "#/entities/PaymentProof" },
+      "description": "SEPA/crypto payment proof metadata awaiting admin approval."
+    },
+    "/newsletter_signups/{signupId}": {
+      "schema": { "$ref": "#/entities/NewsletterSignup" },
+      "description": "Persistent newsletter subscriptions (admin read only)."
+    },
+    "/stock_alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/StockAlert" },
+      "description": "Back-in-stock email requests (admin read only)."
+    },
+    "/product_overrides/{productId}": {
+      "schema": { "$ref": "#/entities/ProductOverride" },
+      "description": "Live EUR price and stock overrides managed by admins."
+    }
+  }
+}

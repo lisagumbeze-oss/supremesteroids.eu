@@ -9,6 +9,7 @@ import { useCart } from '@/hooks/useCart';
 import { bumpCartItemQuantity, checkoutWhenReady, clearCart, isCartSyncing, publishCart, removeCartItem, subscribeCartSync } from '@/lib/cartApi';
 import { calculateCryptoDiscount, getCryptoCoinMeta, useCryptoPreference } from '@/lib/cryptoPreference';
 import { jsonFetch } from '@/lib/http';
+import { useI18n } from '@/lib/i18n';
 import { formatMoney } from '@/lib/money';
 import type { CartPayload } from '@/types';
 
@@ -18,6 +19,7 @@ type CartDrawerProps = {
 };
 
 export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
+  const { t } = useI18n();
   const page = usePage<{ auth?: { user?: unknown }; cart?: { totals?: { items_count?: number } } }>();
   const cart = useCart();
   const [pendingId, setPendingId] = useState<string | null>(null);
@@ -138,7 +140,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
             <div className="flex items-center gap-2">
               <ShoppingBag className="h-5 w-5 text-brand" aria-hidden="true" />
               <h2 id="cart-drawer-title" className="text-base font-bold uppercase tracking-wide text-slate-900">
-                Your basket ({cart?.totals?.items_count ?? 0})
+                {t('cart.title')} ({cart?.totals?.items_count ?? 0})
               </h2>
             </div>
             <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900">
@@ -158,10 +160,12 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                 <span className="flex items-center gap-1.5 text-slate-600">
                   <Truck className="h-4 w-4 text-brand" aria-hidden="true" />
                   {eligibility.free_shipping_eligible ? (
-                    <span className="font-semibold text-emerald-700">Free EU Standard Delivery unlocked</span>
+                    <span className="font-semibold text-emerald-700">{t('cart.freeUnlocked')}</span>
                   ) : (
                     <span>
-                      Add <strong className="font-mono tabular-nums text-brand">{formatMoney(eligibility.remaining_to_threshold, eligibility.currency)}</strong> more for free EU delivery
+                      {t('cart.freeRemaining', {
+                        amount: formatMoney(eligibility.remaining_to_threshold, eligibility.currency),
+                      })}
                     </span>
                   )}
                 </span>
@@ -180,7 +184,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
             {(cart?.items?.length ?? 0) === 0 ? (
               <div className="flex h-full flex-col items-center justify-center p-6 text-center text-slate-500">
                 <ShoppingBag className="mb-3 h-12 w-12 text-slate-700" aria-hidden="true" />
-                <p className="text-sm font-semibold text-slate-800">Your basket is empty</p>
+                <p className="text-sm font-semibold text-slate-800">{t('cart.empty')}</p>
               </div>
             ) : (
               cart.items.map((item) => {
@@ -217,21 +221,27 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                       ) : null}
                     </div>
                     <p className="text-[10px] text-slate-500">
-                      {formatMoney(item.discounted_unit_price ?? item.unit_price, currency)} each
+                      {formatMoney(item.discounted_unit_price ?? item.unit_price, currency)} {t('cart.each')}
                       {item.discount_label ? (
                         <span className="ml-1.5 font-semibold text-emerald-700">{item.discount_label}</span>
                       ) : null}
                     </p>
                     {item.next_tier && !item.discount_source ? (
                       <p className="mt-0.5 text-[10px] font-medium text-brand">
-                        Add {item.next_tier.units_away} more for {item.next_tier.discount_percent}% off
+                        {t('cart.addMoreForTier', {
+                          qty: item.next_tier.units_away,
+                          pct: item.next_tier.discount_percent,
+                        })}
                       </p>
                     ) : item.next_tier && item.discount_source === 'volume' ? (
                       <p className="mt-0.5 text-[10px] text-slate-500">
-                        +{item.next_tier.units_away} more unlocks −{item.next_tier.discount_percent}%
+                        {t('cart.unlocksTier', {
+                          qty: item.next_tier.units_away,
+                          pct: item.next_tier.discount_percent,
+                        })}
                       </p>
                     ) : null}
-                    {!item.is_eligible ? <p className="text-[10px] text-rose-600">Unavailable</p> : null}
+                    {!item.is_eligible ? <p className="text-[10px] text-rose-600">{t('cart.unavailable')}</p> : null}
                     <div className="mt-2 flex items-center justify-between">
                       <div className="flex items-center rounded border border-slate-200 bg-slate-50 text-xs">
                         <button
@@ -264,7 +274,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                             setPendingId((current) => (current === item.id ? null : current));
                           });
                         }}
-                        aria-label={`Remove ${item.product_name}`}
+                        aria-label={`${t('cart.remove')} ${item.product_name}`}
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -297,13 +307,13 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
               ) : null}
               {!activeCoin ? (
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-slate-500">Basket subtotal</span>
+                  <span className="text-slate-500">{t('cart.subtotal')}</span>
                   <span className="font-mono text-lg font-bold tabular-nums text-slate-900">{formatMoney(cart.totals.subtotal_amount, currency)}</span>
                 </div>
               ) : (
                 <div className="flex items-center justify-between text-sm">
                   <span className="font-medium text-emerald-800">
-                    Total with {activeCoin.symbol} (20% off)
+                    {t('cart.totalWithCrypto', { coin: activeCoin.symbol })}
                   </span>
                   <span className="flex items-baseline gap-2">
                     <span className="font-mono text-xs text-slate-400 line-through tabular-nums">
@@ -343,16 +353,16 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
               >
                 {checkingOut
                   ? syncing
-                    ? 'Updating basket…'
-                    : 'Preparing checkout…'
-                  : 'Proceed to secure checkout'}
+                    ? t('cart.updating')
+                    : t('cart.preparing')
+                  : t('cart.proceedCheckout')}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
               <Link href="/shop" className="inline-flex w-full min-h-11 items-center justify-center text-sm text-slate-800 transition-colors hover:text-brand" onClick={onClose}>
-                Continue shopping
+                {t('cart.continueShopping')}
               </Link>
               <Button variant="ghost" className="w-full" disabled={pendingId !== null} onClick={() => void clearCart()}>
-                Clear basket
+                {t('cart.clear')}
               </Button>
             </div>
             );

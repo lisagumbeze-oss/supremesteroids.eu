@@ -5,7 +5,9 @@ import { SearchDialog } from '@/components/catalogue/SearchDialog';
 import { AccountMenu } from '@/components/navigation/AccountMenu';
 import { CountBadge } from '@/components/navigation/CountBadge';
 import { HeaderSearch } from '@/components/navigation/HeaderSearch';
+import { LanguageSwitcher } from '@/components/navigation/LanguageSwitcher';
 import { MobileDrawer } from '@/components/navigation/MobileDrawer';
+import { useI18n } from '@/lib/i18n';
 import { jsonFetch } from '@/lib/http';
 import type { CatalogueNav } from '@/types';
 
@@ -29,6 +31,7 @@ export function Header({ cartCount, wishlistCount = 0, onOpenCart, compact = fal
     store?: { name?: string; logo_url?: string };
     auth?: { user?: { name: string; email?: string } | null };
   }>();
+  const { t } = useI18n();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [nav, setNav] = useState<CatalogueNav | undefined>(() => catalogueNavCache ?? undefined);
@@ -78,37 +81,38 @@ export function Header({ cartCount, wishlistCount = 0, onOpenCart, compact = fal
 
         {/* Zone 2: Primary Navigation (single-line, 5 concise links) */}
         {compact ? (
-          <p className="hidden text-xs font-medium text-slate-500 sm:block">Secure EU checkout · EUR</p>
+          <p className="hidden text-xs font-medium text-slate-500 sm:block">{t('nav.secureCheckout')}</p>
         ) : (
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
             <Link href="/shop" prefetch="hover" cacheFor="2m" className={navLinkClass}>
-              Shop
+              {t('nav.shop')}
             </Link>
             <Link href="/bundles" prefetch="hover" cacheFor="2m" className={navLinkClass}>
-              Bundles
+              {t('nav.bundles')}
             </Link>
             <Link href="/#categories" className={navLinkClass}>
-              Categories
+              {t('nav.categories')}
             </Link>
             <Link href="/#brands" className={navLinkClass}>
-              Brands
+              {t('nav.brands')}
             </Link>
             <Link href="/blog" prefetch="hover" cacheFor="2m" className={navLinkClass}>
-              Guides
+              {t('nav.guides')}
             </Link>
           </nav>
         )}
 
         {/* Zone 3: Actions */}
         {compact ? (
-          <div className="flex shrink-0 items-center">
+          <div className="flex shrink-0 items-center gap-2">
+            <LanguageSwitcher compact />
             <Link
               href="/cart"
               prefetch="hover"
               cacheFor="30s"
               className="whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-brand"
             >
-              Return to basket
+              {t('nav.returnToBasket')}
             </Link>
           </div>
         ) : (
@@ -117,11 +121,13 @@ export function Header({ cartCount, wishlistCount = 0, onOpenCart, compact = fal
               <HeaderSearch />
             </div>
 
+            <LanguageSwitcher compact />
+
             <button
               type="button"
               className={`${iconButtonClass} lg:hidden`}
               onClick={() => setSearchOpen(true)}
-              aria-label="Search catalogue"
+              aria-label={t('nav.search')}
             >
               <Search className="h-4 w-4" aria-hidden="true" />
             </button>

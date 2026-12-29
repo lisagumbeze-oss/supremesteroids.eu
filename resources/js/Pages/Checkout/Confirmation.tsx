@@ -1,11 +1,13 @@
 import StorefrontLayout from '../../Layouts/StorefrontLayout';
 import { Link } from '@inertiajs/react';
+import { useEffect } from 'react';
 import { CheckoutProgress, type CheckoutStep } from '@/components/checkout/CheckoutProgress';
 import { OrderSummary } from '@/components/checkout/OrderSummary';
 import { PaymentInstructions } from '@/components/checkout/PaymentInstructions';
 import { PaymentProofForm } from '@/components/checkout/PaymentProofForm';
 import { PaymentSummary } from '@/components/checkout/PaymentSummary';
 import { Button } from '@/components/ui/Button';
+import { persistPlacedOrderToFirestore } from '@/lib/firestoreStore';
 
 type Payment = {
   id: string;
@@ -22,6 +24,7 @@ type Payment = {
 type Order = {
   id: string;
   order_number: string;
+  email?: string;
   placed_at?: string | null;
   total_amount: string;
   subtotal_amount?: string;
@@ -30,8 +33,9 @@ type Order = {
   tax_amount?: string;
   currency?: string;
   shipping_method?: string | null;
+  shipping_method_code?: string | null;
   shipping_address?: { full_name?: string; address_line_1?: string; city?: string; postal_code?: string; country_code?: string };
-  items?: Array<{ product_name_snapshot: string; variant_name?: string | null; quantity: number; unit_price?: string; line_total: string; image_url?: string | null }>;
+  items?: Array<{ product_name_snapshot: string; sku_snapshot?: string; variant_name?: string | null; quantity: number; unit_price?: string; line_total: string; image_url?: string | null }>;
   payments?: Payment[];
 };
 
@@ -55,6 +59,48 @@ export default function CheckoutConfirmation({
   const paymentStatusLabel = paid
     ? (payment?.status_label ?? 'Payment approved')
     : 'Payment pending verification';
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !order.id || !order.order_number || !order.email || !order.items?.length) {
+      return;
+    }
+    const syncKey = `ss_fs_order_${order.id}`;
+    if (window.sessionStorage.getItem(syncKey) === '1') {
+      return;
+    }
+    window.sessionStorage.setItem(syncKey, '1');
+    const method: 'BANK_TRANSFER' | 'CRYPTOCURRENCY' =
+      payment?.method === 'BANK_TRANSFER' ? 'BANK_TRANSFER' : 'CRYPTOCURRENCY';
+
+    void persistPlacedOrderToFirestore({
+      id: order.id,
+      orderNumber: order.order_number,
+      email: order.email,
+      placedAtIso: order.placed_at || new Date().toISOString(),
+      paymentMethod: method,
+      paymentMethodLabel:
+        payment?.method_label || (method === 'BANK_TRANSFER' ? 'SEPA Bank Transfer (EUR)' : 'Manual Cryptocurrency'),
+      subtotalAmount: order.subtotal_amount || order.total_amount,
+      discountAmount: order.discount_amount || '0.00',
+      shippingAmount: order.shipping_amount || '0.00',
+      taxAmount: order.tax_amount || '0.00',
+      totalAmount: order.total_amount,
+      shippingMethod: order.shipping_method || 'EU Standard Tracked Delivery',
+      shippingMethodCode: order.shipping_method_code || 'EU_STANDARD',
+      destinationCity: order.shipping_address?.city || 'Amsterdam',
+      destinationCountry: order.shipping_address?.country_code || 'NL',
+      items: order.items.map((item) => ({
+        name: item.product_name_snapshot,
+        sku: item.sku_snapshot || 'SKU',
+        variantName: item.variant_name ?? null,
+        quantity: item.quantity,
+        lineTotal: item.line_total,
+      })),
+    }).catch(() => {
+      window.sessionStorage.removeItem(syncKey);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [order.id]);
 
   return (
     <StorefrontLayout chrome="checkout" seo={{ title: 'Order placed', description: 'Order confirmation.', robots: 'noindex,nofollow' }}>
@@ -128,12 +174,23 @@ export default function CheckoutConfirmation({
           />
         </div>
 
-        <PaymentProofForm orderId={order.id} payment={payment} paymentInstructions={paymentInstructions} />
+        <PaymentProofForm
+          orderId={order.id}
+          orderNumber={order.order_number}
+          customerEmail={order.email}
+          payment={payment}
+          paymentInstructions={paymentInstructions}
+        />
 
         <div className="mt-8 flex flex-wrap gap-3 print:hidden">
           <Link href={`/account/orders/${order.id}`}>
             <Button type="button" variant="gold">
               View order
+            </Button>
+          </Link>
+          <Link href={`/track-order?order=${encodeURIComponent(order.order_number)}`}>
+            <Button type="button" variant="secondary">
+              Track order
             </Button>
           </Link>
           <Link href="/shop">

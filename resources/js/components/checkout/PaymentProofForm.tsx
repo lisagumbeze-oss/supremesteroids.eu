@@ -2,6 +2,7 @@ import { useForm } from '@inertiajs/react';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { persistPaymentProofToFirestore } from '@/lib/firestoreStore';
 
 type Payment = {
   id: string;
@@ -17,10 +18,14 @@ type Instructions = {
 
 export function PaymentProofForm({
   orderId,
+  orderNumber,
+  customerEmail,
   payment,
   paymentInstructions,
 }: {
   orderId: string;
+  orderNumber?: string;
+  customerEmail?: string;
   payment?: Payment | null;
   paymentInstructions?: Instructions;
 }) {
@@ -63,6 +68,21 @@ export function PaymentProofForm({
           if (bankForm.processing) {
             return;
           }
+          if (orderNumber && customerEmail) {
+            void persistPaymentProofToFirestore({
+              orderId,
+              orderNumber,
+              email: customerEmail,
+              method: 'BANK_TRANSFER',
+              reference: bankForm.data.bank_payment_reference || null,
+              filename: bankForm.data.proof_file?.name || null,
+              note: [bankForm.data.sender_account_name, bankForm.data.transfer_date, bankForm.data.submitted_amount]
+                .filter(Boolean)
+                .join(' · ') || null,
+            }).catch(() => {
+              // Server submission proceeds
+            });
+          }
           bankForm.post(`/orders/${orderId}/payments/${payment.id}/proof/bank`, { forceFormData: true });
         }}
       >
@@ -93,6 +113,22 @@ export function PaymentProofForm({
         event.preventDefault();
         if (cryptoForm.processing) {
           return;
+        }
+        if (orderNumber && customerEmail) {
+          void persistPaymentProofToFirestore({
+            orderId,
+            orderNumber,
+            email: customerEmail,
+            method: 'CRYPTOCURRENCY',
+            txHash: cryptoForm.data.crypto_transaction_hash || null,
+            reference: cryptoForm.data.crypto_network || null,
+            filename: cryptoForm.data.proof_file?.name || null,
+            note: [cryptoForm.data.crypto_submitted_amount, cryptoForm.data.submitted_fiat_amount]
+              .filter(Boolean)
+              .join(' · ') || null,
+          }).catch(() => {
+            // Server submission proceeds
+          });
         }
         cryptoForm.post(`/orders/${orderId}/payments/${payment.id}/proof/crypto`, { forceFormData: true });
       }}

@@ -5,6 +5,7 @@ import {
   getCryptoCoinMeta,
   type CryptoCoinCode,
 } from '@/lib/cryptoPreference';
+import { useI18n } from '@/lib/i18n';
 import { formatMoney } from '@/lib/money';
 
 type CryptoDiscountBannerProps = {
@@ -30,6 +31,7 @@ export function CryptoDiscountBanner({
   allowReset = true,
   className = '',
 }: CryptoDiscountBannerProps) {
+  const { t } = useI18n();
   if (!Number.isFinite(subtotal) || subtotal <= 0) {
     return null;
   }
@@ -76,13 +78,13 @@ export function CryptoDiscountBanner({
                 } ${activeCoin ? 'text-emerald-950' : 'text-slate-900'}`}
               >
                 {activeCoin
-                  ? `20% crypto discount active · ${activeCoin.name}`
-                  : 'Save 20% with Bitcoin, Ethereum or USDT'}
+                  ? t('crypto.activeTitle', { coin: activeCoin.name })
+                  : t('crypto.inactiveTitle')}
               </p>
               {!activeCoin ? (
                 <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold tabular-nums text-emerald-700">
                   <Sparkles className="h-3 w-3" aria-hidden="true" />
-                  Save {formatMoney(discount, currency)}
+                  {t('crypto.save', { amount: formatMoney(discount, currency) })}
                 </span>
               ) : null}
             </div>
@@ -92,8 +94,8 @@ export function CryptoDiscountBanner({
               } ${activeCoin ? 'text-emerald-800/90' : 'text-slate-500'}`}
             >
               {activeCoin
-                ? `Applied automatically to your product subtotal when paying with ${activeCoin.symbol} (${activeCoin.network}).`
-                : 'Select a coin below to preview your discounted total instantly.'}
+                ? t('crypto.activeDesc', { symbol: activeCoin.symbol, network: activeCoin.network })
+                : t('crypto.inactiveDesc')}
             </p>
           </div>
         </div>
@@ -106,7 +108,7 @@ export function CryptoDiscountBanner({
             className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold text-emerald-800 transition-colors hover:bg-emerald-100 hover:text-emerald-950 disabled:opacity-50"
           >
             <RotateCcw className="h-3 w-3" aria-hidden="true" />
-            {compact ? 'Reset' : 'Standard price'}
+            {compact ? t('crypto.reset') : t('crypto.standardPrice')}
           </button>
         ) : null}
       </div>
@@ -158,18 +160,18 @@ export function CryptoDiscountBanner({
           }`}
         >
           <div className="flex items-center justify-between text-emerald-900/80">
-            <dt>Product subtotal</dt>
+            <dt>{t('crypto.productSubtotal')}</dt>
             <dd className="font-mono tabular-nums">{formatMoney(cleanSubtotal, currency)}</dd>
           </div>
           <div className="flex items-center justify-between font-semibold text-emerald-800">
-            <dt>20% discount ({activeCoin.symbol})</dt>
+            <dt>{t('crypto.discountLine', { symbol: activeCoin.symbol })}</dt>
             <dd className="font-mono tabular-nums">−{formatMoney(discount, currency)}</dd>
           </div>
           {hasShipping ? (
             <div className="flex items-center justify-between text-emerald-900/80">
-              <dt>Shipping</dt>
+              <dt>{t('crypto.shipping')}</dt>
               <dd className="font-mono tabular-nums">
-                {shipping === 0 ? 'Free' : formatMoney(shipping, currency)}
+                {shipping === 0 ? t('shipping.free') : formatMoney(shipping, currency)}
               </dd>
             </div>
           ) : null}
@@ -178,7 +180,11 @@ export function CryptoDiscountBanner({
               compact ? 'text-xs' : 'text-sm'
             }`}
           >
-            <dt>{hasShipping ? `Total with ${activeCoin.symbol}` : `Estimated with ${activeCoin.symbol}`}</dt>
+            <dt>
+              {hasShipping
+                ? t('crypto.totalWith', { symbol: activeCoin.symbol })
+                : t('crypto.estimatedWith', { symbol: activeCoin.symbol })}
+            </dt>
             <dd className="font-mono tabular-nums">{formatMoney(discountedTotal, currency)}</dd>
           </div>
         </dl>

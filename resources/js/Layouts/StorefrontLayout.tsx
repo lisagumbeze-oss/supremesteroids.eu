@@ -10,6 +10,7 @@ import { MobileBottomNav } from '@/components/navigation/MobileBottomNav';
 import SeoHead from '@/components/SeoHead';
 import { ToastStack } from '@/components/ToastStack';
 import { useCart } from '@/hooks/useCart';
+import { hydrateLocaleFromServer } from '@/lib/i18n';
 import type { SeoProps } from '@/types';
 import clsx from 'clsx';
 
@@ -22,12 +23,16 @@ export default function StorefrontLayout({
   seo,
   chrome = 'storefront',
 }: PropsWithChildren<{ seo?: SeoProps; chrome?: 'storefront' | 'checkout' }>) {
-  const page = usePage<{ wishlistCount?: number }>();
+  const page = usePage<{ wishlistCount?: number; i18n?: { locale?: string; shipping_country?: string } }>();
   const cart = useCart();
   const [cartOpen, setCartOpen] = useState(false);
   const cartCount = cart.totals?.items_count ?? 0;
   const checkout = chrome === 'checkout';
   const openCart = () => setCartOpen(true);
+
+  useEffect(() => {
+    hydrateLocaleFromServer(page.props.i18n?.locale, page.props.i18n?.shipping_country);
+  }, [page.props.i18n?.locale, page.props.i18n?.shipping_country]);
 
   useEffect(() => {
     const onOpen = () => setCartOpen(true);

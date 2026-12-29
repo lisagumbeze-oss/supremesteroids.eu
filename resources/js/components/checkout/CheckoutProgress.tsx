@@ -1,3 +1,5 @@
+import { useI18n } from '@/lib/i18n';
+
 const defaultSteps = [
   { key: 'details', label: 'Details' },
   { key: 'delivery', label: 'Delivery' },
@@ -20,12 +22,31 @@ export function CheckoutProgress({
   current?: string;
   steps?: CheckoutStep[];
 }) {
+  const { t } = useI18n();
+  const labelForStep = (key: string, fallback: string) => {
+    switch (key) {
+      case 'details':
+        return t('checkout.stepDetails');
+      case 'delivery':
+        return t('checkout.stepDelivery');
+      case 'payment':
+        return t('checkout.stepPayment');
+      case 'confirmation':
+        return t('checkout.stepConfirmation');
+      default:
+        return fallback;
+    }
+  };
+
   const resolved =
     steps && steps.length > 0
-      ? steps
+      ? steps.map((step) => ({
+          ...step,
+          label: labelForStep(step.key, step.label),
+        }))
       : defaultSteps.map((step) => ({
           key: step.key,
-          label: step.label,
+          label: labelForStep(step.key, step.label),
           state: (step.key === current ? 'current' : 'upcoming') as CheckoutStepState,
         }));
 

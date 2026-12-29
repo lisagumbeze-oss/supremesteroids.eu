@@ -217,7 +217,14 @@ interface OrderRecord {
     proof: { filename?: string | null; download_url?: string | null } | null;
   }>;
   timeline: Array<{ key: string; label: string; reached: boolean; at?: string | null }>;
-  tracking: { available: boolean; message: string };
+  tracking: {
+    available: boolean;
+    message: string;
+    carrier?: string | null;
+    tracking_number?: string | null;
+    tracking_url?: string | null;
+    estimated_delivery?: string | null;
+  };
 }
 
 interface CheckoutState {
@@ -230,6 +237,8 @@ interface CheckoutState {
   acknowledged?: boolean;
 }
 
+type SupportedLocale = 'en' | 'de' | 'fr' | 'es' | 'nl';
+
 interface SessionState {
   id: string;
   user_id: string | null;
@@ -237,6 +246,8 @@ interface SessionState {
   checkout: CheckoutState;
   guest_order_ids: string[];
   announcement_dismissed: string | null;
+  locale?: SupportedLocale;
+  shipping_country?: string;
   flash: { success?: string; error?: string; warning?: string };
   errors: Record<string, string>;
 }
@@ -491,7 +502,61 @@ const COUNTRIES = [
   { code: 'AU', name: 'Australia' },
 ];
 
-function computeShippingRates(subtotal: number, countryCode: string) {
+const LOCALE_DEFAULT_COUNTRY: Record<SupportedLocale, string> = {
+  en: 'DE',
+  de: 'DE',
+  fr: 'FR',
+  es: 'ES',
+  nl: 'NL',
+};
+
+const VALID_LOCALES = new Set<SupportedLocale>(['en', 'de', 'fr', 'es', 'nl']);
+
+function formatBusinessDaysRange(minDays: number, maxDays: number, locale: SupportedLocale = 'en'): string {
+  if (minDays === 1 && maxDays === 1) {
+    if (locale === 'de') return 'Nächster Werktag';
+    if (locale === 'fr') return 'Jour ouvré suivant';
+    if (locale === 'es') return 'Siguiente día laborable';
+    if (locale === 'nl') return 'Volgende werkdag';
+    return 'Next business day';
+  }
+  if (locale === 'de') return `${minDays}–${maxDays} Werktage`;
+  if (locale === 'fr') return `${minDays}–${maxDays} jours ouvrés`;
+  if (locale === 'es') return `${minDays}–${maxDays} días laborables`;
+  if (locale === 'nl') return `${minDays}–${maxDays} werkdagen`;
+  return `${minDays}–${maxDays} business days`;
+}
+
+function getCountryTransitWindow(countryCode: string, methodCode: string): [number, number] {
+  const code = countryCode.toUpperCase();
+  if (code === 'NL') {
+    if (methodCode === 'EU_EXPRESS') return [1, 1];
+    return [1, 2];
+  }
+  if (code === 'BE' || code === 'LU' || code === 'DE') {
+    if (methodCode === 'EU_EXPRESS') return [1, 2];
+    if (methodCode === 'EU_DISCREET') return [2, 3];
+    return [2, 4];
+  }
+  if (code === 'FR' || code === 'AT') {
+    if (methodCode === 'EU_EXPRESS') return [1, 3];
+    return [2, 4];
+  }
+  if (['ES', 'IT', 'PT', 'IE', 'PL', 'DK', 'SE'].includes(code)) {
+    if (methodCode === 'EU_EXPRESS') return [2, 3];
+    return [3, 5];
+  }
+  if (EU_MEMBER_CODES.has(code)) {
+    if (methodCode === 'EU_EXPRESS') return [2, 4];
+    return [4, 6];
+  }
+  if (NON_EU_EUROPE_CODES.has(code)) {
+    return [4, 7];
+  }
+  return [7, 14];
+}
+
+function computeShippingRates(subtotal: number, countryCode: string, locale: SupportedLocale = 'en') {
   const code = (countryCode || 'DE').toUpperCase();
   const zone = EU_MEMBER_CODES.has(code)
     ? 'EU_DOMESTIC'
@@ -501,8 +566,10 @@ function computeShippingRates(subtotal: number, countryCode: string) {
   return SHIPPING_METHODS.filter((m) => m.zone === zone).map((m) => {
     const isFree = m.is_eligible_for_free_threshold && subtotal >= FREE_SHIPPING_THRESHOLD;
     const rate = isFree ? 0 : m.rate;
+    const [minD, maxD] = getCountryTransitWindow(code, m.code);
     return {
       ...m,
+      estimated_days: formatBusinessDaysRange(minD, maxD, locale),
       rate,
       rate_amount: money(rate),
       is_free: isFree,
@@ -1125,6 +1192,102 @@ function getLabVerificationMeta(p: ProductRecord) {
   };
 }
 
+function buildBatchRecord(p: ProductRecord) {
+  const meta = getLabVerificationMeta(p);
+  const brandLabel = p.brand_name || 'Supreme Steroids EU';
+  const primaryImg = p.images?.[0];
+  const inStock = p.stock_qty > 0;
+  return {
+    batch_number: meta.batch_number,
+    lab_verification_reference: meta.lab_verification_reference,
+    sku: p.sku,
+    status: 'RECORDED' as const,
+    status_label: 'Lot recorded in EU catalogue',
+    methodology: 'HPLC identity & concentration screening reference',
+    packaging_standard: 'Factory-sealed carton with tamper-evident seal',
+    authenticity_notes: `Cross-check lot ${meta.batch_number} and the printed scratch-off verification code directly on the original ${brandLabel} packaging before opening. For lot-specific documentation requests, contact ${SUPPORT_EMAIL} with SKU ${p.sku}.`,
+    checks: [
+      `Printed lot code matches ${meta.batch_number} on outer box and inner vial or blister.`,
+      `Original ${brandLabel} tamper-evident seal and hologram are intact on arrival.`,
+      'Scratch-off verification code is unrevealed and legible under the label.',
+    ],
+    product: {
+      id: p.id,
+      sku: p.sku,
+      name: p.name,
+      slug: p.slug,
+      url: `/product/${p.slug}`,
+      brand: p.brand_name,
+      brand_slug: p.brand_slug,
+      category: p.category_name,
+      price: money(p.price),
+      currency: CURRENCY,
+      image_url: primaryImg?.url ?? null,
+      in_stock: inStock,
+      stock_label: inStock ? (p.stock_qty <= 5 ? 'Low stock' : 'In stock') : 'Out of stock',
+    },
+  };
+}
+
+function findBatchRecords(query: string, limit = 12) {
+  const raw = query.trim().toLowerCase();
+  if (!raw) return [];
+  const compact = raw.replace(/[^a-z0-9]/g, '');
+
+  const scored: Array<{ score: number; record: ReturnType<typeof buildBatchRecord> }> = [];
+  for (const p of products) {
+    const meta = getLabVerificationMeta(p);
+    const batchL = meta.batch_number.toLowerCase();
+    const batchCompact = batchL.replace(/[^a-z0-9]/g, '');
+    const refL = meta.lab_verification_reference.toLowerCase();
+    const refCompact = refL.replace(/[^a-z0-9]/g, '');
+    const skuL = (p.sku || '').toLowerCase();
+    const skuCompact = skuL.replace(/[^a-z0-9]/g, '');
+    const nameL = (p.name || '').toLowerCase();
+    const slugL = (p.slug || '').toLowerCase();
+    const brandL = (p.brand_name || '').toLowerCase();
+
+    let score = 0;
+    if (batchL === raw || refL === raw || skuL === raw) {
+      score = 100;
+    } else if (compact.length >= 4 && (batchCompact === compact || refCompact === compact || skuCompact === compact)) {
+      score = 95;
+    } else if (batchL.startsWith(raw) || refL.startsWith(raw) || skuL.startsWith(raw)) {
+      score = 80;
+    } else if (batchL.includes(raw) || refL.includes(raw) || skuL.includes(raw)) {
+      score = 65;
+    } else if (compact.length >= 4 && (batchCompact.includes(compact) || refCompact.includes(compact) || skuCompact.includes(compact))) {
+      score = 55;
+    } else if (nameL.includes(raw) || slugL.includes(raw)) {
+      score = 40;
+    } else if (brandL.includes(raw)) {
+      score = 25;
+    }
+
+    if (score > 0) {
+      scored.push({ score, record: buildBatchRecord(p) });
+    }
+  }
+
+  scored.sort((a, b) => b.score - a.score || a.record.product.name.localeCompare(b.record.product.name));
+  return scored.slice(0, limit).map((item) => item.record);
+}
+
+function getSampleBatchRecords(count = 6) {
+  const picks: ProductRecord[] = [];
+  const seenBrands = new Set<string>();
+  const pool = [...products.filter((p) => p.is_featured && p.stock_qty > 0), ...products.filter((p) => p.stock_qty > 0)];
+  for (const p of pool) {
+    const brandKey = (p.brand_slug || p.brand_name || 'eu').toLowerCase();
+    if (seenBrands.has(brandKey) && picks.length < count) continue;
+    if (picks.some((item) => item.id === p.id)) continue;
+    seenBrands.add(brandKey);
+    picks.push(p);
+    if (picks.length >= count) break;
+  }
+  return picks.map(buildBatchRecord);
+}
+
 const seedReviewTemplates = [
   { match: /testosterone|test-e/i, rating: 5, title: 'Sealed vials and fast EU courier delivery', body: 'Arrived in Germany in three working days inside plain packaging. Scratch verification code matched the manufacturer portal cleanly.', display_name: 'Lukas M.', region: 'Munich, DE' },
   { match: /bpc-157|bpc 157/i, rating: 5, title: 'Consistent batch quality, smooth crypto checkout', body: 'Paid with USDT and got the 20% discount applied immediately at checkout. Lyophilised vials arrived intact with clear lot labelling.', display_name: 'Henrik S.', region: 'Utrecht, NL' },
@@ -1639,7 +1802,15 @@ function buildSharedProps(session: SessionState) {
         country: 'European Union',
         country_code: 'NL',
       },
+      countries: COUNTRIES,
       support_phone: null,
+    },
+    i18n: {
+      locale: session.locale ?? 'en',
+      shipping_country:
+        session.checkout.shipping_destination?.country_code ??
+        session.shipping_country ??
+        LOCALE_DEFAULT_COUNTRY[session.locale ?? 'en'],
     },
     cart: {
       id: fullCart.id,
@@ -1733,8 +1904,13 @@ function buildCheckoutPreview(session: SessionState, methodOverride?: string, pa
   const lines = getActiveCheckoutLines(session);
   const cart = buildCartPayload(lines, session.id);
   const subtotal = Number(cart.totals.subtotal_amount);
-  const country = session.checkout.shipping_destination?.country_code || 'DE';
-  const rates = computeShippingRates(subtotal, country);
+  const locale: SupportedLocale = session.locale ?? 'en';
+  const country =
+    session.checkout.shipping_destination?.country_code ||
+    session.shipping_country ||
+    LOCALE_DEFAULT_COUNTRY[locale] ||
+    'DE';
+  const rates = computeShippingRates(subtotal, country, locale);
   const selectedCode = methodOverride || session.checkout.shipping_method_code || rates[0]?.code || 'EU_STANDARD';
   const selected = rates.find((r) => r.code === selectedCode) ?? rates[0];
   const shippingAmt = selected ? selected.rate : 0;
@@ -1975,6 +2151,7 @@ async function createServer() {
 
   // Homepage
   app.get('/', async (req, res) => {
+    const session = getSession(req, res);
     const featured = products.filter((p) => p.is_featured).slice(0, 8);
     const newProducts = products.filter((p) => p.is_new).slice(0, 8);
     const saleProducts = products.filter((p) => p.compare_at_price && p.compare_at_price > p.price).slice(0, 8);
@@ -2064,7 +2241,17 @@ async function createServer() {
         shipping: {
           currency: CURRENCY,
           free_shipping_threshold: money(FREE_SHIPPING_THRESHOLD),
-          methods: computeShippingRates(0, 'DE'),
+          country_code:
+            session.checkout.shipping_destination?.country_code ||
+            session.shipping_country ||
+            LOCALE_DEFAULT_COUNTRY[session.locale ?? 'en'],
+          methods: computeShippingRates(
+            0,
+            session.checkout.shipping_destination?.country_code ||
+              session.shipping_country ||
+              LOCALE_DEFAULT_COUNTRY[session.locale ?? 'en'],
+            session.locale ?? 'en',
+          ),
           image_url: '/assets/editorial/eu-packaging.jpg',
         },
         faqs,
@@ -2536,6 +2723,382 @@ async function createServer() {
       return;
     }
     res.redirect(303, '/checkout');
+  });
+
+  app.post('/locale', (req, res) => {
+    const session = getSession(req, res);
+    const reqLocale = String(req.body?.locale ?? '').trim().toLowerCase() as SupportedLocale;
+    const reqCountry = typeof req.body?.shipping_country === 'string'
+      ? req.body.shipping_country.trim().toUpperCase()
+      : '';
+
+    if (VALID_LOCALES.has(reqLocale)) {
+      session.locale = reqLocale;
+      if (!reqCountry) {
+        session.shipping_country = LOCALE_DEFAULT_COUNTRY[reqLocale];
+      }
+    }
+    if (/^[A-Z]{2}$/.test(reqCountry) && COUNTRIES.some((c) => c.code === reqCountry)) {
+      session.shipping_country = reqCountry;
+      if (session.checkout.shipping_destination && !session.checkout.shipping_destination.address_line_1) {
+        session.checkout.shipping_destination.country_code = reqCountry;
+      }
+    }
+
+    const locale = session.locale ?? 'en';
+    const country = session.shipping_country ?? LOCALE_DEFAULT_COUNTRY[locale];
+    const cart = buildCartPayload(session.cart, session.id);
+    const subtotal = Number(cart.totals.subtotal_amount);
+    res.json({
+      locale,
+      shipping_country: country,
+      free_shipping_threshold: money(FREE_SHIPPING_THRESHOLD),
+      currency: CURRENCY,
+      methods: computeShippingRates(subtotal, country, locale),
+    });
+  });
+
+  app.get('/api/shipping-estimate', (req, res) => {
+    const session = getSession(req, res);
+    const localeRaw = String(req.query.locale ?? session.locale ?? 'en').trim().toLowerCase() as SupportedLocale;
+    const locale: SupportedLocale = VALID_LOCALES.has(localeRaw) ? localeRaw : 'en';
+    const countryRaw = String(req.query.country ?? session.shipping_country ?? LOCALE_DEFAULT_COUNTRY[locale])
+      .trim()
+      .toUpperCase();
+    const country = COUNTRIES.some((c) => c.code === countryRaw) ? countryRaw : LOCALE_DEFAULT_COUNTRY[locale];
+    const cart = buildCartPayload(session.cart, session.id);
+    const subtotalParam = req.query.subtotal !== undefined ? Number(req.query.subtotal) : Number(cart.totals.subtotal_amount);
+    const subtotal = Number.isFinite(subtotalParam) && subtotalParam >= 0 ? subtotalParam : 0;
+
+    res.json({
+      country_code: country,
+      locale,
+      currency: CURRENCY,
+      free_shipping_threshold: money(FREE_SHIPPING_THRESHOLD),
+      free_shipping_eligible: subtotal >= FREE_SHIPPING_THRESHOLD,
+      methods: computeShippingRates(subtotal, country, locale),
+    });
+  });
+
+  app.get('/api/batch-lookup', (req, res) => {
+    const query = String(req.query.q ?? '').trim().slice(0, 80);
+    if (!query) {
+      res.json({
+        query: '',
+        total: 0,
+        matches: [],
+        samples: getSampleBatchRecords(6),
+      });
+      return;
+    }
+    const matches = findBatchRecords(query, 12);
+    res.json({
+      query,
+      total: matches.length,
+      matches,
+      support_email: SUPPORT_EMAIL,
+    });
+  });
+
+  const buildOrderTrackingPayload = (order: OrderRecord) => {
+    const payment = order.payments?.[0];
+    const city = order.shipping_address?.city?.trim() || '';
+    const country = order.shipping_address?.country_code?.trim().toUpperCase() || '';
+    const destinationLabel = [city, country].filter(Boolean).join(', ') || 'European Union';
+    return {
+      order_number: order.order_number,
+      placed_at: order.placed_at,
+      status: order.status,
+      status_label: order.status_label,
+      payment_status_label: payment?.status_label ?? order.payment_status_label,
+      payment_method_label: payment?.method_label ?? null,
+      shipping_method: order.shipping_method,
+      destination: destinationLabel,
+      currency: order.currency,
+      total_amount: order.total_amount,
+      items_count: order.items.reduce((sum, item) => sum + item.quantity, 0),
+      items: order.items.map((item) => ({
+        name: item.product_name_snapshot,
+        sku: item.sku_snapshot,
+        variant_name: item.variant_name,
+        quantity: item.quantity,
+        line_total: item.line_total,
+      })),
+      timeline: order.timeline,
+      tracking: {
+        available: Boolean(order.tracking.available && order.tracking.tracking_number),
+        message: order.tracking.message,
+        carrier: order.tracking.carrier ?? null,
+        tracking_number: order.tracking.tracking_number ?? null,
+        tracking_url: order.tracking.tracking_url ?? null,
+        estimated_delivery: order.tracking.estimated_delivery ?? null,
+      },
+    };
+  };
+
+  const findOrderForTracking = (orderNumberRaw: string, emailRaw: string): OrderRecord | null => {
+    const targetNumber = orderNumberRaw.trim().toUpperCase();
+    const targetEmail = emailRaw.trim().toLowerCase();
+    if (!targetNumber || !targetEmail) return null;
+    for (const candidate of orders.values()) {
+      if (
+        candidate.order_number.trim().toUpperCase() === targetNumber &&
+        candidate.email.trim().toLowerCase() === targetEmail
+      ) {
+        return candidate;
+      }
+    }
+    return null;
+  };
+
+  app.get('/track-order', async (req, res) => {
+    const initialOrderNumber = String(req.query.order ?? '').trim().slice(0, 40);
+    await renderInertia(req, res, 'Orders/Track', {
+      initial_order_number: initialOrderNumber,
+      support_email: SUPPORT_EMAIL,
+      answer_capsule:
+        'Track your Supreme Steroids EU dispatch status and courier tracking number using your order number and email address—no account required.',
+      seo: {
+        title: 'Track Your Order | Supreme Steroids EU',
+        description: 'Check dispatch status, payment verification, and EU courier tracking numbers using your order number and email.',
+      },
+    });
+  });
+
+  app.post('/api/track-order', (req, res) => {
+    const orderNumber = String(req.body?.order_number ?? '').trim().slice(0, 40);
+    const email = String(req.body?.email ?? '').trim().toLowerCase().slice(0, 120);
+
+    if (!orderNumber || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      res.status(422).json({
+        message: 'Please enter both a valid order number (e.g. SS-10001) and the email used at checkout.',
+      });
+      return;
+    }
+
+    const matched = findOrderForTracking(orderNumber, email);
+    if (!matched) {
+      res.status(404).json({
+        message: 'We could not find an order matching that order number and email address. Please double-check your confirmation details or contact support.',
+      });
+      return;
+    }
+
+    res.json({
+      order: buildOrderTrackingPayload(matched),
+    });
+  });
+
+  // ---------- Firebase Config & Admin Dashboard Integration ----------
+  const ADMIN_EMAIL = 'wizbankmushrooms@gmail.com';
+  const loadFirebaseAppletConfig = (): {
+    projectId?: string;
+    apiKey?: string;
+    firestoreDatabaseId?: string;
+  } => {
+    try {
+      const cfgPath = path.join(__dirname, 'firebase-applet-config.json');
+      if (!fs.existsSync(cfgPath)) return {};
+      return JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+    } catch {
+      return {};
+    }
+  };
+  const fbConfig = loadFirebaseAppletConfig();
+
+  const verifyAdminBearerToken = async (
+    req: Request,
+  ): Promise<{ ok: true; email: string } | { ok: false; status: number; message: string }> => {
+    const authHeader = String(req.headers.authorization || '');
+    const idToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    if (!idToken || !fbConfig.apiKey) {
+      return { ok: false, status: 401, message: 'Admin authentication token required.' };
+    }
+    try {
+      const resp = await fetch(
+        `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(fbConfig.apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idToken }),
+        },
+      );
+      if (!resp.ok) {
+        return { ok: false, status: 401, message: 'Invalid or expired admin session.' };
+      }
+      const data = (await resp.json()) as {
+        users?: Array<{ email?: string; emailVerified?: boolean }>;
+      };
+      const account = data.users?.[0];
+      if (!account?.email || !account.emailVerified || account.email.toLowerCase() !== ADMIN_EMAIL) {
+        return { ok: false, status: 403, message: 'Verified administrator access required.' };
+      }
+      return { ok: true, email: account.email };
+    } catch {
+      return { ok: false, status: 503, message: 'Unable to verify admin credentials right now.' };
+    }
+  };
+
+  const applyProductOverrideInMemory = (
+    productId: string,
+    priceEur: number,
+    compareAtPriceEur: number | null,
+    stockQty: number,
+  ): boolean => {
+    const prod = products.find((p) => p.id === productId);
+    if (!prod) return false;
+    prod.price = Math.max(0.01, Math.round(priceEur * 100) / 100);
+    prod.compare_at_price =
+      compareAtPriceEur && Number.isFinite(compareAtPriceEur) && compareAtPriceEur > prod.price
+        ? Math.round(compareAtPriceEur * 100) / 100
+        : null;
+    prod.stock_qty = Math.max(0, Math.round(stockQty));
+    return true;
+  };
+
+  // Hydrate public price/stock overrides from Firestore on server boot so SSR + cart totals survive redeploys
+  if (fbConfig.projectId && fbConfig.firestoreDatabaseId) {
+    const overridesUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+      fbConfig.projectId,
+    )}/databases/${encodeURIComponent(fbConfig.firestoreDatabaseId)}/documents/product_overrides?pageSize=200`;
+    void fetch(overridesUrl)
+      .then((r) => (r.ok ? r.json() : null))
+      .then(
+        (
+          payload: {
+            documents?: Array<{
+              fields?: {
+                productId?: { stringValue?: string };
+                priceEur?: { doubleValue?: number; integerValue?: string };
+                compareAtPriceEur?: { doubleValue?: number; integerValue?: string; nullValue?: null };
+                stockQty?: { integerValue?: string; doubleValue?: number };
+              };
+            }>;
+          } | null,
+        ) => {
+          let applied = 0;
+          for (const docItem of payload?.documents ?? []) {
+            const f = docItem.fields;
+            const pid = f?.productId?.stringValue;
+            const priceRaw = f?.priceEur?.doubleValue ?? (f?.priceEur?.integerValue ? Number(f.priceEur.integerValue) : NaN);
+            const compareRaw =
+              f?.compareAtPriceEur?.doubleValue ??
+              (f?.compareAtPriceEur?.integerValue ? Number(f.compareAtPriceEur.integerValue) : null);
+            const stockRaw =
+              f?.stockQty?.doubleValue ?? (f?.stockQty?.integerValue ? Number(f.stockQty.integerValue) : NaN);
+            if (pid && Number.isFinite(priceRaw) && priceRaw > 0 && Number.isFinite(stockRaw)) {
+              if (applyProductOverrideInMemory(pid, priceRaw, compareRaw, stockRaw)) {
+                applied++;
+              }
+            }
+          }
+          if (applied > 0) {
+            console.log(`[Firestore] Applied ${applied} persisted EUR price/stock override(s).`);
+          }
+        },
+      )
+      .catch(() => {
+        // Non-fatal on cold boot
+      });
+  }
+
+  app.get('/admin', async (req, res) => {
+    await renderInertia(req, res, 'Admin/Dashboard', {
+      catalogProducts: products.map((p) => ({
+        id: p.id,
+        sku: p.sku,
+        name: p.name,
+        slug: p.slug,
+        brand: p.brand_name,
+        category: p.category_name,
+        price_eur: p.price,
+        compare_at_price_eur: p.compare_at_price,
+        stock_qty: p.stock_qty,
+      })),
+      seo: {
+        title: 'Admin Dashboard | Supreme Steroids EU',
+        description: 'Live order, payment approval, pricing, and tracking administration.',
+        robots: 'noindex,nofollow',
+      },
+    });
+  });
+
+  app.get('/api/catalog-overrides', (_req, res) => {
+    res.json({
+      count: products.length,
+      currency: CURRENCY,
+    });
+  });
+
+  app.post('/api/admin/catalog-override', async (req, res) => {
+    const authCheck = await verifyAdminBearerToken(req);
+    if (!authCheck.ok) {
+      res.status(authCheck.status).json({ message: authCheck.message });
+      return;
+    }
+    const productId = String(req.body?.product_id ?? '').trim();
+    const priceEur = Number(req.body?.price_eur);
+    const compareRaw = req.body?.compare_at_price_eur;
+    const compareAtPriceEur =
+      compareRaw === null || compareRaw === undefined || compareRaw === '' ? null : Number(compareRaw);
+    const stockQty = Number(req.body?.stock_qty);
+
+    if (!productId || !Number.isFinite(priceEur) || priceEur < 0.01 || priceEur > 99999 || !Number.isFinite(stockQty) || stockQty < 0) {
+      res.status(422).json({ message: 'Valid product_id, price_eur, and stock_qty are required.' });
+      return;
+    }
+    const ok = applyProductOverrideInMemory(productId, priceEur, compareAtPriceEur, stockQty);
+    if (!ok) {
+      res.status(404).json({ message: 'Product not found in catalogue.' });
+      return;
+    }
+    res.json({ ok: true, product_id: productId, price_eur: priceEur, stock_qty: Math.round(stockQty) });
+  });
+
+  app.post('/api/admin/order-sync', async (req, res) => {
+    const authCheck = await verifyAdminBearerToken(req);
+    if (!authCheck.ok) {
+      res.status(authCheck.status).json({ message: authCheck.message });
+      return;
+    }
+    const orderId = String(req.body?.order_id ?? '').trim();
+    const existingOrder = orders.get(orderId);
+    if (existingOrder) {
+      const status = String(req.body?.status ?? existingOrder.status);
+      const paymentStatus = String(req.body?.payment_status ?? '');
+      existingOrder.status = status;
+      existingOrder.status_label = String(req.body?.status_label ?? existingOrder.status_label);
+      if (paymentStatus && existingOrder.payments?.[0]) {
+        existingOrder.payments[0].status = paymentStatus;
+        existingOrder.payments[0].status_label = String(
+          req.body?.payment_status_label ?? existingOrder.payments[0].status_label,
+        );
+        existingOrder.payment_status_label = existingOrder.payments[0].status_label;
+      }
+      if (req.body?.tracking_number) {
+        existingOrder.tracking = {
+          available: true,
+          carrier: String(req.body?.tracking_carrier ?? 'EU Courier'),
+          tracking_number: String(req.body.tracking_number),
+          tracking_url: req.body?.tracking_url ? String(req.body.tracking_url) : null,
+          estimated_delivery: req.body?.estimated_delivery ? String(req.body.estimated_delivery) : null,
+          message: String(req.body?.tracking_message ?? `Dispatched with tracking ${req.body.tracking_number}.`),
+        };
+        const step = existingOrder.timeline.find((t) => t.key === 'dispatched');
+        if (step) {
+          step.reached = true;
+          step.at = new Date().toISOString();
+        }
+      }
+      if (paymentStatus === 'PAID') {
+        const step = existingOrder.timeline.find((t) => t.key === 'payment');
+        if (step) {
+          step.reached = true;
+          step.at = new Date().toISOString();
+        }
+      }
+    }
+    res.json({ ok: true });
   });
 
   app.get('/checkout', async (req, res) => {
@@ -3105,8 +3668,17 @@ async function createServer() {
       await renderInertia(req, res, 'Errors/NotFound', { seo: { title: 'Page not found', description: 'The requested page could not be found.' } }, 404);
       return;
     }
+    const isLabTests = page.slug === 'lab-tests';
+    const initialBatchQuery = isLabTests ? String(req.query.q ?? '').trim().slice(0, 80) : '';
     await renderInertia(req, res, 'Content/Show', {
       page,
+      ...(isLabTests
+        ? {
+            sample_batches: getSampleBatchRecords(6),
+            initial_batch_query: initialBatchQuery,
+            initial_batch_matches: initialBatchQuery ? findBatchRecords(initialBatchQuery, 12) : [],
+          }
+        : {}),
       answer_capsule: `${page.title} — official Supreme Steroids EU store information.`,
       seo: { title: `${page.seo_title} | Supreme Steroids EU`, description: page.seo_description },
     });

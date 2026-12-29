@@ -6,6 +6,8 @@ import { CheckoutProgress, type CheckoutStep } from '@/components/checkout/Check
 import { OrderSummary } from '@/components/checkout/OrderSummary';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { localizeCountryName, useI18n } from '@/lib/i18n';
+import { formatMoney } from '@/lib/money';
 import type { CartPayload, CheckoutPreview } from '@/types';
 
 type Address = {
@@ -48,11 +50,18 @@ export default function CheckoutIndex({
   affected_items?: Array<{ name: string; quantity?: number }>;
   requires_acknowledgement?: boolean;
 }) {
+  const { locale, shippingCountry, setShippingCountry, t } = useI18n();
   const page = usePage<{ errors: Record<string, string>; auth?: { user?: { name?: string; email?: string } | null } }>();
   const serverErrors = page.props.errors ?? {};
   const [mode, setMode] = useState<'saved' | 'new'>(addresses.length > 0 ? 'saved' : 'new');
   const [submitting, setSubmitting] = useState(false);
   const [clientErrors, setClientErrors] = useState<Record<string, string>>({});
+  const [countryEstimate, setCountryEstimate] = useState<{
+    name: string;
+    estimated_days: string;
+    rate: string;
+    is_free: boolean;
+  } | null>(null);
   const selectedAddress = addresses[0];
   const destination = checkout && 'shipping_destination' in checkout ? (checkout as { shipping_destination?: Address }).shipping_destination : undefined;
   const form = useForm({
@@ -65,7 +74,7 @@ export default function CheckoutIndex({
       address_line_2: destination?.address_line_2 ?? selectedAddress?.address_line_2 ?? '',
       city: destination?.city ?? selectedAddress?.city ?? '',
       postal_code: destination?.postal_code ?? selectedAddress?.postal_code ?? '',
-      country_code: destination?.country_code ?? checkoutPreview?.country_code ?? selectedAddress?.country_code ?? 'GB',
+      country_code: destination?.country_code ?? checkoutPreview?.country_code ?? selectedAddress?.country_code ?? shippingCountry ?? 'DE',
       phone: destination?.phone ?? selectedAddress?.phone ?? '',
     },
   });
@@ -149,12 +158,48 @@ export default function CheckoutIndex({
     currency: checkoutPreview?.currency ?? cart?.totals?.currency ?? 'EUR',
   };
 
+  const activeCountryCode = form.data.shipping_destination.country_code || shippingCountry || 'DE';
+  const activeSubtotal = Number(checkoutPreview?.items_subtotal ?? cart?.totals?.subtotal_amount ?? 0);
+  const activeCurrency = checkoutPreview?.currency ?? cart?.totals?.currency ?? 'EUR';
+
+  useEffect(() => {
+    let active = true;
+    fetch(
+      `/api/shipping-estimate?country=${encodeURIComponent(activeCountryCode)}&locale=${encodeURIComponent(locale)}&subtotal=${encodeURIComponent(String(activeSubtotal))}`,
+      { headers: { Accept: 'application/json' } },
+    )
+      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (
+          payload: {
+            methods?: Array<{ name: string; estimated_days?: string; rate_amount?: string; rate?: number | string; is_free?: boolean }>;
+          } | null,
+        ) => {
+          if (!active || !payload?.methods?.length) return;
+          const first = payload.methods[0];
+          const isFree = Boolean(first.is_free) || Number(first.rate_amount ?? first.rate ?? 0) === 0;
+          setCountryEstimate({
+            name: first.name,
+            estimated_days: first.estimated_days || 'Tracked',
+            rate: String(first.rate_amount ?? first.rate ?? '0.00'),
+            is_free: isFree,
+          });
+        },
+      )
+      .catch(() => {
+        // Ignore estimate fetch errors
+      });
+    return () => {
+      active = false;
+    };
+  }, [activeCountryCode, locale, activeSubtotal]);
+
   const showAddressFields = mode === 'new' || addresses.length === 0;
 
   return (
-    <StorefrontLayout chrome="checkout" seo={{ title: 'Checkout details', description: 'Secure checkout details.', robots: 'noindex,nofollow' }}>
+    <StorefrontLayout chrome="checkout" seo={{ title: t('checkout.detailsTitle'), description: 'Secure checkout details.', robots: 'noindex,nofollow' }}>
       <CheckoutProgress current={checkout_step} steps={checkout_steps} />
-      <h1 className="text-3xl font-semibold text-slate-900">Your details</h1>
+      <h1 className="text-3xl font-semibold text-slate-900">{t('checkout.detailsTitle')}</h1>
       <div id="checkout-details-alerts">
         <CheckoutAlerts warnings={warnings} errors={errors} affectedItems={affected_items} requiresAcknowledgement={requires_acknowledgement} />
       </div>
@@ -219,13 +264,13 @@ export default function CheckoutIndex({
       >
         <div className="grid gap-3">
           <Input
-            label="Full name"
+            label={t('checkout.fullName')}
             value={form.data.shipping_destination.full_name}
             error={errors['shipping_destination.full_name']}
             onChange={(event) => form.setData('shipping_destination', { ...form.data.shipping_destination, full_name: event.target.value })}
           />
           <Input
-            label="Email"
+            label={t('checkout.email')}
             type="email"
             value={form.data.email}
             error={errors.email}
@@ -239,19 +284,19 @@ export default function CheckoutIndex({
             }}
           />
           <Input
-            label="Phone"
+            label={t('checkout.phone')}
             type="tel"
             autoComplete="tel"
             required
             value={form.data.shipping_destination.phone ?? ''}
             error={errors['shipping_destination.phone']}
-            helperText="Required for delivery contact."
+            helperText={t('checkout.phoneHelper')}
             onChange={(event) => form.setData('shipping_destination', { ...form.data.shipping_destination, phone: event.target.value })}
           />
 
           {addresses.length > 0 ? (
             <fieldset className="rounded-xl border border-slate-200 p-4">
-              <legend className="px-1 text-sm font-semibold text-slate-900">Delivery address</legend>
+              <legend className="px-1 text-sm font-semibold text-slate-900">{t('checkout.deliveryAddress')}</legend>
               <div className="mt-2 flex flex-wrap gap-4 text-sm">
                 <label className="flex items-center gap-2">
                   <input
@@ -265,7 +310,7 @@ export default function CheckoutIndex({
                       }
                     }}
                   />
-                  Saved address
+                  {t('checkout.savedAddress')}
                 </label>
                 <label className="flex items-center gap-2">
                   <input
@@ -277,7 +322,7 @@ export default function CheckoutIndex({
                       form.setData('address_id', '');
                     }}
                   />
-                  New address
+                  {t('checkout.newAddress')}
                 </label>
               </div>
               {mode === 'saved' ? (
@@ -302,44 +347,58 @@ export default function CheckoutIndex({
           {showAddressFields ? (
             <>
               <Input
-                label="Address line 1"
+                label={t('checkout.address1')}
                 value={form.data.shipping_destination.address_line_1}
                 error={errors['shipping_destination.address_line_1']}
                 onChange={(event) => form.setData('shipping_destination', { ...form.data.shipping_destination, address_line_1: event.target.value })}
               />
               <Input
-                label="Address line 2"
+                label={t('checkout.address2')}
                 value={form.data.shipping_destination.address_line_2 ?? ''}
                 onChange={(event) => form.setData('shipping_destination', { ...form.data.shipping_destination, address_line_2: event.target.value })}
               />
               <Input
-                label="City"
+                label={t('checkout.city')}
                 value={form.data.shipping_destination.city}
                 error={errors['shipping_destination.city']}
                 onChange={(event) => form.setData('shipping_destination', { ...form.data.shipping_destination, city: event.target.value })}
               />
               <Input
-                label="Postcode"
+                label={t('checkout.postcode')}
                 value={form.data.shipping_destination.postal_code}
                 error={errors['shipping_destination.postal_code']}
                 onChange={(event) => form.setData('shipping_destination', { ...form.data.shipping_destination, postal_code: event.target.value })}
               />
               <div>
                 <label htmlFor="country-code" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  Country
+                  {t('checkout.country')}
                 </label>
                 <select
                   id="country-code"
                   className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900"
                   value={form.data.shipping_destination.country_code}
-                  onChange={(event) => form.setData('shipping_destination', { ...form.data.shipping_destination, country_code: event.target.value })}
+                  onChange={(event) => {
+                    const nextCode = event.target.value;
+                    form.setData('shipping_destination', { ...form.data.shipping_destination, country_code: nextCode });
+                    setShippingCountry(nextCode);
+                  }}
                 >
                   {(countries.length > 0 ? countries : [{ code: 'DE', name: 'Germany' }]).map((country) => (
                     <option key={country.code} value={country.code}>
-                      {country.name}
+                      {localizeCountryName(country.code, locale, country.name)}
                     </option>
                   ))}
                 </select>
+                {countryEstimate ? (
+                  <p className="mt-1.5 rounded-lg border border-blue-100 bg-blue-50/70 px-3 py-2 text-xs text-slate-700">
+                    {t('checkout.countryEstimateNote', {
+                      country: localizeCountryName(activeCountryCode, locale, activeCountryCode),
+                      method: countryEstimate.name,
+                      days: countryEstimate.estimated_days,
+                      rate: countryEstimate.is_free ? t('shipping.free') : formatMoney(countryEstimate.rate, activeCurrency),
+                    })}
+                  </p>
+                ) : null}
                 {errors['shipping_destination.country_code'] ? (
                   <p className="mt-1.5 text-xs text-rose-400" role="alert">
                     {errors['shipping_destination.country_code']}
@@ -383,7 +442,7 @@ export default function CheckoutIndex({
             );
           })()}
           <Button type="submit" variant="gold" className="mt-6 w-full" isLoading={submitting} disabled={submitting}>
-            Continue to delivery
+            {t('checkout.continueDelivery')}
           </Button>
         </aside>
       </form>

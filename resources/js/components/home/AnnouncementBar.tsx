@@ -1,13 +1,17 @@
 import { usePage } from '@inertiajs/react';
 import { X } from 'lucide-react';
 import { useState } from 'react';
+import { useI18n } from '@/lib/i18n';
 
 export function AnnouncementBar() {
   const page = usePage<{
     chrome?: { announcement?: { enabled?: boolean; message?: string } | null };
+    cart?: { shipping_eligibility?: { free_shipping_threshold?: string } };
   }>();
+  const { t } = useI18n();
   const [dismissed, setDismissed] = useState(false);
   const announcement = page.props.chrome?.announcement;
+  const threshold = page.props.cart?.shipping_eligibility?.free_shipping_threshold ?? '351.00';
 
   if (dismissed || !announcement?.enabled || !announcement.message) {
     return null;
@@ -16,7 +20,9 @@ export function AnnouncementBar() {
   return (
     <div className="bg-brand px-3 py-1.5 text-white">
       <div className="mx-auto flex max-w-7xl items-center justify-center gap-3">
-        <p className="min-w-0 truncate text-center text-xs font-medium tracking-wide">{announcement.message}</p>
+        <p className="min-w-0 truncate text-center text-xs font-medium tracking-wide">
+          {t('announcement.bar', { threshold })}
+        </p>
         <button
           type="button"
           onClick={() => setDismissed(true)}
