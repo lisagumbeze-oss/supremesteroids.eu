@@ -8,11 +8,13 @@ import {
   ExternalLink,
   LogOut,
   Mail,
+  MessageSquare,
   Package,
   RefreshCw,
   Save,
   Search,
   ShieldCheck,
+  Star,
   Truck,
   XCircle,
 } from 'lucide-react';
@@ -21,11 +23,13 @@ import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { ADMIN_EMAIL, auth, signInWithGoogle, signOutFirebase } from '@/lib/firebase';
 import {
   adminApproveOrRejectPayment,
+  adminModerateReview,
   adminPostTracking,
   adminSaveProductOverride,
   fetchAdminNewsletterSignups,
   fetchAdminOrders,
   fetchAdminPaymentProofs,
+  fetchAdminReviews,
   fetchAdminStockAlerts,
   fetchPublicProductOverrides,
   isAdminEmail,
@@ -33,6 +37,7 @@ import {
   type PersistedOrder,
   type PersistedPaymentProof,
   type PersistedProductOverride,
+  type PersistedProductReview,
   type PersistedStockAlert,
 } from '@/lib/firestoreStore';
 import { formatMoney } from '@/lib/money';
@@ -51,7 +56,7 @@ type CatalogRow = {
   stock_qty: number;
 };
 
-type TabKey = 'orders' | 'proofs' | 'pricing' | 'subscribers';
+type TabKey = 'orders' | 'proofs' | 'reviews' | 'pricing' | 'subscribers';
 
 function formatTimestamp(ts?: { seconds: number } | string | null): string {
   if (!ts) return '—';
@@ -82,6 +87,7 @@ export default function AdminDashboard({
   const [proofs, setProofs] = useState<PersistedPaymentProof[]>([]);
   const [signups, setSignups] = useState<PersistedNewsletterSignup[]>([]);
   const [alerts, setAlerts] = useState<PersistedStockAlert[]>([]);
+  const [reviews, setReviews] = useState<PersistedProductReview[]>([]);
   const [overridesMap, setOverridesMap] = useState<Record<string, PersistedProductOverride>>({});
 
   const [loadingData, setLoadingData] = useState(false);
@@ -118,17 +124,19 @@ export default function AdminDashboard({
     setLoadingData(true);
     setBanner(null);
     try {
-      const [o, p, n, s, ov] = await Promise.all([
+      const [o, p, n, s, rev, ov] = await Promise.all([
         fetchAdminOrders(100),
         fetchAdminPaymentProofs(100),
         fetchAdminNewsletterSignups(100),
         fetchAdminStockAlerts(100),
+        fetchAdminReviews(100),
         fetchPublicProductOverrides(),
       ]);
       setOrders(o);
       setProofs(p);
       setSignups(n);
       setAlerts(s);
+      setReviews(rev);
       const map: Record<string, PersistedProductOverride> = {};
       for (const item of ov) {
         map[item.productId] = item;
@@ -319,6 +327,55 @@ export default function AdminDashboard({
     }
   };
 
+  const handleModerateReview = async (
+    review: PersistedProductReview,
+    status: 'APPROVED' | 'REJECTED',
+    verifiedPurchase: boolean,
+  ) => {
+    setBusyId(review.id);
+    setBanner(null);
+    try {
+      await adminModerateReview(review.id, { status, verifiedPurchase });
+      const token = await user?.getIdToken();
+      if (token) {
+        await fetch('/api/admin/review-sync', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            id: review.id,
+            status,
+            product_slug: review.productSlug,
+            product_name: review.productName,
+            rating: review.rating,
+            title: review.title,
+            body: review.body,
+            display_name: review.displayName,
+            region: review.region ?? '',
+            verified_purchase: status === 'APPROVED' ? verifiedPurchase : false,
+          }),
+        }).catch(() => {});
+      }
+      setBanner({
+        type: 'success',
+        message:
+          status === 'APPROVED'
+            ? `Review by ${review.displayName} approved${verifiedPurchase ? ' (Verified purchase)' : ''} and live on /reviews.`
+            : `Review by ${review.displayName} rejected.`,
+      });
+      await loadAll();
+    } catch (err) {
+      setBanner({
+        type: 'error',
+        message: err instanceof Error ? err.message : 'Unable to moderate review.',
+      });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const filteredOrders = useMemo(() => {
     const q = orderSearch.trim().toLowerCase();
     return orders.filter((order) => {
@@ -351,6 +408,7 @@ export default function AdminDashboard({
     [orders],
   );
   const pendingProofsCount = proofs.filter((p) => p.status === 'PENDING_REVIEW').length;
+  const pendingReviewsCount = reviews.filter((r) => r.status === 'PENDING').length;
   const openOrdersCount = orders.filter((o) => o.status === 'PENDING_PAYMENT').length;
 
   return (
@@ -495,6 +553,7 @@ export default function AdminDashboard({
                 {[
                   { key: 'orders' as const, label: `Orders & Tracking (${orders.length})`, icon: Truck },
                   { key: 'proofs' as const, label: `Payment Proofs (${pendingProofsCount})`, icon: ClipboardCheck },
+                  { key: 'reviews' as const, label: `Reviews (${pendingReviewsCount} pending)`, icon: MessageSquare },
                   { key: 'pricing' as const, label: `EUR Pricing (${Object.keys(overridesMap).length} edited)`, icon: DollarSign },
                   { key: 'subscribers' as const, label: `Signups & Alerts (${signups.length + alerts.length})`, icon: Mail },
                 ].map((tab) => {
@@ -776,6 +835,118 @@ export default function AdminDashboard({
                         </article>
                       );
                     })
+                  )}
+                </section>
+              ) : null}
+
+              {activeTab === 'reviews' ? (
+                <section className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs text-slate-500">
+                      Moderate customer review submissions. Approved reviews feed straight into <span className="font-mono">/reviews</span> and product pages.
+                    </p>
+                    <a
+                      href="/reviews"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
+                    >
+                      Open /reviews
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  </div>
+
+                  {reviews.length === 0 ? (
+                    <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
+                      No customer review submissions in Firestore yet.
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {reviews.map((rev) => (
+                        <article
+                          key={rev.id}
+                          className={`rounded-2xl border bg-white p-5 ${
+                            rev.status === 'PENDING' ? 'border-amber-200 bg-amber-50/20' : 'border-slate-200'
+                          }`}
+                        >
+                          <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+                            <div className="min-w-0 flex-1 space-y-1.5">
+                              <div className="flex flex-wrap items-center gap-2 text-xs">
+                                <span
+                                  className={`rounded-md px-2 py-0.5 font-semibold ${
+                                    rev.status === 'APPROVED'
+                                      ? 'bg-emerald-100 text-emerald-800'
+                                      : rev.status === 'REJECTED'
+                                        ? 'bg-rose-100 text-rose-800'
+                                        : 'bg-amber-100 text-amber-800'
+                                  }`}
+                                >
+                                  {rev.status}
+                                </span>
+                                <span className="inline-flex items-center gap-0.5 font-mono font-bold text-slate-900">
+                                  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
+                                  {rev.rating}/5
+                                </span>
+                                {rev.verifiedPurchase ? (
+                                  <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
+                                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                    Verified
+                                  </span>
+                                ) : rev.orderRefSubmitted ? (
+                                  <span className="inline-flex items-center gap-1 font-medium text-blue-700">
+                                    <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                                    Order ref submitted
+                                  </span>
+                                ) : null}
+                                <span className="text-slate-400">· {formatTimestamp(rev.createdAt)}</span>
+                              </div>
+
+                              <h3 className="text-sm font-bold text-slate-900">{rev.title}</h3>
+                              <p className="text-xs leading-relaxed text-slate-600">{rev.body}</p>
+                              <p className="text-xs text-slate-500">
+                                By <span className="font-semibold text-slate-700">{rev.displayName}</span>
+                                {rev.region ? ` · ${rev.region}` : ''} ·{' '}
+                                <a
+                                  href={`/product/${rev.productSlug}`}
+                                  className="font-semibold text-brand hover:underline"
+                                >
+                                  {rev.productName}
+                                </a>
+                              </p>
+                            </div>
+
+                            <div className="flex flex-wrap gap-2 shrink-0">
+                              <button
+                                type="button"
+                                disabled={busyId === rev.id}
+                                onClick={() => void handleModerateReview(rev, 'APPROVED', true)}
+                                className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                              >
+                                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                Approve (Verified)
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busyId === rev.id}
+                                onClick={() => void handleModerateReview(rev, 'APPROVED', false)}
+                                className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 disabled:opacity-50"
+                              >
+                                Approve
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busyId === rev.id}
+                                onClick={() => void handleModerateReview(rev, 'REJECTED', false)}
+                                className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                              >
+                                <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                                Reject
+                              </button>
+                            </div>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
                   )}
                 </section>
               ) : null}

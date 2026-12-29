@@ -210,6 +210,39 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["productId", "slug", "name", "priceEur", "stockQty", "updatedBy", "updatedAt"]
+    },
+    "ProductReview": {
+      "title": "ProductReview",
+      "description": "Zero-PII customer product review with moderation status and verified-purchase flag.",
+      "type": "object",
+      "properties": {
+        "productSlug": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "rating": { "type": "number" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "body": { "type": "string", "minLength": 10, "maxLength": 1200 },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "region": { "type": "string", "maxLength": 80 },
+        "orderRefSubmitted": { "type": "boolean" },
+        "verifiedPurchase": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "adminNote": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "productSlug",
+        "productName",
+        "rating",
+        "title",
+        "body",
+        "displayName",
+        "orderRefSubmitted",
+        "verifiedPurchase",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -248,6 +281,10 @@
     "/product_overrides/{productId}": {
       "schema": { "$ref": "#/entities/ProductOverride" },
       "description": "Live EUR price and stock overrides managed by admins."
+    },
+    "/product_reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/ProductReview" },
+      "description": "Zero-PII customer reviews; public reads restricted to APPROVED status, moderation by admins."
     }
   }
 }

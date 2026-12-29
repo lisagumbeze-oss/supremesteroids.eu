@@ -2578,33 +2578,117 @@ async function createServer() {
     res.redirect(303, `/product/${slug}`);
   });
 
-  app.post('/product/:slug/reviews', (req, res) => {
+  app.post('/product/:slug/reviews', async (req, res) => {
     const session = getSession(req, res);
+    const wantsJson = Boolean(req.get('Accept')?.includes('application/json') && req.get('X-Inertia') !== 'true');
     const prod = productBySlug.get(req.params.slug);
+    if (!prod) {
+      if (wantsJson) {
+        res.status(404).json({ message: 'Product not found.' });
+        return;
+      }
+      res.redirect(303, '/reviews');
+      return;
+    }
+
     const user = getCurrentUser(session);
     const rawRating = Number(req.body?.rating ?? 5);
     const rating = Number.isFinite(rawRating) ? Math.min(5, Math.max(1, Math.round(rawRating))) : 5;
     const title = String(req.body?.title ?? '').trim().slice(0, 120);
     const body = String(req.body?.body ?? '').trim().slice(0, 1200);
-    if (prod && body.length >= 4) {
-      approvedReviews.unshift({
-        id: `rev-${crypto.randomBytes(4).toString('hex')}`,
-        product_slug: prod.slug,
-        product_name: prod.name,
-        product_url: `/product/${prod.slug}`,
-        rating,
-        title: title || 'Verified customer review',
-        body,
-        display_name: user?.name || 'EU Customer',
-        region: 'Verified EU Order',
-        verified_purchase: Boolean(user),
-        created_at: new Date().toISOString(),
-      });
-      session.flash = { success: 'Thank you — your review is now published.' };
-    } else {
-      session.flash = { success: 'Your review was submitted and is awaiting moderation.' };
+    const displayName = String(req.body?.display_name ?? user?.name ?? '').trim().slice(0, 80) || 'EU Customer';
+    const region = String(req.body?.region ?? '').trim().slice(0, 80);
+    const orderNumber = String(req.body?.order_number ?? '').trim().toUpperCase().slice(0, 40);
+    const email = String(req.body?.email ?? user?.email ?? '').trim().toLowerCase().slice(0, 120);
+
+    if (body.length < 10) {
+      const msg = 'Please write at least 10 characters in your review.';
+      if (wantsJson) {
+        res.status(422).json({ message: msg });
+        return;
+      }
+      session.flash = { error: msg };
+      res.redirect(303, `/product/${prod.slug}`);
+      return;
     }
-    res.redirect(303, `/product/${req.params.slug}`);
+
+    // Verify order ownership privately (never expose order number or email on public review record).
+    let verifiedPurchase = false;
+    if (orderNumber && email) {
+      const localMatch = Array.from(orders.values()).find(
+        (o) =>
+          o.order_number.toUpperCase() === orderNumber &&
+          (o.shipping_address?.email || '').toLowerCase() === email,
+      );
+      if (localMatch) {
+        verifiedPurchase = true;
+      } else {
+        // Check zero-PII Firestore tracking projection keyed by SHA-256(ORDER_NUMBER:email)
+        const cfg = (() => {
+          try {
+            const p = path.join(__dirname, 'firebase-applet-config.json');
+            return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : {};
+          } catch {
+            return {};
+          }
+        })();
+        if (cfg.projectId && cfg.firestoreDatabaseId) {
+          const hash = crypto
+            .createHash('sha256')
+            .update(`${orderNumber}:${email}`)
+            .digest('hex');
+          const trackUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+            cfg.projectId,
+          )}/databases/${encodeURIComponent(cfg.firestoreDatabaseId)}/documents/order_tracking/${hash}`;
+          try {
+            const r = await fetch(trackUrl);
+            if (r.ok) {
+              verifiedPurchase = true;
+            }
+          } catch {
+            // Non-fatal fallback: review still submits for moderation
+          }
+        }
+      }
+    }
+
+    const canAutoPublish = verifiedPurchase || Boolean(user);
+    const reviewRecord: ProductReviewRecord = {
+      id: `rev-${crypto.randomBytes(6).toString('hex')}`,
+      product_slug: prod.slug,
+      product_name: prod.name,
+      product_url: `/product/${prod.slug}`,
+      rating,
+      title: title.length >= 3 ? title : 'Customer review',
+      body,
+      display_name: displayName,
+      region: region || (verifiedPurchase ? 'Verified EU Order' : ''),
+      verified_purchase: verifiedPurchase,
+      created_at: new Date().toISOString(),
+    };
+
+    if (canAutoPublish) {
+      approvedReviews.unshift(reviewRecord);
+    }
+
+    const message = verifiedPurchase
+      ? 'Purchase verified — your review is now live on this product and on /reviews.'
+      : canAutoPublish
+        ? 'Thank you — your review is now live on this product and on /reviews.'
+        : 'Thank you — your review has been saved and queued for moderator approval before appearing on /reviews.';
+
+    if (wantsJson) {
+      res.status(canAutoPublish ? 201 : 202).json({
+        status: canAutoPublish ? 'published' : 'pending',
+        verified_purchase: verifiedPurchase,
+        message,
+        review: canAutoPublish ? reviewRecord : null,
+      });
+      return;
+    }
+
+    session.flash = { success: message };
+    res.redirect(303, `/product/${prod.slug}`);
   });
 
   // Cart
@@ -3099,6 +3183,159 @@ async function createServer() {
       }
     }
     res.json({ ok: true });
+  });
+
+  // Hydrate APPROVED customer reviews from Firestore on boot so /reviews and product pages survive redeploys
+  if (fbConfig.projectId && fbConfig.firestoreDatabaseId) {
+    const runQueryUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+      fbConfig.projectId,
+    )}/databases/${encodeURIComponent(fbConfig.firestoreDatabaseId)}/documents:runQuery`;
+    void fetch(runQueryUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        structuredQuery: {
+          from: [{ collectionId: 'product_reviews' }],
+          where: {
+            fieldFilter: {
+              field: { fieldPath: 'status' },
+              op: 'EQUAL',
+              value: { stringValue: 'APPROVED' },
+            },
+          },
+          limit: 100,
+        },
+      }),
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then(
+        (
+          rows: Array<{
+            document?: {
+              name?: string;
+              fields?: {
+                productSlug?: { stringValue?: string };
+                productName?: { stringValue?: string };
+                rating?: { integerValue?: string; doubleValue?: number };
+                title?: { stringValue?: string };
+                body?: { stringValue?: string };
+                displayName?: { stringValue?: string };
+                region?: { stringValue?: string };
+                verifiedPurchase?: { booleanValue?: boolean };
+                createdAt?: { timestampValue?: string };
+              };
+            };
+          }> | null,
+        ) => {
+          let hydrated = 0;
+          for (const row of rows ?? []) {
+            const doc = row.document;
+            const f = doc?.fields;
+            const id = doc?.name?.split('/').pop();
+            const slug = f?.productSlug?.stringValue;
+            const title = f?.title?.stringValue;
+            const body = f?.body?.stringValue;
+            if (!id || !slug || !title || !body) continue;
+            if (approvedReviews.some((r) => r.id === id)) continue;
+            const ratingNum =
+              f?.rating?.doubleValue ?? (f?.rating?.integerValue ? Number(f.rating.integerValue) : 5);
+            approvedReviews.unshift({
+              id,
+              product_slug: slug,
+              product_name: f?.productName?.stringValue || slug,
+              product_url: `/product/${slug}`,
+              rating: Math.max(1, Math.min(5, Math.round(ratingNum || 5))),
+              title,
+              body,
+              display_name: f?.displayName?.stringValue || 'EU Customer',
+              region: f?.region?.stringValue || '',
+              verified_purchase: Boolean(f?.verifiedPurchase?.booleanValue),
+              created_at: f?.createdAt?.timestampValue || new Date().toISOString(),
+            });
+            hydrated++;
+          }
+          if (hydrated > 0) {
+            console.log(`[Firestore] Hydrated ${hydrated} approved customer review(s).`);
+          }
+        },
+      )
+      .catch(() => {
+        // Non-fatal on cold boot
+      });
+  }
+
+  app.get('/reviews', async (req, res) => {
+    await renderInertia(req, res, 'Reviews/Index', {
+      reviews: approvedReviews.map((r) => ({ ...r })),
+      products: products
+        .slice()
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map((p) => ({
+          slug: p.slug,
+          name: p.name,
+          brand: p.brand_name,
+        })),
+      seo: {
+        title: 'Customer Reviews | Supreme Steroids EU',
+        description:
+          'Verified European customer reviews on discreet packaging, EU courier delivery speed, and product authenticity.',
+      },
+    });
+  });
+
+  app.get('/api/reviews', (req, res) => {
+    const slug = String(req.query.slug ?? '').trim();
+    const list = slug ? approvedReviews.filter((r) => r.product_slug === slug) : approvedReviews;
+    const avg = list.length > 0 ? Math.round((list.reduce((s, r) => s + r.rating, 0) / list.length) * 10) / 10 : null;
+    res.json({
+      count: list.length,
+      average: avg,
+      reviews: list,
+    });
+  });
+
+  app.post('/api/admin/review-sync', async (req, res) => {
+    const authCheck = await verifyAdminBearerToken(req);
+    if (!authCheck.ok) {
+      res.status(authCheck.status).json({ message: authCheck.message });
+      return;
+    }
+    const id = String(req.body?.id ?? '').trim();
+    const status = String(req.body?.status ?? '').toUpperCase();
+    if (!id || !['APPROVED', 'REJECTED'].includes(status)) {
+      res.status(422).json({ message: 'Valid review id and status (APPROVED|REJECTED) required.' });
+      return;
+    }
+
+    const existingIdx = approvedReviews.findIndex((r) => r.id === id);
+    if (status === 'REJECTED') {
+      if (existingIdx !== -1) approvedReviews.splice(existingIdx, 1);
+      res.json({ ok: true, id, status: 'REJECTED' });
+      return;
+    }
+
+    const slug = String(req.body?.product_slug ?? '').trim();
+    const prod = productBySlug.get(slug);
+    const updated: ProductReviewRecord = {
+      id,
+      product_slug: slug || 'storefront',
+      product_name: String(req.body?.product_name ?? prod?.name ?? slug),
+      product_url: slug ? `/product/${slug}` : '/reviews',
+      rating: Math.max(1, Math.min(5, Math.round(Number(req.body?.rating ?? 5) || 5))),
+      title: String(req.body?.title ?? 'Customer review').trim().slice(0, 120),
+      body: String(req.body?.body ?? '').trim().slice(0, 1200),
+      display_name: String(req.body?.display_name ?? 'EU Customer').trim().slice(0, 80),
+      region: String(req.body?.region ?? '').trim().slice(0, 80),
+      verified_purchase: Boolean(req.body?.verified_purchase),
+      created_at: String(req.body?.created_at ?? new Date().toISOString()),
+    };
+
+    if (existingIdx !== -1) {
+      approvedReviews[existingIdx] = updated;
+    } else {
+      approvedReviews.unshift(updated);
+    }
+    res.json({ ok: true, id, status: 'APPROVED' });
   });
 
   app.get('/checkout', async (req, res) => {

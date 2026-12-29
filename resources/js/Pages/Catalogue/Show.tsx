@@ -6,10 +6,12 @@ import { Button } from '@/components/ui/Button';
 import { ProductCard } from '@/components/ProductCard';
 import { BackInStockAlert } from '@/components/catalogue/BackInStockAlert';
 import { Breadcrumbs } from '@/components/catalogue/Breadcrumbs';
+import { StarRating } from '@/components/catalogue/LabVerificationBadge';
 import { PriceDisplay } from '@/components/catalogue/PriceDisplay';
 import { ProductGallery } from '@/components/catalogue/ProductGallery';
 import { ProductGuidance, ProductRelatedReading } from '@/components/catalogue/ProductGuidance';
 import { ProductInfoPanels } from '@/components/catalogue/ProductInfoPanels';
+import { ProductReviewForm } from '@/components/catalogue/ProductReviewForm';
 import { RecentlyViewed } from '@/components/catalogue/RecentlyViewed';
 import { TrustBlocks } from '@/components/catalogue/TrustBlocks';
 import { VolumeTierSelector } from '@/components/catalogue/VolumeTierSelector';
@@ -17,6 +19,7 @@ import { AnswerCapsule } from '@/components/seo/AnswerCapsule';
 import { useCart } from '@/hooks/useCart';
 import { asList } from '@/lib/asList';
 import { addCartItem, getCartOverride, optimisticAddToCart } from '@/lib/cartApi';
+import { fetchApprovedReviews } from '@/lib/firestoreStore';
 import { jsonFetch } from '@/lib/http';
 import { rememberRecentlyViewed } from '@/lib/recentlyViewed';
 import { formatMoney } from '@/lib/money';
@@ -132,7 +135,7 @@ export default function CatalogueShow({
   preview?: boolean;
   related_groups?: RelatedGroups | null;
 }) {
-  const page = usePage<{ auth?: { user?: { email?: string } | null }; wishlistProductIds?: string[]; cart?: CartPayload }>();
+  const page = usePage<{ auth?: { user?: { name?: string; email?: string } | null }; wishlistProductIds?: string[]; cart?: CartPayload }>();
   const cart = useCart();
   const wishlistIds = asList<string>(page.props.wishlistProductIds);
   const initialVariants = asList<NonNullable<ProductDetail['variants']>[number]>(product?.variants);
@@ -141,14 +144,12 @@ export default function CatalogueShow({
   const [variantId, setVariantId] = useState(initialVariants[0]?.id ?? '');
   const [quantity, setQuantity] = useState(1);
   const [cartError, setCartError] = useState<string | null>(null);
+  const [extraReviews, setExtraReviews] = useState<
+    NonNullable<NonNullable<ProductDetail['reviews']>['items']>
+  >([]);
   const notify = useForm({
     email: '',
     product_variant_id: initialVariants[0]?.id ?? '',
-  });
-  const review = useForm({
-    rating: 5,
-    title: '',
-    body: '',
   });
 
   useEffect(() => {
@@ -156,6 +157,7 @@ export default function CatalogueShow({
     setVariantId(nextVariants[0]?.id ?? '');
     setQuantity(1);
     setCartError(null);
+    setExtraReviews([]);
   }, [product?.id]);
 
   useEffect(() => {
@@ -163,6 +165,40 @@ export default function CatalogueShow({
       rememberRecentlyViewed(product.slug);
     }
   }, [product?.slug, isPreview]);
+
+  useEffect(() => {
+    if (!product?.slug || isPreview) return;
+    let active = true;
+    void fetchApprovedReviews(product.slug, 50)
+      .then((rows) => {
+        if (!active || rows.length === 0) return;
+        setExtraReviews(
+          rows.map((r) => ({
+            id: r.id,
+            rating: r.rating,
+            title: r.title,
+            body: r.body,
+            display_name: r.region ? `${r.displayName} · ${r.region}` : r.displayName,
+            verified_purchase: r.verifiedPurchase,
+            created_at:
+              typeof r.createdAt === 'object' && r.createdAt
+                ? new Date(r.createdAt.seconds * 1000).toISOString()
+                : new Date().toISOString(),
+          })),
+        );
+      })
+      .catch(() => {
+        // Non-fatal; server-side reviews remain displayed
+      });
+    return () => {
+      active = false;
+    };
+  }, [product?.slug, isPreview]);
+
+  const scrollToReviewForm = () => {
+    const el = document.getElementById('write-review');
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const submitCart = (mode: 'add' | 'buy') => {
     if (!product?.id) {
@@ -306,13 +342,43 @@ export default function CatalogueShow({
           ) : null}
           <h1 className="mt-2 text-3xl font-semibold text-slate-900">{product.name}</h1>
           <p className="mt-2 font-mono text-xs text-slate-500">SKU {selectedVariant?.sku ?? product.sku}</p>
-          {product.reviews?.count ? (
-            <p className="mt-2 text-sm text-slate-500">
-              {product.reviews.average?.toFixed(1)} / 5 from {product.reviews.count} approved reviews
-            </p>
-          ) : (
-            <p className="mt-2 text-sm text-slate-500">No approved reviews yet</p>
-          )}
+          {(() => {
+            const baseItems = asList<NonNullable<NonNullable<ProductDetail['reviews']>['items']>[number]>(product.reviews?.items);
+            const seen = new Set<string>();
+            const merged = [...extraReviews, ...baseItems].filter((item) => {
+              if (seen.has(item.id)) return false;
+              seen.add(item.id);
+              return true;
+            });
+            const count = merged.length;
+            const avg = count > 0 ? merged.reduce((s, r) => s + r.rating, 0) / count : 0;
+            return (
+              <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-600">
+                {count > 0 ? (
+                  <>
+                    <StarRating rating={avg} size="sm" />
+                    <span className="font-mono text-xs font-semibold tabular-nums text-slate-800">
+                      {avg.toFixed(1)} / 5
+                    </span>
+                    <span className="text-xs text-slate-500">
+                      ({count} review{count === 1 ? '' : 's'})
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-xs text-slate-500">No approved reviews yet</span>
+                )}
+                {!isPreview ? (
+                  <button
+                    type="button"
+                    onClick={scrollToReviewForm}
+                    className="text-xs font-semibold text-brand hover:underline"
+                  >
+                    Write a review
+                  </button>
+                ) : null}
+              </div>
+            );
+          })()}
           <div className="mt-6">
             <PriceDisplay pricing={selectedPricing} size="lg" />
           </div>
@@ -440,26 +506,52 @@ export default function CatalogueShow({
       </div>
 
       <ProductGuidance product={product} />
-      <ProductInfoPanels product={product} />
+      <ProductInfoPanels
+        product={product}
+        extraReviews={extraReviews}
+        onWriteReview={!isPreview ? scrollToReviewForm : undefined}
+      />
       <ProductRelatedReading product={product} />
 
-      {page.props.auth?.user ? (
-        <section className="mt-8 max-w-xl">
-          <h2 className="text-xl font-semibold text-slate-900">Write a review</h2>
-          <form
-            className="mt-3 space-y-3"
-            onSubmit={(event) => {
-              event.preventDefault();
-              review.post(`/product/${product.slug}/reviews`);
+      {!isPreview ? (
+        <section id="write-review" className="mt-10 scroll-mt-24 max-w-2xl">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">
+                Verified Customer Feedback
+              </p>
+              <h2 className="mt-1 text-xl font-bold tracking-tight text-slate-900">
+                Share your experience
+              </h2>
+            </div>
+            <Link href="/reviews" className="text-xs font-semibold text-brand hover:underline">
+              Browse all reviews →
+            </Link>
+          </div>
+          <ProductReviewForm
+            productSlug={product.slug}
+            productName={product.name}
+            initialName={page.props.auth?.user?.name ?? ''}
+            initialEmail={page.props.auth?.user?.email ?? ''}
+            onSubmitted={(submitted, status) => {
+              if (status === 'published') {
+                setExtraReviews((prev) => [
+                  {
+                    id: submitted.id,
+                    rating: submitted.rating,
+                    title: submitted.title,
+                    body: submitted.body,
+                    display_name: submitted.region
+                      ? `${submitted.display_name} · ${submitted.region}`
+                      : submitted.display_name,
+                    verified_purchase: submitted.verified_purchase,
+                    created_at: submitted.created_at,
+                  },
+                  ...prev,
+                ]);
+              }
             }}
-          >
-            <input type="number" min={1} max={5} value={review.data.rating} onChange={(event) => review.setData('rating', Number(event.target.value))} className="w-24 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2" />
-            <input value={review.data.title} onChange={(event) => review.setData('title', event.target.value)} placeholder="Title" className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2" />
-            <textarea value={review.data.body} onChange={(event) => review.setData('body', event.target.value)} placeholder="Your review" className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2" />
-            <Button type="submit" variant="secondary" isLoading={review.processing}>
-              Submit for moderation
-            </Button>
-          </form>
+          />
         </section>
       ) : null}
 

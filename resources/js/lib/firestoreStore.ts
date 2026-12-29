@@ -571,3 +571,116 @@ export async function adminSaveProductOverride(input: {
     handleFirestoreError(error, OperationType.WRITE, `product_overrides/${id}`);
   }
 }
+
+export type ReviewStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+
+export type PersistedProductReview = {
+  id: string;
+  productSlug: string;
+  productName: string;
+  rating: number;
+  title: string;
+  body: string;
+  displayName: string;
+  region?: string | null;
+  orderRefSubmitted: boolean;
+  verifiedPurchase: boolean;
+  status: ReviewStatus;
+  adminNote?: string | null;
+  createdAt?: { seconds: number } | string | null;
+  updatedAt?: { seconds: number } | string | null;
+};
+
+/** Persist a new zero-PII review submission (always starts PENDING & unverified per rules). */
+export async function persistProductReviewSubmission(input: {
+  productSlug: string;
+  productName: string;
+  rating: number;
+  title: string;
+  body: string;
+  displayName: string;
+  region?: string | null;
+  orderRefSubmitted?: boolean;
+}): Promise<string> {
+  const reviewId = sanitizeId(`rev-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
+  const path = `product_reviews/${reviewId}`;
+  const clampedRating = Math.max(1, Math.min(5, Math.round(Number(input.rating) || 5)));
+  const title = input.title.trim().slice(0, 120);
+  const body = input.body.trim().slice(0, 1200);
+  const displayName = input.displayName.trim().slice(0, 80);
+  const region = input.region ? input.region.trim().slice(0, 80) : null;
+
+  try {
+    await setDoc(doc(db, 'product_reviews', reviewId), {
+      productSlug: input.productSlug.trim().slice(0, 180),
+      productName: input.productName.trim().slice(0, 200),
+      rating: clampedRating,
+      title: title.length >= 3 ? title : 'Customer review',
+      body,
+      displayName: displayName.length >= 2 ? displayName : 'EU Customer',
+      region: region || null,
+      orderRefSubmitted: Boolean(input.orderRefSubmitted),
+      verifiedPurchase: false,
+      status: 'PENDING',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return reviewId;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+/** Public list of APPROVED product reviews (optional filter by productSlug). */
+export async function fetchApprovedReviews(
+  productSlug?: string,
+  maxDocs = 100,
+): Promise<PersistedProductReview[]> {
+  try {
+    const constraints = productSlug
+      ? [where('status', '==', 'APPROVED'), where('productSlug', '==', productSlug), limit(maxDocs)]
+      : [where('status', '==', 'APPROVED'), limit(maxDocs)];
+    const snap = await getDocs(query(collection(db, 'product_reviews'), ...constraints));
+    return snap.docs
+      .map((d) => ({ id: d.id, ...(d.data() as Omit<PersistedProductReview, 'id'>) }))
+      .sort((a, b) => {
+        const ta = typeof a.createdAt === 'object' && a.createdAt ? a.createdAt.seconds : 0;
+        const tb = typeof b.createdAt === 'object' && b.createdAt ? b.createdAt.seconds : 0;
+        return tb - ta;
+      });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'product_reviews');
+  }
+}
+
+/** Admin-only list of all review submissions across moderation statuses. */
+export async function fetchAdminReviews(maxDocs = 100): Promise<PersistedProductReview[]> {
+  try {
+    const snap = await getDocs(
+      query(collection(db, 'product_reviews'), orderBy('createdAt', 'desc'), limit(maxDocs)),
+    );
+    return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<PersistedProductReview, 'id'>) }));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'product_reviews');
+  }
+}
+
+/** Admin-only moderation update (approve with optional verified purchase flag, or reject). */
+export async function adminModerateReview(
+  reviewId: string,
+  decision: { status: 'APPROVED' | 'REJECTED'; verifiedPurchase: boolean; adminNote?: string },
+): Promise<void> {
+  const safeId = sanitizeId(reviewId);
+  const path = `product_reviews/${safeId}`;
+  try {
+    await updateDoc(doc(db, 'product_reviews', safeId), {
+      status: decision.status,
+      verifiedPurchase: decision.status === 'APPROVED' ? Boolean(decision.verifiedPurchase) : false,
+      adminNote: decision.adminNote ? decision.adminNote.trim().slice(0, 300) : null,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
