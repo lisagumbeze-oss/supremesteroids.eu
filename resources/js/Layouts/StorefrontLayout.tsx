@@ -19,6 +19,10 @@ const CompareBar = lazy(() =>
   import('@/components/catalogue/CompareBar').then((module) => ({ default: module.CompareBar })),
 );
 
+const LiveSocialProof = lazy(() =>
+  import('@/components/LiveSocialProof').then((module) => ({ default: module.LiveSocialProof })),
+);
+
 export default function StorefrontLayout({
   children,
   seo,
@@ -76,6 +80,11 @@ export default function StorefrontLayout({
       </div>
       <div className="print:hidden">
         <BackToTop />
+        {checkout ? null : (
+          <Suspense fallback={null}>
+            <LiveSocialProof />
+          </Suspense>
+        )}
         {checkout ? null : (
           <MobileBottomNav
             cartCount={cartCount}

@@ -543,6 +543,7 @@ interface OrderRecord {
     proof: { filename?: string | null; download_url?: string | null } | null;
   }>;
   timeline: Array<{ key: string; label: string; reached: boolean; at?: string | null }>;
+  social_proof_opt_out?: boolean;
   tracking: {
     available: boolean;
     message: string;
@@ -561,6 +562,7 @@ interface CheckoutState {
   crypto_network?: string;
   buy_now_items?: CartLineRecord[] | null;
   acknowledged?: boolean;
+  social_proof_opt_out?: boolean;
 }
 
 type SupportedLocale = 'en' | 'de' | 'fr' | 'es' | 'nl';
@@ -2681,6 +2683,298 @@ async function createServer() {
     res.json({ methods: computeShippingRates(subtotal, country), currency: CURRENCY });
   });
 
+  // -------------------------------------------------------------------------
+  // Live Social Proof Endpoint (Real Data Only, Strict Data Minimization)
+  // -------------------------------------------------------------------------
+  interface SocialProofConfig {
+    enabled: boolean;
+    displaySeconds: number;
+    startDelaySeconds: number;
+    intervalSeconds: number;
+    maxPerSession: number;
+    dataWindowDays: number;
+    minimumDelayMinutes: number;
+    minOrdersToEnablePurchases: number;
+    kThreshold: number;
+    productKindsEnabled: { retail: boolean; wholesale: boolean; promo: boolean };
+    showQuantity: boolean;
+    excludeCategories: string[];
+    excludeProducts: string[];
+    excludePages: string[];
+    fallbackTypesEnabled: { rating: boolean; new_arrival: boolean; low_stock: boolean; shipping: boolean };
+    position: string;
+    previewMode: boolean;
+  }
+
+  const DEFAULT_SOCIAL_PROOF_CONFIG: SocialProofConfig = {
+    enabled: true,
+    displaySeconds: 4,
+    startDelaySeconds: 9,
+    intervalSeconds: 30,
+    maxPerSession: 4,
+    dataWindowDays: 14,
+    minimumDelayMinutes: 15,
+    minOrdersToEnablePurchases: 5,
+    kThreshold: 3,
+    productKindsEnabled: { retail: true, wholesale: true, promo: true },
+    showQuantity: false,
+    excludeCategories: ['kamagra'],
+    excludeProducts: [],
+    excludePages: [
+      '/cart',
+      '/checkout',
+      '/account',
+      '/orders',
+      '/login',
+      '/register',
+      '/forgot-password',
+      '/reset-password',
+      '/privacy-policy',
+      '/terms-conditions',
+      '/cookies',
+      '/return-policy',
+      '/returns-refunds',
+      '/design-system',
+      '/compare',
+    ],
+    fallbackTypesEnabled: { rating: true, new_arrival: true, low_stock: true, shipping: true },
+    position: 'bottom-left',
+    previewMode: false,
+  };
+
+  const socialProofConfigPath = path.join(__dirname, 'seo/social-proof.config.json');
+  const loadedSocialProofCfg = readJsonSafe<Partial<SocialProofConfig>>(socialProofConfigPath, {});
+  const socialProofConfig: SocialProofConfig = {
+    ...DEFAULT_SOCIAL_PROOF_CONFIG,
+    ...loadedSocialProofCfg,
+    productKindsEnabled: {
+      ...DEFAULT_SOCIAL_PROOF_CONFIG.productKindsEnabled,
+      ...(loadedSocialProofCfg.productKindsEnabled ?? {}),
+    },
+    fallbackTypesEnabled: {
+      ...DEFAULT_SOCIAL_PROOF_CONFIG.fallbackTypesEnabled,
+      ...(loadedSocialProofCfg.fallbackTypesEnabled ?? {}),
+    },
+    // Hard guard: preview mode is never allowed in production
+    previewMode: isProd ? false : Boolean(loadedSocialProofCfg.previewMode),
+  };
+
+  const QUALIFYING_ORDER_STATUSES = new Set(['PAID', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'COMPLETED']);
+  const socialProofRateHits = new Map<string, { count: number; resetAt: number }>();
+  let socialProofCache: { expiresAt: number; payload: Record<string, unknown> } | null = null;
+
+  function formatCoarseTimeBucket(placedAtIso: string, nowMs: number): string {
+    const placedMs = Date.parse(placedAtIso);
+    if (!Number.isFinite(placedMs)) return 'Recently';
+    const diffMins = Math.max(15, Math.floor((nowMs - placedMs) / 60000));
+    if (diffMins < 60) return `${Math.floor(diffMins / 15) * 15} mins ago`;
+    const diffHours = Math.floor(diffMins / 60);
+    if (diffHours === 1) return '1 hour ago';
+    if (diffHours < 24) return `${diffHours} hours ago`;
+    const diffDays = Math.floor(diffHours / 24);
+    if (diffDays === 1) return 'Yesterday';
+    return `${diffDays} days ago`;
+  }
+
+  function resolveCountryName(code?: string | null): string {
+    const upper = String(code ?? '').trim().toUpperCase();
+    const match = COUNTRIES.find((c) => c.code === upper);
+    return match ? match.name : 'Europe';
+  }
+
+  function buildSocialProofPayload(): Record<string, unknown> {
+    if (process.env.SOCIAL_PROOF_ENABLED === 'false' || !socialProofConfig.enabled) {
+      return { enabled: false, config: { excludePages: socialProofConfig.excludePages }, items: [] };
+    }
+
+    const nowMs = Date.now();
+    const windowMs = socialProofConfig.dataWindowDays * 24 * 60 * 60 * 1000;
+    const minDelayMs = socialProofConfig.minimumDelayMinutes * 60 * 1000;
+    const excludedCats = new Set(socialProofConfig.excludeCategories.map((s) => s.toLowerCase()));
+    const excludedProds = new Set(socialProofConfig.excludeProducts.map((s) => s.toLowerCase()));
+
+    const isEligibleProduct = (p: ProductRecord | undefined): p is ProductRecord => {
+      if (!p || p.stock_qty <= 0) return false;
+      if (excludedProds.has(p.slug.toLowerCase()) || excludedProds.has(p.id.toLowerCase())) return false;
+      if (p.category_slug && excludedCats.has(p.category_slug.toLowerCase())) return false;
+      return true;
+    };
+
+    // 1. Collect ONLY real, paid, completed/fulfilled orders within window and delay
+    const qualifyingOrders = Array.from(orders.values()).filter((o) => {
+      if (o.social_proof_opt_out) return false;
+      const status = String(o.status || '').toUpperCase();
+      if (!QUALIFYING_ORDER_STATUSES.has(status)) return false;
+      const placedMs = Date.parse(o.placed_at);
+      if (!Number.isFinite(placedMs)) return false;
+      const age = nowMs - placedMs;
+      return age >= minDelayMs && age <= windowMs;
+    });
+
+    // K-anonymity country counts
+    const countryCounts = new Map<string, number>();
+    for (const o of qualifyingOrders) {
+      const code = String(o.shipping_address?.country_code ?? '').toUpperCase();
+      if (code) countryCounts.set(code, (countryCounts.get(code) ?? 0) + 1);
+    }
+
+    const items: Array<Record<string, unknown>> = [];
+
+    if (qualifyingOrders.length >= socialProofConfig.minOrdersToEnablePurchases) {
+      const seenProducts = new Set<string>();
+      for (const order of qualifyingOrders.slice(0, 30)) {
+        const countryCode = String(order.shipping_address?.country_code ?? '').toUpperCase();
+        const passesK = (countryCounts.get(countryCode) ?? 0) >= socialProofConfig.kThreshold;
+        const locationLabel = passesK ? resolveCountryName(countryCode) : 'Europe';
+
+        for (const line of order.items) {
+          const prod = products.find(
+            (p) => p.sku === line.sku_snapshot || p.name.toLowerCase() === line.product_name_snapshot.toLowerCase(),
+          );
+          if (!isEligibleProduct(prod) || seenProducts.has(prod.id)) continue;
+          seenProducts.add(prod.id);
+
+          const isWholesale = line.quantity >= 3;
+          const isPromo = Boolean(prod.compare_at_price && prod.compare_at_price > prod.price);
+          const productKind = isWholesale ? 'wholesale' : isPromo ? 'promo' : 'retail';
+          if (!socialProofConfig.productKindsEnabled[productKind]) continue;
+
+          // Whitelisted output fields ONLY (no PII, no order IDs, no exact timestamps)
+          items.push({
+            id: crypto.createHash('sha256').update(`purchase:${prod.id}:${locationLabel}`).digest('hex').slice(0, 12),
+            type: 'purchase',
+            productId: prod.id,
+            productName: prod.name,
+            productImage: prod.images[0]?.url ?? null,
+            productUrl: `/product/${prod.slug}`,
+            productKind,
+            locationLabel,
+            timeBucket: formatCoarseTimeBucket(order.placed_at, nowMs),
+            promoName: isPromo ? 'Catalogue Offer' : undefined,
+          });
+          break; // Max 1 notice per order
+        }
+      }
+    }
+
+    // 2. Truthful fallback notices when real paid order volume is below threshold
+    if (items.length === 0) {
+      const seenProdIds = new Set<string>();
+
+      if (socialProofConfig.fallbackTypesEnabled.rating) {
+        for (const review of approvedReviews.slice(0, 8)) {
+          const prod = productBySlug.get(review.product_slug);
+          if (!isEligibleProduct(prod) || seenProdIds.has(prod.id)) continue;
+          seenProdIds.add(prod.id);
+          items.push({
+            id: `rating-${prod.id}`,
+            type: 'rating',
+            productId: prod.id,
+            productName: prod.name,
+            productImage: prod.images[0]?.url ?? null,
+            productUrl: `/product/${prod.slug}`,
+            productKind: 'retail',
+            locationLabel: review.region || 'Europe',
+            timeBucket: `Rated ${review.rating.toFixed(1)}/5 · Verified EU review`,
+          });
+        }
+      }
+
+      if (socialProofConfig.fallbackTypesEnabled.new_arrival) {
+        const featuredStock = products.filter((p) => (p.is_new || p.is_featured) && isEligibleProduct(p));
+        for (const prod of featuredStock.slice(0, 8)) {
+          if (seenProdIds.has(prod.id)) continue;
+          seenProdIds.add(prod.id);
+          items.push({
+            id: `featured-${prod.id}`,
+            type: 'new_arrival',
+            productId: prod.id,
+            productName: prod.name,
+            productImage: prod.images[0]?.url ?? null,
+            productUrl: `/product/${prod.slug}`,
+            productKind: prod.compare_at_price && prod.compare_at_price > prod.price ? 'promo' : 'retail',
+            locationLabel: 'EU Catalogue',
+            timeBucket: `In stock · €${money(prod.price)}`,
+          });
+        }
+      }
+
+      if (socialProofConfig.fallbackTypesEnabled.low_stock) {
+        const lowStock = products.filter((p) => p.stock_qty > 0 && p.stock_qty <= 5 && isEligibleProduct(p));
+        for (const prod of lowStock.slice(0, 4)) {
+          if (seenProdIds.has(prod.id)) continue;
+          seenProdIds.add(prod.id);
+          items.push({
+            id: `low-${prod.id}`,
+            type: 'low_stock',
+            productId: prod.id,
+            productName: prod.name,
+            productImage: prod.images[0]?.url ?? null,
+            productUrl: `/product/${prod.slug}`,
+            productKind: 'retail',
+            locationLabel: 'EU Warehouse',
+            timeBucket: `Only ${prod.stock_qty} left in stock`,
+          });
+        }
+      }
+
+      if (socialProofConfig.fallbackTypesEnabled.shipping) {
+        items.push({
+          id: 'shipping-eu-free',
+          type: 'shipping',
+          productId: 'eu-free-shipping',
+          productName: `Free tracked EU delivery over €${money(FREE_SHIPPING_THRESHOLD)}`,
+          productImage: null,
+          productUrl: '/delivery-info',
+          productKind: 'retail',
+          locationLabel: 'European Union',
+          timeBucket: 'Discreet unbranded dispatch',
+        });
+      }
+    }
+
+    return {
+      enabled: true,
+      mode: qualifyingOrders.length >= socialProofConfig.minOrdersToEnablePurchases ? 'purchases' : 'truthful_fallback',
+      config: {
+        displaySeconds: Math.max(3, socialProofConfig.displaySeconds),
+        startDelaySeconds: Math.max(5, socialProofConfig.startDelaySeconds),
+        intervalSeconds: Math.max(15, socialProofConfig.intervalSeconds),
+        maxPerSession: Math.max(1, socialProofConfig.maxPerSession),
+        excludePages: socialProofConfig.excludePages,
+        position: socialProofConfig.position,
+      },
+      items: items.slice(0, 20),
+    };
+  }
+
+  app.get('/api/social-proof', (req, res) => {
+    // Rate limit: 60 req/min per IP
+    const ip = String(req.ip || req.socket.remoteAddress || 'unknown');
+    const now = Date.now();
+    const bucket = socialProofRateHits.get(ip);
+    if (!bucket || now > bucket.resetAt) {
+      socialProofRateHits.set(ip, { count: 1, resetAt: now + 60_000 });
+    } else if (bucket.count >= 60) {
+      res.status(429).json({ enabled: false, items: [] });
+      return;
+    } else {
+      bucket.count += 1;
+    }
+
+    if (!socialProofCache || now > socialProofCache.expiresAt) {
+      socialProofCache = {
+        expiresAt: now + 120_000, // 2-minute cache
+        payload: buildSocialProofPayload(),
+      };
+    }
+
+    res
+      .set('Cache-Control', 'public, max-age=120')
+      .set('X-Robots-Tag', 'noindex, nofollow')
+      .json(socialProofCache.payload);
+  });
+
   app.get('/robots.txt', (_req, res) => {
     const body = [
       'User-agent: *',
@@ -4223,6 +4517,7 @@ async function createServer() {
     }
 
     session.checkout.email = email;
+    session.checkout.social_proof_opt_out = Boolean(req.body?.social_proof_opt_out);
     session.checkout.shipping_destination = {
       id: 'dest-1',
       full_name: String(dest.full_name),
@@ -4446,6 +4741,7 @@ async function createServer() {
         { key: 'payment', label: 'Payment verification', reached: false, at: null },
         { key: 'dispatched', label: 'Dispatched across EU', reached: false, at: null },
       ],
+      social_proof_opt_out: Boolean(session.checkout.social_proof_opt_out),
       tracking: { available: false, message: 'Tracking details appear once your parcel leaves our European hub.' },
     };
 

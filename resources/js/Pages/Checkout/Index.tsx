@@ -68,6 +68,7 @@ export default function CheckoutIndex({
     email: page.props.auth?.user?.email ?? '',
     address_id: mode === 'saved' ? selectedAddress?.id ?? '' : '',
     save_address: false,
+    social_proof_opt_out: false,
     shipping_destination: {
       full_name: destination?.full_name ?? selectedAddress?.full_name ?? page.props.auth?.user?.name ?? '',
       address_line_1: destination?.address_line_1 ?? selectedAddress?.address_line_1 ?? '',
@@ -407,6 +408,18 @@ export default function CheckoutIndex({
               </div>
             </>
           ) : null}
+
+          <label className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50/70 p-3 text-xs text-slate-600">
+            <input
+              type="checkbox"
+              checked={form.data.social_proof_opt_out}
+              onChange={(event) => form.setData('social_proof_opt_out', event.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand focus:ring-brand"
+            />
+            <span>
+              Do not include my purchase in anonymized recent-order notices (no personal details are ever shown).
+            </span>
+          </label>
         </div>
 
         <aside className="lg:sticky lg:top-6">

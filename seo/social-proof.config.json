@@ -1,0 +1,55 @@
+{
+  "enabled": true,
+  "displaySeconds": 4,
+  "startDelaySeconds": 9,
+  "intervalSeconds": 30,
+  "maxPerSession": 4,
+  "dataWindowDays": 14,
+  "minimumDelayMinutes": 15,
+  "minOrdersToEnablePurchases": 5,
+  "kThreshold": 3,
+  "locationGranularityByCountry": {
+    "US": "state",
+    "GB": "region",
+    "CA": "province",
+    "AU": "state",
+    "EU": "country",
+    "DEFAULT": "country"
+  },
+  "productKindsEnabled": {
+    "retail": true,
+    "wholesale": true,
+    "promo": true
+  },
+  "showQuantity": false,
+  "excludeCategories": [
+    "kamagra"
+  ],
+  "excludeProducts": [],
+  "excludePages": [
+    "/cart",
+    "/checkout",
+    "/account",
+    "/orders",
+    "/login",
+    "/register",
+    "/forgot-password",
+    "/reset-password",
+    "/privacy-policy",
+    "/terms-conditions",
+    "/cookies",
+    "/return-policy",
+    "/returns-refunds",
+    "/design-system",
+    "/compare"
+  ],
+  "fallbackTypesEnabled": {
+    "rating": true,
+    "new_arrival": true,
+    "low_stock": true,
+    "shipping": true
+  },
+  "position": "bottom-left",
+  "theme": "auto",
+  "previewMode": false
+}
