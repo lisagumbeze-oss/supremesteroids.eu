@@ -3,7 +3,7 @@ import { GoogleAuthProvider, getAuth, signInWithPopup, signOut } from 'firebase/
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../../../firebase-applet-config.json';
 
-export const ADMIN_EMAIL = 'wizbankmushrooms@gmail.com';
+export const ADMIN_EMAIL = 'info@supremesteroids.eu';
 export const FIREBASE_CONFIG = firebaseConfig;
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);

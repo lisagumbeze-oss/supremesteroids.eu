@@ -5433,7 +5433,44 @@ ${itemsXml}
   });
 
   // ---------- Firebase Config & Admin Dashboard Integration ----------
-  const ADMIN_EMAIL = 'wizbankmushrooms@gmail.com';
+  const ADMIN_EMAIL = (process.env.ADMIN_DEFAULT_EMAIL || 'info@supremesteroids.eu').trim().toLowerCase();
+  const ADMIN_SESSION_SECRET =
+    process.env.ADMIN_SESSION_SECRET ||
+    crypto.createHash('sha256').update(`${STORE_DOMAIN}::${process.env.ADMIN_PASSWORD || 'admin-session-v1'}`).digest('hex');
+  const adminLoginRate = new Map<string, { count: number; resetAt: number }>();
+
+  function signAdminSessionToken(email: string): string {
+    const exp = Date.now() + 12 * 3_600_000; // 12-hour TTL
+    const payload = Buffer.from(JSON.stringify({ email, exp })).toString('base64url');
+    const sig = crypto.createHmac('sha256', ADMIN_SESSION_SECRET).update(payload).digest('base64url');
+    return `ssadm.${payload}.${sig}`;
+  }
+
+  function verifyAdminSessionToken(token: string): { email: string } | null {
+    if (!token.startsWith('ssadm.')) return null;
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    const [, payload, sig] = parts;
+    const expected = crypto.createHmac('sha256', ADMIN_SESSION_SECRET).update(payload).digest('base64url');
+    const sigBuf = Buffer.from(sig);
+    const expBuf = Buffer.from(expected);
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) return null;
+    try {
+      const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as { email?: string; exp?: number };
+      if (!parsed.email || !parsed.exp || Date.now() > parsed.exp) return null;
+      if (parsed.email.toLowerCase() !== ADMIN_EMAIL) return null;
+      return { email: parsed.email };
+    } catch {
+      return null;
+    }
+  }
+
+  function timingSafePasswordMatch(input: string, expected: string): boolean {
+    const a = crypto.createHash('sha256').update(input).digest();
+    const b = crypto.createHash('sha256').update(expected).digest();
+    return crypto.timingSafeEqual(a, b);
+  }
+
   const loadFirebaseAppletConfig = (): {
     projectId?: string;
     apiKey?: string;
@@ -5451,11 +5488,22 @@ ${itemsXml}
 
   const verifyAdminBearerToken = async (
     req: Request,
-  ): Promise<{ ok: true; email: string } | { ok: false; status: number; message: string }> => {
+  ): Promise<{ ok: true; email: string } | { ok: false; status: number; message: string; error?: string }> => {
     const authHeader = String(req.headers.authorization || '');
-    const idToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
-    if (!idToken || !fbConfig.apiKey) {
-      return { ok: false, status: 401, message: 'Admin authentication token required.' };
+    const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    const cookieToken = typeof req.cookies?.ss_admin_session === 'string' ? req.cookies.ss_admin_session : '';
+    const candidate = bearerToken || cookieToken;
+
+    // 1. Accept signed server-side email+password admin session token
+    if (candidate.startsWith('ssadm.')) {
+      const verified = verifyAdminSessionToken(candidate);
+      if (verified) return { ok: true, email: verified.email };
+      return { ok: false, status: 401, message: 'Invalid or expired admin session.', error: 'Invalid or expired admin session.' };
+    }
+
+    // 2. Fallback: Firebase ID token for ADMIN_EMAIL
+    if (!bearerToken || !fbConfig.apiKey) {
+      return { ok: false, status: 401, message: 'Admin authentication token required.', error: 'Admin authentication token required.' };
     }
     try {
       const resp = await fetch(
@@ -5463,24 +5511,78 @@ ${itemsXml}
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ idToken }),
+          body: JSON.stringify({ idToken: bearerToken }),
         },
       );
       if (!resp.ok) {
-        return { ok: false, status: 401, message: 'Invalid or expired admin session.' };
+        return { ok: false, status: 401, message: 'Invalid or expired admin session.', error: 'Invalid or expired admin session.' };
       }
       const data = (await resp.json()) as {
         users?: Array<{ email?: string; emailVerified?: boolean }>;
       };
       const account = data.users?.[0];
       if (!account?.email || !account.emailVerified || account.email.toLowerCase() !== ADMIN_EMAIL) {
-        return { ok: false, status: 403, message: 'Verified administrator access required.' };
+        return { ok: false, status: 403, message: 'Verified administrator access required.', error: 'Verified administrator access required.' };
       }
       return { ok: true, email: account.email };
     } catch {
-      return { ok: false, status: 503, message: 'Unable to verify admin credentials right now.' };
+      return { ok: false, status: 503, message: 'Unable to verify admin credentials right now.', error: 'Unable to verify admin credentials right now.' };
     }
   };
+
+  app.post('/api/admin/login', (req, res) => {
+    res.set('X-Robots-Tag', 'noindex, nofollow');
+    const ip = String(req.ip || req.socket.remoteAddress || 'unknown');
+    const now = Date.now();
+    const hit = adminLoginRate.get(ip);
+    if (!hit || now > hit.resetAt) {
+      adminLoginRate.set(ip, { count: 1, resetAt: now + 15 * 60_000 });
+    } else if (hit.count >= 8) {
+      res.status(429).json({ error: 'Too many login attempts. Please wait 15 minutes.' });
+      return;
+    } else {
+      hit.count += 1;
+    }
+
+    const configuredPassword = String(process.env.ADMIN_PASSWORD || '').trim();
+    if (!configuredPassword) {
+      res.status(503).json({ error: 'ADMIN_PASSWORD is not configured on the server.' });
+      return;
+    }
+
+    const email = String(req.body?.email ?? '').trim().toLowerCase();
+    const password = String(req.body?.password ?? '');
+    if (email !== ADMIN_EMAIL || !timingSafePasswordMatch(password, configuredPassword)) {
+      res.status(401).json({ error: 'Invalid administrator email or password.' });
+      return;
+    }
+
+    const token = signAdminSessionToken(ADMIN_EMAIL);
+    res.cookie('ss_admin_session', token, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: isProd,
+      maxAge: 12 * 3_600_000,
+      path: '/',
+    });
+    res.json({ ok: true, email: ADMIN_EMAIL, token });
+  });
+
+  app.get('/api/admin/session', (req, res) => {
+    res.set('X-Robots-Tag', 'noindex, nofollow');
+    const cookieToken = typeof req.cookies?.ss_admin_session === 'string' ? req.cookies.ss_admin_session : '';
+    const verified = cookieToken ? verifyAdminSessionToken(cookieToken) : null;
+    if (!verified) {
+      res.json({ authenticated: false });
+      return;
+    }
+    res.json({ authenticated: true, email: verified.email, token: cookieToken });
+  });
+
+  app.post('/api/admin/logout', (_req, res) => {
+    res.clearCookie('ss_admin_session', { path: '/' });
+    res.json({ ok: true });
+  });
 
   const applyProductOverrideInMemory = (
     productId: string,

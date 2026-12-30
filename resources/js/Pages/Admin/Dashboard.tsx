@@ -83,6 +83,9 @@ export default function AdminDashboard({
 }) {
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
+  const [adminSession, setAdminSession] = useState<{ email: string; token: string } | null>(null);
+  const [loginEmail, setLoginEmail] = useState(ADMIN_EMAIL);
+  const [loginPassword, setLoginPassword] = useState('');
   const [signingIn, setSigningIn] = useState(false);
   const [activeTab, setActiveTab] = useState<TabKey>('analytics');
 
@@ -113,14 +116,30 @@ export default function AdminDashboard({
     Record<string, { priceEur: string; compareAt: string; stockQty: string }>
   >({});
 
-  const isAuthorized = isAdminEmail(user?.email, user?.emailVerified);
+  const activeAdminEmail = adminSession?.email || user?.email || null;
+  const isAuthorized = Boolean(adminSession) || isAdminEmail(user?.email, user?.emailVerified);
 
   useEffect(() => {
+    let active = true;
+    void fetch('/api/admin/session', { credentials: 'same-origin' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { authenticated?: boolean; email?: string; token?: string } | null) => {
+        if (active && data?.authenticated && data.email && data.token) {
+          setAdminSession({ email: data.email, token: data.token });
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setAuthReady(true);
+      });
+
     const unsub = onAuthStateChanged(auth, (nextUser) => {
       setUser(nextUser);
-      setAuthReady(true);
     });
-    return unsub;
+    return () => {
+      active = false;
+      unsub();
+    };
   }, []);
 
   const loadAll = async () => {
@@ -163,24 +182,51 @@ export default function AdminDashboard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authReady, isAuthorized]);
 
-  const handleSignIn = async () => {
+  const getAdminToken = async (): Promise<string | undefined> => {
+    if (adminSession?.token) return adminSession.token;
+    return user?.getIdToken();
+  };
+
+  const handlePasswordSignIn = async (event: React.FormEvent) => {
+    event.preventDefault();
     setSigningIn(true);
     setBanner(null);
     try {
-      await signInWithGoogle();
-    } catch (err) {
-      setBanner({
-        type: 'error',
-        message: err instanceof Error ? err.message : 'Google sign-in failed.',
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ email: loginEmail.trim(), password: loginPassword }),
       });
+      const data = (await res.json()) as { ok?: boolean; email?: string; token?: string; error?: string };
+      if (!res.ok || !data.ok || !data.email || !data.token) {
+        setBanner({ type: 'error', message: data.error || 'Invalid administrator email or password.' });
+        return;
+      }
+      setAdminSession({ email: data.email, token: data.token });
+      setLoginPassword('');
+    } catch {
+      setBanner({ type: 'error', message: 'Unable to reach admin authentication server.' });
     } finally {
       setSigningIn(false);
     }
   };
 
+  const handleSignOut = async () => {
+    try {
+      await fetch('/api/admin/logout', { method: 'POST', credentials: 'same-origin' });
+    } catch {
+      // Ignore
+    }
+    setAdminSession(null);
+    if (user) {
+      await signOutFirebase().catch(() => {});
+    }
+  };
+
   const syncServerOrder = async (payload: Record<string, unknown>) => {
     try {
-      const token = await user?.getIdToken();
+      const token = await getAdminToken();
       if (!token) return;
       await fetch('/api/admin/order-sync', {
         method: 'POST',
@@ -299,7 +345,7 @@ export default function AdminDashboard({
         stockQty,
       });
 
-      const token = await user?.getIdToken();
+      const token = await getAdminToken();
       if (token) {
         await fetch('/api/admin/catalog-override', {
           method: 'POST',
@@ -340,7 +386,7 @@ export default function AdminDashboard({
     setBanner(null);
     try {
       await adminModerateReview(review.id, { status, verifiedPurchase });
-      const token = await user?.getIdToken();
+      const token = await getAdminToken();
       if (token) {
         await fetch('/api/admin/review-sync', {
           method: 'POST',
@@ -433,10 +479,10 @@ export default function AdminDashboard({
               </p>
             </div>
 
-            {user ? (
+            {activeAdminEmail ? (
               <div className="flex flex-wrap items-center gap-2.5">
                 <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs">
-                  <p className="font-semibold text-slate-900">{user.email}</p>
+                  <p className="font-semibold text-slate-900">{activeAdminEmail}</p>
                   <p className="text-[11px] text-slate-500">
                     {isAuthorized ? 'Verified admin' : 'Read-restricted account'}
                   </p>
@@ -454,7 +500,7 @@ export default function AdminDashboard({
                 ) : null}
                 <button
                   type="button"
-                  onClick={() => void signOutFirebase()}
+                  onClick={() => void handleSignOut()}
                   className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:text-rose-600"
                 >
                   <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
@@ -468,27 +514,57 @@ export default function AdminDashboard({
             <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-sm text-slate-500">
               Checking administrator session…
             </div>
-          ) : !user ? (
-            <div className="mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center">
+          ) : !activeAdminEmail ? (
+            <form onSubmit={handlePasswordSignIn} className="mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-8">
               <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-brand">
                 <ShieldCheck className="h-6 w-6" aria-hidden="true" />
               </span>
-              <h2 className="mt-4 text-lg font-bold text-slate-900">Sign in to Admin Dashboard</h2>
-              <p className="mt-1.5 text-sm text-slate-600">
-                Use your verified Google administrator account (<span className="font-mono text-xs">{ADMIN_EMAIL}</span>) to manage live orders, payments, and EUR pricing.
+              <h2 className="mt-4 text-center text-lg font-bold text-slate-900">Sign in to Admin Dashboard</h2>
+              <p className="mt-1.5 text-center text-sm text-slate-600">
+                Enter your administrator credentials to manage live orders, emails, and EUR pricing.
               </p>
+              <div className="mt-6 space-y-3 text-left">
+                <div>
+                  <label htmlFor="admin-email" className="mb-1 block text-xs font-semibold text-slate-700">
+                    Admin Email
+                  </label>
+                  <input
+                    id="admin-email"
+                    type="email"
+                    required
+                    autoComplete="username"
+                    value={loginEmail}
+                    onChange={(e) => setLoginEmail(e.target.value)}
+                    className="field text-sm"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="admin-password" className="mb-1 block text-xs font-semibold text-slate-700">
+                    Password
+                  </label>
+                  <input
+                    id="admin-password"
+                    type="password"
+                    required
+                    autoComplete="current-password"
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    placeholder="Enter admin password"
+                    className="field text-sm"
+                  />
+                </div>
+              </div>
               <button
-                type="button"
+                type="submit"
                 disabled={signingIn}
-                onClick={() => void handleSignIn()}
-                className="mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-60"
+                className="motion-press mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-60"
               >
-                {signingIn ? 'Opening Google sign-in…' : 'Sign in with Google'}
+                {signingIn ? 'Signing in…' : 'Sign in'}
               </button>
               {banner?.type === 'error' ? (
-                <p className="mt-3 text-xs text-rose-600" role="alert">{banner.message}</p>
+                <p className="mt-3 text-center text-xs text-rose-600" role="alert">{banner.message}</p>
               ) : null}
-            </div>
+            </form>
           ) : !isAuthorized ? (
             <div className="mx-auto max-w-lg rounded-2xl border border-amber-200 bg-amber-50 p-8 text-center">
               <AlertCircle className="mx-auto h-8 w-8 text-amber-600" aria-hidden="true" />
@@ -1139,7 +1215,7 @@ export default function AdminDashboard({
           order={updateComposerOrder}
           open={Boolean(updateComposerOrder)}
           onClose={() => setUpdateComposerOrder(null)}
-          getToken={() => user?.getIdToken() ?? Promise.resolve(undefined)}
+          getToken={getAdminToken}
           onSent={(msg) => setBanner({ type: 'success', message: msg })}
         />
       </ErrorBoundary>
