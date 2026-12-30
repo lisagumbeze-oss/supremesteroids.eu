@@ -16,6 +16,7 @@ import ContentShow from './Pages/Content/Show';
 import CheckoutDelivery from './Pages/Checkout/Delivery';
 import CheckoutPayment from './Pages/Checkout/Payment';
 import CheckoutConfirmation from './Pages/Checkout/Confirmation';
+import OrdersShow from './Pages/Orders/Show';
 
 const eagerPages: Record<string, ComponentType<any>> = {
   'Home': Home,
@@ -29,7 +30,29 @@ const eagerPages: Record<string, ComponentType<any>> = {
   'Checkout/Delivery': CheckoutDelivery,
   'Checkout/Payment': CheckoutPayment,
   'Checkout/Confirmation': CheckoutConfirmation,
+  'Orders/Show': OrdersShow,
 };
+
+function reloadOnceOnStaleChunk(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const key = 'ss_eu_chunk_reload_at';
+    const last = Number(window.sessionStorage.getItem(key) || '0');
+    if (Date.now() - last > 15_000) {
+      window.sessionStorage.setItem(key, String(Date.now()));
+      window.location.reload();
+    }
+  } catch {
+    window.location.reload();
+  }
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('vite:preloadError', (event) => {
+    event.preventDefault();
+    reloadOnceOnStaleChunk();
+  });
+}
 
 const pageModules = import.meta.glob('./Pages/**/*.tsx');
 const resolvedPages = new Map<string, ComponentType>(Object.entries(eagerPages));
@@ -51,13 +74,22 @@ function resolvePage(name: string): ComponentType | Promise<ComponentType> {
     throw new Error(`Inertia page not found: ${name}`);
   }
 
-  const pending = loader().then((module) => {
-    const resolved = module as { default?: ComponentType } & ComponentType;
-    const component = resolved.default ?? resolved;
-    resolvedPages.set(name, component);
-    resolvingPages.delete(name);
-    return component;
-  });
+  const pending = loader()
+    .then((module) => {
+      const resolved = module as { default?: ComponentType } & ComponentType;
+      const component = resolved.default ?? resolved;
+      resolvedPages.set(name, component);
+      resolvingPages.delete(name);
+      return component;
+    })
+    .catch((err) => {
+      resolvingPages.delete(name);
+      const msg = err instanceof Error ? err.message : String(err);
+      if (/dynamically imported module|importing a module script|chunk/i.test(msg)) {
+        reloadOnceOnStaleChunk();
+      }
+      throw err;
+    });
 
   resolvingPages.set(name, pending);
   return pending;

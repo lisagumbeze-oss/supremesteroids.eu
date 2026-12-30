@@ -22,7 +22,18 @@ const __dirname = path.dirname(__filename);
 
 const isProd = process.env.NODE_ENV === 'production';
 const PORT = Number(process.env.PORT || 3000);
-const INERTIA_VERSION = 'supremesteroids-eu-v2';
+const INERTIA_VERSION = (() => {
+  try {
+    const distHtmlPath = path.join(__dirname, 'dist', 'index.html');
+    if (fs.existsSync(distHtmlPath)) {
+      const hash = crypto.createHash('sha256').update(fs.readFileSync(distHtmlPath)).digest('hex').slice(0, 12);
+      return `ss-eu-${hash}`;
+    }
+  } catch {
+    // fallback below
+  }
+  return process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) || 'supremesteroids-eu-v3';
+})();
 
 // Exact conversion factor confirmed by user: 1 GBP = 1.17 EUR (2 decimals)
 const GBP_TO_EUR_RATE = 1.17;
@@ -2877,6 +2888,12 @@ function resolveLinkMeshForPath(cleanPath: string) {
     };
 
     if (req.get('X-Inertia') === 'true') {
+      const clientVersion = req.get('X-Inertia-Version');
+      if (req.method === 'GET' && clientVersion && clientVersion !== INERTIA_VERSION) {
+        res.setHeader('X-Inertia-Location', req.originalUrl || req.url);
+        res.status(409).end();
+        return;
+      }
       res.setHeader('X-Inertia', 'true');
       res.setHeader('Vary', 'X-Inertia');
       res.status(statusCode).json(page);
