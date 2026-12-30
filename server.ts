@@ -5839,6 +5839,179 @@ ${itemsXml}
     res.json({ ok: true });
   });
 
+  app.get('/api/admin/dashboard-data', async (req, res) => {
+    const authCheck = await verifyAdminBearerToken(req);
+    if (!authCheck.ok) {
+      res.status(authCheck.status).json({ error: authCheck.error });
+      return;
+    }
+
+    const mappedOrders = Array.from(orders.values()).map((o) => {
+      const payment = o.payments[0];
+      return {
+        id: o.id,
+        orderNumber: o.order_number,
+        trackingHash: o.id,
+        userId: o.user_id,
+        email: o.email,
+        status: o.status,
+        statusLabel: o.status_label,
+        paymentMethod: payment?.method_code === 'BANK_TRANSFER' ? 'BANK_TRANSFER' : 'CRYPTOCURRENCY',
+        paymentMethodLabel: payment?.method_label || 'Manual Payment',
+        paymentStatus: o.status === 'PAID' || o.status === 'SHIPPED' || o.status === 'DELIVERED' ? 'PAID' : 'PENDING',
+        paymentStatusLabel: o.payment_status_label || 'Pending verification',
+        cryptoNetwork: payment?.crypto_network || null,
+        subtotalAmount: o.subtotal_amount,
+        discountAmount: o.discount_amount,
+        shippingAmount: o.shipping_amount,
+        taxAmount: o.tax_amount,
+        totalAmount: o.total_amount,
+        currency: 'EUR',
+        shippingMethod: o.shipping_method,
+        shippingMethodCode: o.shipping_method_code,
+        destinationCity: o.shipping_address?.city || '',
+        destinationCountry: o.shipping_address?.country_code || 'EU',
+        itemsCount: o.items.reduce((sum, it) => sum + Number(it.quantity || 0), 0),
+        items: o.items.map((it) => ({
+          name: it.product_name_snapshot,
+          sku: it.sku_snapshot,
+          variantName: it.variant_name,
+          quantity: it.quantity,
+          lineTotal: it.line_total,
+        })),
+        trackingCarrier: o.tracking?.carrier || null,
+        trackingNumber: o.tracking?.tracking_number || null,
+        trackingUrl: o.tracking?.tracking_url || null,
+        trackingMessage: o.tracking?.message || 'Awaiting dispatch',
+        createdAt: o.placed_at,
+        updatedAt: o.placed_at,
+      };
+    });
+
+    const mappedSignups = Array.from(newsletterEmails.values()).map((email, idx) => ({
+      id: `nl-${idx + 1}`,
+      email,
+      locale: 'en',
+      source: 'storefront',
+      createdAt: null,
+    }));
+
+    const mappedReviews = approvedReviews.map((r) => ({
+      id: r.id,
+      productId: r.product_slug || '',
+      productSlug: r.product_slug || '',
+      productName: r.product_name || 'Storefront',
+      rating: r.rating,
+      title: r.title,
+      body: r.body,
+      displayName: r.display_name,
+      region: r.region || '',
+      verifiedPurchase: Boolean(r.verified_purchase),
+      status: 'APPROVED',
+      createdAt: r.created_at,
+    }));
+
+    const mappedAlerts: Array<{ id: string; email: string; productSlug: string; productName: string; createdAt: string | null }> = [];
+    const mappedProofs: Array<Record<string, unknown>> = [];
+
+    if (neonPool) {
+      try {
+        const [dbOrders, dbNewsletter, dbAlerts, dbReviews] = await Promise.all([
+          neonPool.query('SELECT * FROM orders ORDER BY created_at DESC LIMIT 100'),
+          neonPool.query('SELECT email, locale, source, subscribed_at FROM newsletter_subscribers ORDER BY subscribed_at DESC LIMIT 100'),
+          neonPool.query('SELECT id, product_slug, email, created_at FROM stock_alerts ORDER BY created_at DESC LIMIT 100'),
+          neonPool.query('SELECT id, product_slug, author_name, rating, title, body, verified_purchase, approved, created_at FROM reviews ORDER BY created_at DESC LIMIT 100'),
+        ]);
+        const seenOrderIds = new Set(mappedOrders.map((o) => o.id));
+        for (const row of dbOrders.rows) {
+          if (seenOrderIds.has(row.id)) continue;
+          const addr = (row.shipping_address || {}) as Record<string, string>;
+          mappedOrders.push({
+            id: row.id,
+            orderNumber: row.order_number,
+            trackingHash: row.id,
+            userId: null,
+            email: row.customer_email || '',
+            status: row.status || 'PENDING_PAYMENT',
+            statusLabel: row.status || 'PENDING_PAYMENT',
+            paymentMethod: row.payment_method === 'BANK_TRANSFER' ? 'BANK_TRANSFER' : 'CRYPTOCURRENCY',
+            paymentMethodLabel: row.payment_method || 'Manual Payment',
+            paymentStatus: row.status === 'PAID' || row.status === 'SHIPPED' || row.status === 'DELIVERED' ? 'PAID' : 'PENDING',
+            paymentStatusLabel: row.status || 'Pending',
+            cryptoNetwork: null,
+            subtotalAmount: money(Number(row.subtotal || 0)),
+            discountAmount: money(Number(row.discount || 0)),
+            shippingAmount: money(Number(row.shipping_cost || 0)),
+            taxAmount: '0.00',
+            totalAmount: money(Number(row.total || 0)),
+            currency: 'EUR',
+            shippingMethod: 'EU Tracked Delivery',
+            shippingMethodCode: 'EU_STANDARD',
+            destinationCity: addr.city || '',
+            destinationCountry: addr.country_code || 'EU',
+            itemsCount: 1,
+            items: [],
+            trackingCarrier: null,
+            trackingNumber: row.tracking_number || null,
+            trackingUrl: null,
+            trackingMessage: row.tracking_number ? 'Dispatched' : 'Awaiting dispatch',
+            createdAt: row.created_at ? new Date(row.created_at).toISOString() : new Date().toISOString(),
+            updatedAt: row.updated_at ? new Date(row.updated_at).toISOString() : new Date().toISOString(),
+          });
+        }
+        const seenEmails = new Set(mappedSignups.map((s) => s.email));
+        for (const row of dbNewsletter.rows) {
+          if (seenEmails.has(row.email)) continue;
+          mappedSignups.push({
+            id: `db-nl-${row.email}`,
+            email: row.email,
+            locale: row.locale || 'en',
+            source: row.source || 'storefront',
+            createdAt: row.subscribed_at ? new Date(row.subscribed_at).toISOString() : null,
+          });
+        }
+        for (const row of dbAlerts.rows) {
+          mappedAlerts.push({
+            id: `alert-${row.id}`,
+            email: row.email,
+            productSlug: row.product_slug,
+            productName: productBySlug.get(row.product_slug)?.name || row.product_slug,
+            createdAt: row.created_at ? new Date(row.created_at).toISOString() : null,
+          });
+        }
+        const seenRevIds = new Set(mappedReviews.map((r) => r.id));
+        for (const row of dbReviews.rows) {
+          if (seenRevIds.has(row.id)) continue;
+          mappedReviews.push({
+            id: row.id,
+            productId: row.product_slug || '',
+            productSlug: row.product_slug || '',
+            productName: productBySlug.get(row.product_slug)?.name || row.product_slug || 'Storefront',
+            rating: Number(row.rating || 5),
+            title: row.title || '',
+            body: row.body || '',
+            displayName: row.author_name || 'EU Customer',
+            region: '',
+            verifiedPurchase: Boolean(row.verified_purchase),
+            status: row.approved ? 'APPROVED' : 'PENDING',
+            createdAt: row.created_at ? new Date(row.created_at).toISOString() : new Date().toISOString(),
+          });
+        }
+      } catch {
+        // Fallback to in-memory data if Neon query fails
+      }
+    }
+
+    res.json({
+      orders: mappedOrders,
+      proofs: mappedProofs,
+      signups: mappedSignups,
+      alerts: mappedAlerts,
+      reviews: mappedReviews,
+      overrides: [],
+    });
+  });
+
   // Hydrate APPROVED customer reviews from Firestore on boot so /reviews and product pages survive redeploys
   if (fbConfig.projectId && fbConfig.firestoreDatabaseId) {
     const runQueryUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(

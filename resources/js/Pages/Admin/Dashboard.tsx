@@ -147,28 +147,40 @@ export default function AdminDashboard({
     setLoadingData(true);
     setBanner(null);
     try {
-      const [o, p, n, s, rev, ov] = await Promise.all([
-        fetchAdminOrders(100),
-        fetchAdminPaymentProofs(100),
-        fetchAdminNewsletterSignups(100),
-        fetchAdminStockAlerts(100),
-        fetchAdminReviews(100),
-        fetchPublicProductOverrides(),
-      ]);
-      setOrders(o);
-      setProofs(p);
-      setSignups(n);
-      setAlerts(s);
-      setReviews(rev);
+      const token = await getAdminToken();
+      const res = await fetch('/api/admin/dashboard-data', {
+        credentials: 'same-origin',
+        headers: {
+          Accept: 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
+      if (!res.ok) {
+        const errBody = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(errBody.error || `Unable to load admin dashboard data (${res.status}).`);
+      }
+      const data = (await res.json()) as {
+        orders?: PersistedOrder[];
+        proofs?: PersistedPaymentProof[];
+        signups?: PersistedNewsletterSignup[];
+        alerts?: PersistedStockAlert[];
+        reviews?: PersistedReview[];
+        overrides?: PersistedProductOverride[];
+      };
+      setOrders(data.orders ?? []);
+      setProofs(data.proofs ?? []);
+      setSignups(data.signups ?? []);
+      setAlerts(data.alerts ?? []);
+      setReviews(data.reviews ?? []);
       const map: Record<string, PersistedProductOverride> = {};
-      for (const item of ov) {
+      for (const item of data.overrides ?? []) {
         map[item.productId] = item;
       }
       setOverridesMap(map);
     } catch (err) {
       setBanner({
         type: 'error',
-        message: err instanceof Error ? err.message : 'Unable to load admin records from Firestore.',
+        message: err instanceof Error ? err.message : 'Unable to load admin records.',
       });
     } finally {
       setLoadingData(false);
@@ -475,7 +487,7 @@ export default function AdminDashboard({
                 Supreme Steroids EU · Admin
               </h1>
               <p className="mt-1 text-sm text-slate-600">
-                Backed by persistent Firestore storage — approve SEPA/crypto payments, post EU tracking numbers, manage EUR pricing, and view signups.
+                Backed by Neon PostgreSQL & server storage — approve SEPA/crypto payments, post EU tracking numbers, manage EUR pricing, and view signups.
               </p>
             </div>
 
@@ -616,7 +628,7 @@ export default function AdminDashboard({
                   <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-emerald-700">
                     {formatMoney(totalVolumeEur, 'EUR')}
                   </p>
-                  <p className="text-xs text-slate-500">Persisted Firestore orders</p>
+                  <p className="text-xs text-slate-500">Persisted store orders</p>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-white p-4">
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Leads</p>
