@@ -33,7 +33,8 @@ function gbpToEur(gbp: number): number {
 }
 
 const FREE_SHIPPING_THRESHOLD = gbpToEur(300); // €351.00
-const BANK_TRANSFER_MINIMUM = gbpToEur(100); // €117.00
+const MINIMUM_ORDER_AMOUNT = 100; // €100.00 minimum order on all orders
+const BANK_TRANSFER_MINIMUM = MINIMUM_ORDER_AMOUNT; // €100.00
 const CRYPTO_DISCOUNT_RATE = 0.2; // Automatic 20% discount when paying via crypto
 
 function isCryptoPaymentMethod(method?: string | null): boolean {
@@ -5332,8 +5333,24 @@ ${itemsXml}
     const session = getSession(req, res);
     const productId = String(req.body?.product_id ?? '');
     const qty = Math.max(1, Number(req.body?.quantity ?? 1) || 1);
-    if (!productById.has(productId)) {
+    const prod = productById.get(productId);
+    if (!prod) {
       res.status(422).json({ message: 'Product unavailable.' });
+      return;
+    }
+    const lineTotal = Number(prod.price) * qty;
+    if (lineTotal < MINIMUM_ORDER_AMOUNT) {
+      const remaining = Math.max(0, Math.round((MINIMUM_ORDER_AMOUNT - lineTotal) * 100) / 100);
+      const existing = session.cart.find((c) => c.product_id === productId && !c.variant_id);
+      if (existing) existing.quantity += qty;
+      else session.cart.push({ id: `item-${crypto.randomBytes(4).toString('hex')}`, product_id: productId, variant_id: null, quantity: qty });
+      const msg = `Minimum order amount is €${money(MINIMUM_ORDER_AMOUNT)}. Add €${money(remaining)} more to your basket to proceed to checkout.`;
+      session.flash = { warning: msg };
+      if (req.get('Accept')?.includes('application/json') && req.get('X-Inertia') !== 'true') {
+        res.status(422).json({ ok: false, message: msg, redirect: '/cart' });
+        return;
+      }
+      res.redirect(303, '/cart');
       return;
     }
     session.checkout.buy_now_items = [{ id: 'buy-now', product_id: productId, variant_id: null, quantity: qty }];
@@ -5999,6 +6016,15 @@ ${itemsXml}
       res.redirect(303, '/shop');
       return;
     }
+    const subtotalNum = Number(preview.items_subtotal);
+    if (subtotalNum < MINIMUM_ORDER_AMOUNT) {
+      const remaining = Math.max(0, Math.round((MINIMUM_ORDER_AMOUNT - subtotalNum) * 100) / 100);
+      session.flash = {
+        warning: `Minimum order amount is €${money(MINIMUM_ORDER_AMOUNT)}. Please add €${money(remaining)} more to your basket to proceed to checkout.`,
+      };
+      res.redirect(303, '/cart');
+      return;
+    }
     await renderInertia(req, res, 'Checkout/Index', {
       cart,
       checkoutPreview: preview,
@@ -6019,6 +6045,15 @@ ${itemsXml}
   app.post('/checkout/details', (req, res) => {
     const session = getSession(req, res);
     const user = getCurrentUser(session);
+    const { preview: detailsPreview } = buildCheckoutPreview(session);
+    if (Number(detailsPreview.items_subtotal) < MINIMUM_ORDER_AMOUNT) {
+      const remaining = Math.max(0, Math.round((MINIMUM_ORDER_AMOUNT - Number(detailsPreview.items_subtotal)) * 100) / 100);
+      session.flash = {
+        warning: `Minimum order amount is €${money(MINIMUM_ORDER_AMOUNT)}. Please add €${money(remaining)} more to your basket to proceed to checkout.`,
+      };
+      res.redirect(303, '/cart');
+      return;
+    }
     const email = user?.email || String(req.body?.email ?? '').trim();
     const dest = req.body?.shipping_destination ?? {};
     const errors: Record<string, string> = {};
@@ -6059,6 +6094,14 @@ ${itemsXml}
       res.redirect(303, '/shop');
       return;
     }
+    if (Number(preview.items_subtotal) < MINIMUM_ORDER_AMOUNT) {
+      const remaining = Math.max(0, Math.round((MINIMUM_ORDER_AMOUNT - Number(preview.items_subtotal)) * 100) / 100);
+      session.flash = {
+        warning: `Minimum order amount is €${money(MINIMUM_ORDER_AMOUNT)}. Please add €${money(remaining)} more to your basket to proceed to checkout.`,
+      };
+      res.redirect(303, '/cart');
+      return;
+    }
     await renderInertia(req, res, 'Checkout/Delivery', {
       availableShippingMethods: rates,
       selectedShippingMethod: selected,
@@ -6091,6 +6134,14 @@ ${itemsXml}
     }
     const baseGrandTotal = initial.baseGrandTotal;
     const subtotalNum = Number(initial.preview.items_subtotal);
+    if (subtotalNum < MINIMUM_ORDER_AMOUNT) {
+      const remaining = Math.max(0, Math.round((MINIMUM_ORDER_AMOUNT - subtotalNum) * 100) / 100);
+      session.flash = {
+        warning: `Minimum order amount is €${money(MINIMUM_ORDER_AMOUNT)}. Please add €${money(remaining)} more to your basket to proceed to checkout.`,
+      };
+      res.redirect(303, '/cart');
+      return;
+    }
     const cryptoSavings = Math.round(subtotalNum * CRYPTO_DISCOUNT_RATE * 100) / 100;
     const paymentMethods = [
       ...(baseGrandTotal >= BANK_TRANSFER_MINIMUM
@@ -6195,6 +6246,15 @@ ${itemsXml}
     const baseCheck = buildCheckoutPreview(session, undefined, 'BANK_TRANSFER');
     if (baseCheck.cart.items.length === 0) {
       res.redirect(303, '/shop');
+      return;
+    }
+    const baseSubtotal = Number(baseCheck.preview.items_subtotal);
+    if (baseSubtotal < MINIMUM_ORDER_AMOUNT) {
+      const remaining = Math.max(0, Math.round((MINIMUM_ORDER_AMOUNT - baseSubtotal) * 100) / 100);
+      session.flash = {
+        warning: `Minimum order amount is €${money(MINIMUM_ORDER_AMOUNT)}. Please add €${money(remaining)} more to your basket to place an order.`,
+      };
+      res.redirect(303, '/cart');
       return;
     }
 

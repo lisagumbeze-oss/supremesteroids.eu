@@ -341,12 +341,18 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                   </span>
                 </div>
               )}
+              {subtotalNum < 100 ? (
+                <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900">
+                  Minimum order is <strong>{formatMoney(100, currency)}</strong> — add{' '}
+                  <strong className="font-mono">{formatMoney(Math.max(0, 100 - subtotalNum), currency)}</strong> more to checkout.
+                </div>
+              ) : null}
               {checkoutError ? (
                 <Alert type="warning">{checkoutError}</Alert>
               ) : null}
               <button
                 type="button"
-                disabled={!canCheckout || checkingOut}
+                disabled={!canCheckout || subtotalNum < 100 || checkingOut}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 via-blue-500 to-blue-700 px-4 py-3 text-sm font-bold uppercase tracking-wide text-white transition-colors disabled:cursor-not-allowed disabled:opacity-60"
                 onClick={() => {
                   if (checkingOut) {

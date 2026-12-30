@@ -108,9 +108,15 @@ export default function CartIndex({ cart: initialCart }: { cart: CartPayload }) 
           </p>
         </div>
       </div>
+      {subtotalNum > 0 && subtotalNum < 100 ? (
+        <div className="mt-4 max-w-xl rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          Minimum order amount is <strong>{formatMoney(100, currency)}</strong>. Please add{' '}
+          <strong className="font-mono">{formatMoney(Math.max(0, 100 - subtotalNum), currency)}</strong> more to your basket to continue to checkout.
+        </div>
+      ) : null}
       <Button
         className="mt-4"
-        disabled={!canCheckout || syncing || checkingOut || pending !== null}
+        disabled={!canCheckout || subtotalNum < 100 || syncing || checkingOut || pending !== null}
         isLoading={syncing || checkingOut}
         onClick={() => {
           if (checkingOut || syncing) {
