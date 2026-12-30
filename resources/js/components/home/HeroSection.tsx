@@ -32,8 +32,11 @@ function HeroMarqueeCard({ product, cryptoLabel }: { product: ProductCard; crypt
             onError={() => setImageFailed(true)}
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-[11px] font-medium uppercase tracking-widest text-slate-300">
-            {brandLabel.slice(0, 10)}
+          <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 rounded-xl bg-gradient-to-br from-slate-100 to-slate-50 px-3 text-center">
+            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#1e6fd9]">Batch Verified</span>
+            <span className="line-clamp-2 text-xs font-bold uppercase tracking-wider text-slate-600">
+              {brandLabel}
+            </span>
           </div>
         )}
       </div>
@@ -64,7 +67,9 @@ function HeroMarqueeCard({ product, cryptoLabel }: { product: ProductCard; crypt
 
 export function HeroSection({ hero }: { hero: HomepagePayload['hero'] & { image_url?: string } }) {
   const { t } = useI18n();
-  const products = (hero.products ?? []).filter(Boolean);
+  const allProducts = (hero.products ?? []).filter(Boolean);
+  const withPhotos = allProducts.filter((p) => Boolean(p.image_url));
+  const products = withPhotos.length > 0 ? withPhotos : allProducts;
   // Ensure the marquee track is wide enough for a seamless -50% infinite loop
   const baseTrack =
     products.length > 0 && products.length < 6
