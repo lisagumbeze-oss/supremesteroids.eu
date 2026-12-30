@@ -4,6 +4,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PersistedOrder } from '@/lib/firestoreStore';
 import { formatMoney } from '@/lib/money';
 
+// Preserve d3-transition prototype side effect against Vite/Rollup tree-shaking
+void d3.transition;
+
 type CatalogRow = {
   id: string;
   sku: string;
@@ -391,7 +394,9 @@ export function AdminAnalyticsCharts({
       .attr('d', lineGen);
 
     const totalLen = mainPath.node()?.getTotalLength() ?? 0;
-    if (totalLen > 0) {
+    const prefersReducedMotion =
+      typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (totalLen > 0 && !prefersReducedMotion && typeof mainPath.transition === 'function') {
       mainPath
         .attr('stroke-dasharray', `${totalLen} ${totalLen}`)
         .attr('stroke-dashoffset', totalLen)
@@ -587,11 +592,20 @@ export function AdminAnalyticsCharts({
           idx === 0 ? accentColor : d3.color(accentColor)?.brighter(idx * 0.14).toString() || accentColor,
         );
         setBarTooltip(null);
-      })
-      .transition()
-      .duration(420)
-      .ease(d3.easeCubicOut)
-      .attr('width', (d) => Math.max(4, x(getVal(d))));
+      });
+
+    const prefersReducedBarMotion =
+      typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const barsSelection = g.selectAll<SVGRectElement, (typeof topCompounds)[number]>('rect');
+    if (!prefersReducedBarMotion && typeof barsSelection.transition === 'function') {
+      barsSelection
+        .transition()
+        .duration(420)
+        .ease(d3.easeCubicOut)
+        .attr('width', (d) => Math.max(4, x(getVal(d))));
+    } else {
+      barsSelection.attr('width', (d) => Math.max(4, x(getVal(d))));
+    }
 
     // Direct value labels
     g.selectAll('.bar-label')
