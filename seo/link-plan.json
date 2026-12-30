@@ -1,0 +1,608 @@
+{
+  "generatedAt": "2026-12-30T10:49:06.237Z",
+  "mode": "provided",
+  "keywordsHash": "7e65688ae786c833",
+  "keywordCount": 32,
+  "outboundSourceCount": 8,
+  "templates": {
+    "home": {
+      "internal": [
+        {
+          "target": "/shop",
+          "anchor": "buying steroids online",
+          "isExact": false,
+          "intent": "transactional"
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "buy in bulk EU",
+          "isExact": false,
+          "intent": "commercial"
+        },
+        {
+          "target": "/category/anavar",
+          "anchor": "buy Anavar",
+          "isExact": true,
+          "intent": "transactional"
+        },
+        {
+          "target": "/category/dianabol",
+          "anchor": "Methandienone tablets",
+          "isExact": false,
+          "intent": "transactional"
+        },
+        {
+          "target": "/category/winstrol",
+          "anchor": "Winstrol tablets",
+          "isExact": true,
+          "intent": "commercial"
+        },
+        {
+          "target": "/category/clenbuterol",
+          "anchor": "buy Clenbuterol",
+          "isExact": false,
+          "intent": "commercial"
+        },
+        {
+          "target": "/category/sustanon",
+          "anchor": "price of Sustanon 250",
+          "isExact": true,
+          "intent": "transactional"
+        },
+        {
+          "target": "/category/testosterone-enanthate",
+          "anchor": "Enanthate Test vials",
+          "isExact": false,
+          "intent": "commercial"
+        },
+        {
+          "target": "/category/tri-ester",
+          "anchor": "Tri Test 400",
+          "isExact": true,
+          "intent": "commercial"
+        },
+        {
+          "target": "/category/peptides",
+          "anchor": "Supreme peptides",
+          "isExact": false,
+          "intent": "commercial"
+        }
+      ],
+      "outbound": [
+        {
+          "url": "https://pubchem.ncbi.nlm.nih.gov/compound/Oxandrolone",
+          "anchor": "PubChem chemical monograph for Oxandrolone (NCBI)",
+          "domain": "pubchem.ncbi.nlm.nih.gov"
+        },
+        {
+          "url": "https://www.ema.europa.eu/en/human-regulatory-overview/research-development/compliance-research-development/good-manufacturing-practice",
+          "anchor": "European Medicines Agency (EMA) Good Manufacturing Practice standards",
+          "domain": "ema.europa.eu"
+        }
+      ]
+    },
+    "shop": {
+      "internal": [
+        {
+          "target": "/",
+          "anchor": "Supreme Steroids EU",
+          "isExact": true,
+          "intent": "navigational"
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "wholesale steroids EU",
+          "isExact": true,
+          "intent": "commercial"
+        },
+        {
+          "target": "/category/anavar",
+          "anchor": "Oxandrolone tablets",
+          "isExact": false,
+          "intent": "transactional"
+        },
+        {
+          "target": "/category/dianabol",
+          "anchor": "Dianabol tablets price",
+          "isExact": true,
+          "intent": "transactional"
+        },
+        {
+          "target": "/category/winstrol",
+          "anchor": "Winstrol tablets",
+          "isExact": true,
+          "intent": "commercial"
+        },
+        {
+          "target": "/category/clenbuterol",
+          "anchor": "Clenbuterol tablet price",
+          "isExact": true,
+          "intent": "commercial"
+        },
+        {
+          "target": "/category/sustanon",
+          "anchor": "price of Sustanon 250",
+          "isExact": true,
+          "intent": "transactional"
+        },
+        {
+          "target": "/category/testosterone-enanthate",
+          "anchor": "Testosterone Enanthate",
+          "isExact": true,
+          "intent": "commercial"
+        },
+        {
+          "target": "/category/tri-ester",
+          "anchor": "Tri Ester Test 400",
+          "isExact": false,
+          "intent": "commercial"
+        },
+        {
+          "target": "/category/peptides",
+          "anchor": "BPC-157 and TB-500 peptides",
+          "isExact": false,
+          "intent": "commercial"
+        }
+      ],
+      "outbound": [
+        {
+          "url": "https://pubchem.ncbi.nlm.nih.gov/compound/Oxandrolone",
+          "anchor": "PubChem chemical monograph for Oxandrolone (NCBI)",
+          "domain": "pubchem.ncbi.nlm.nih.gov"
+        },
+        {
+          "url": "https://www.ema.europa.eu/en/human-regulatory-overview/research-development/compliance-research-development/good-manufacturing-practice",
+          "anchor": "European Medicines Agency (EMA) Good Manufacturing Practice standards",
+          "domain": "ema.europa.eu"
+        }
+      ]
+    },
+    "wholesale": {
+      "internal": [
+        {
+          "target": "/",
+          "anchor": "Supreme Steroids EU",
+          "isExact": true,
+          "intent": "navigational"
+        },
+        {
+          "target": "/shop",
+          "anchor": "EU steroids catalogue",
+          "isExact": false,
+          "intent": "transactional"
+        },
+        {
+          "target": "/category/anavar",
+          "anchor": "Oxandrolone tablets",
+          "isExact": false,
+          "intent": "transactional"
+        },
+        {
+          "target": "/category/dianabol",
+          "anchor": "Dianabol tablets price",
+          "isExact": true,
+          "intent": "transactional"
+        },
+        {
+          "target": "/category/winstrol",
+          "anchor": "Stanozolol tablets",
+          "isExact": false,
+          "intent": "commercial"
+        },
+        {
+          "target": "/category/clenbuterol",
+          "anchor": "Clenbuterol 40mcg tablets",
+          "isExact": false,
+          "intent": "commercial"
+        },
+        {
+          "target": "/category/sustanon",
+          "anchor": "price of Sustanon 250",
+          "isExact": true,
+          "intent": "transactional"
+        },
+        {
+          "target": "/category/testosterone-enanthate",
+          "anchor": "Test E 300",
+          "isExact": false,
+          "intent": "commercial"
+        }
+      ],
+      "outbound": [
+        {
+          "url": "https://www.ema.europa.eu/en/human-regulatory-overview/research-development/compliance-research-development/good-manufacturing-practice",
+          "anchor": "European Medicines Agency (EMA) Good Manufacturing Practice standards",
+          "domain": "ema.europa.eu"
+        },
+        {
+          "url": "https://www.ecb.europa.eu/paym/integration/retail/sepa/html/index.en.html",
+          "anchor": "European Central Bank Single Euro Payments Area (SEPA) overview",
+          "domain": "ecb.europa.eu"
+        }
+      ]
+    },
+    "deals": {
+      "internal": [
+        {
+          "target": "/",
+          "anchor": "Supreme Steroids EU",
+          "isExact": true,
+          "intent": "navigational"
+        },
+        {
+          "target": "/shop",
+          "anchor": "buy steroids online",
+          "isExact": true,
+          "intent": "transactional"
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "wholesale steroids EU",
+          "isExact": true,
+          "intent": "commercial"
+        },
+        {
+          "target": "/category/anavar",
+          "anchor": "buy Anavar",
+          "isExact": true,
+          "intent": "transactional"
+        },
+        {
+          "target": "/category/dianabol",
+          "anchor": "Dianabol 10mg",
+          "isExact": false,
+          "intent": "transactional"
+        },
+        {
+          "target": "/category/winstrol",
+          "anchor": "Stanozolol tablets",
+          "isExact": false,
+          "intent": "commercial"
+        },
+        {
+          "target": "/category/clenbuterol",
+          "anchor": "Clenbuterol 40mcg tablets",
+          "isExact": false,
+          "intent": "commercial"
+        },
+        {
+          "target": "/category/sustanon",
+          "anchor": "price of Sustanon 250",
+          "isExact": true,
+          "intent": "transactional"
+        }
+      ],
+      "outbound": [
+        {
+          "url": "https://www.ema.europa.eu/en/human-regulatory-overview/research-development/compliance-research-development/good-manufacturing-practice",
+          "anchor": "European Medicines Agency (EMA) Good Manufacturing Practice standards",
+          "domain": "ema.europa.eu"
+        },
+        {
+          "url": "https://www.ecb.europa.eu/paym/integration/retail/sepa/html/index.en.html",
+          "anchor": "European Central Bank Single Euro Payments Area (SEPA) overview",
+          "domain": "ecb.europa.eu"
+        }
+      ]
+    },
+    "category": {
+      "internal": [
+        {
+          "target": "/",
+          "anchor": "Supreme Steroids EU",
+          "isExact": true,
+          "intent": "navigational"
+        },
+        {
+          "target": "/shop",
+          "anchor": "buy steroids online",
+          "isExact": true,
+          "intent": "transactional"
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "wholesale steroids EU",
+          "isExact": true,
+          "intent": "commercial"
+        },
+        {
+          "target": "/category/anavar",
+          "anchor": "buy Anavar",
+          "isExact": true,
+          "intent": "transactional"
+        },
+        {
+          "target": "/category/dianabol",
+          "anchor": "Dianabol tablets price",
+          "isExact": true,
+          "intent": "transactional"
+        },
+        {
+          "target": "/category/winstrol",
+          "anchor": "Winstrol tablets",
+          "isExact": true,
+          "intent": "commercial"
+        },
+        {
+          "target": "/category/clenbuterol",
+          "anchor": "Clenbuterol tablet price",
+          "isExact": true,
+          "intent": "commercial"
+        },
+        {
+          "target": "/category/sustanon",
+          "anchor": "price of Sustanon 250",
+          "isExact": true,
+          "intent": "transactional"
+        }
+      ],
+      "outbound": [
+        {
+          "url": "https://www.ema.europa.eu/en/human-regulatory-overview/research-development/compliance-research-development/good-manufacturing-practice",
+          "anchor": "European Medicines Agency (EMA) Good Manufacturing Practice standards",
+          "domain": "ema.europa.eu"
+        },
+        {
+          "url": "https://www.who.int/teams/integrated-health-services/infection-prevention-control/injection-safety",
+          "anchor": "World Health Organization (WHO) sterile injection safety guidelines",
+          "domain": "who.int"
+        }
+      ]
+    },
+    "brand": {
+      "internal": [
+        {
+          "target": "/",
+          "anchor": "Supreme Steroids",
+          "isExact": false,
+          "intent": "navigational"
+        },
+        {
+          "target": "/shop",
+          "anchor": "EU steroids catalogue",
+          "isExact": false,
+          "intent": "transactional"
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "buy in bulk EU",
+          "isExact": false,
+          "intent": "commercial"
+        },
+        {
+          "target": "/category/anavar",
+          "anchor": "Anavar 10mg and 50mg",
+          "isExact": false,
+          "intent": "transactional"
+        },
+        {
+          "target": "/category/dianabol",
+          "anchor": "Dianabol 10mg",
+          "isExact": false,
+          "intent": "transactional"
+        },
+        {
+          "target": "/category/winstrol",
+          "anchor": "buy Winstrol",
+          "isExact": false,
+          "intent": "commercial"
+        },
+        {
+          "target": "/category/clenbuterol",
+          "anchor": "Clenbuterol tablet price",
+          "isExact": true,
+          "intent": "commercial"
+        },
+        {
+          "target": "/category/sustanon",
+          "anchor": "price of Sustanon 250",
+          "isExact": true,
+          "intent": "transactional"
+        }
+      ],
+      "outbound": [
+        {
+          "url": "https://www.ema.europa.eu/en/human-regulatory-overview/research-development/compliance-research-development/good-manufacturing-practice",
+          "anchor": "European Medicines Agency (EMA) Good Manufacturing Practice standards",
+          "domain": "ema.europa.eu"
+        },
+        {
+          "url": "https://pubmed.ncbi.nlm.nih.gov/",
+          "anchor": "NIH PubMed peer-reviewed biomedical literature database",
+          "domain": "pubmed.ncbi.nlm.nih.gov"
+        }
+      ]
+    },
+    "product": {
+      "internal": [
+        {
+          "target": "/",
+          "anchor": "Supreme Steroids EU",
+          "isExact": true,
+          "intent": "navigational"
+        },
+        {
+          "target": "/shop",
+          "anchor": "shop oral and injectable steroids",
+          "isExact": false,
+          "intent": "transactional"
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "wholesale steroids EU",
+          "isExact": true,
+          "intent": "commercial"
+        },
+        {
+          "target": "/category/anavar",
+          "anchor": "Oxandrolone tablets",
+          "isExact": false,
+          "intent": "transactional"
+        },
+        {
+          "target": "/category/dianabol",
+          "anchor": "Dianabol 10mg",
+          "isExact": false,
+          "intent": "transactional"
+        },
+        {
+          "target": "/category/winstrol",
+          "anchor": "Winstrol tablets",
+          "isExact": true,
+          "intent": "commercial"
+        },
+        {
+          "target": "/category/clenbuterol",
+          "anchor": "Clenbuterol tablet price",
+          "isExact": true,
+          "intent": "commercial"
+        },
+        {
+          "target": "/category/sustanon",
+          "anchor": "Testosterone Sustanon",
+          "isExact": false,
+          "intent": "transactional"
+        }
+      ],
+      "outbound": [
+        {
+          "url": "https://www.ema.europa.eu/en/human-regulatory-overview/research-development/compliance-research-development/good-manufacturing-practice",
+          "anchor": "European Medicines Agency (EMA) Good Manufacturing Practice standards",
+          "domain": "ema.europa.eu"
+        },
+        {
+          "url": "https://pubchem.ncbi.nlm.nih.gov/compound/Oxandrolone",
+          "anchor": "PubChem chemical monograph for Oxandrolone (NCBI)",
+          "domain": "pubchem.ncbi.nlm.nih.gov"
+        }
+      ]
+    },
+    "blog": {
+      "internal": [
+        {
+          "target": "/",
+          "anchor": "Supreme Steroids EU",
+          "isExact": true,
+          "intent": "navigational"
+        },
+        {
+          "target": "/shop",
+          "anchor": "shop oral and injectable steroids",
+          "isExact": false,
+          "intent": "transactional"
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "bulk steroid orders",
+          "isExact": false,
+          "intent": "commercial"
+        },
+        {
+          "target": "/category/anavar",
+          "anchor": "buy Anavar",
+          "isExact": true,
+          "intent": "transactional"
+        },
+        {
+          "target": "/category/dianabol",
+          "anchor": "Dianabol tablets price",
+          "isExact": true,
+          "intent": "transactional"
+        },
+        {
+          "target": "/category/winstrol",
+          "anchor": "Winstrol steroids",
+          "isExact": false,
+          "intent": "commercial"
+        },
+        {
+          "target": "/category/clenbuterol",
+          "anchor": "Clenbuterol 40mcg tablets",
+          "isExact": false,
+          "intent": "commercial"
+        },
+        {
+          "target": "/category/sustanon",
+          "anchor": "Testosterone Sustanon",
+          "isExact": false,
+          "intent": "transactional"
+        }
+      ],
+      "outbound": [
+        {
+          "url": "https://pubchem.ncbi.nlm.nih.gov/compound/Stanozolol",
+          "anchor": "PubChem compound summary for Stanozolol",
+          "domain": "pubchem.ncbi.nlm.nih.gov"
+        },
+        {
+          "url": "https://pubmed.ncbi.nlm.nih.gov/",
+          "anchor": "NIH PubMed peer-reviewed biomedical literature database",
+          "domain": "pubmed.ncbi.nlm.nih.gov"
+        },
+        {
+          "url": "https://www.ema.europa.eu/en/human-regulatory-overview/research-development/compliance-research-development/good-manufacturing-practice",
+          "anchor": "European Medicines Agency (EMA) Good Manufacturing Practice standards",
+          "domain": "ema.europa.eu"
+        }
+      ]
+    },
+    "content": {
+      "internal": [
+        {
+          "target": "/",
+          "anchor": "supremesteroids",
+          "isExact": false,
+          "intent": "navigational"
+        },
+        {
+          "target": "/shop",
+          "anchor": "shop oral and injectable steroids",
+          "isExact": false,
+          "intent": "transactional"
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "bulk steroid orders",
+          "isExact": false,
+          "intent": "commercial"
+        },
+        {
+          "target": "/category/anavar",
+          "anchor": "Anavar for sale",
+          "isExact": false,
+          "intent": "transactional"
+        },
+        {
+          "target": "/category/dianabol",
+          "anchor": "Dianabol tablets price",
+          "isExact": true,
+          "intent": "transactional"
+        },
+        {
+          "target": "/category/winstrol",
+          "anchor": "Winstrol tablets",
+          "isExact": true,
+          "intent": "commercial"
+        }
+      ],
+      "outbound": [
+        {
+          "url": "https://www.ema.europa.eu/en/human-regulatory-overview/research-development/compliance-research-development/good-manufacturing-practice",
+          "anchor": "European Medicines Agency (EMA) Good Manufacturing Practice standards",
+          "domain": "ema.europa.eu"
+        },
+        {
+          "url": "https://www.ecb.europa.eu/paym/integration/retail/sepa/html/index.en.html",
+          "anchor": "European Central Bank Single Euro Payments Area (SEPA) overview",
+          "domain": "ecb.europa.eu"
+        }
+      ]
+    }
+  },
+  "validation": {
+    "cannibalizationIssues": 0,
+    "outboundMin": 2,
+    "outboundMax": 3,
+    "maxInternalCap": 10
+  }
+}

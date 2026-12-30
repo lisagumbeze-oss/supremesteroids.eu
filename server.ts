@@ -2676,6 +2676,49 @@ async function createServer() {
     prodTemplate = fs.readFileSync(path.join(__dirname, 'dist/index.html'), 'utf8');
   }
 
+const linkPlanPath = path.join(__dirname, 'seo/link-plan.json');
+const loadedLinkPlan = readJsonSafe<{
+  templates?: Record<
+    string,
+    {
+      internal: Array<{ target: string; anchor: string; intent?: string }>;
+      outbound: Array<{ url: string; anchor: string; domain: string }>;
+    }
+  >;
+}>(linkPlanPath, {});
+
+function resolveLinkMeshForPath(cleanPath: string) {
+  const templates = loadedLinkPlan.templates;
+  if (!templates) return null;
+  if (NOINDEX_PATH_PREFIXES.some((prefix) => cleanPath === prefix || cleanPath.startsWith(`${prefix}/`))) {
+    return null;
+  }
+  const tplKey =
+    cleanPath === '/'
+      ? 'home'
+      : cleanPath === '/shop'
+        ? 'shop'
+        : cleanPath === '/wholesale'
+          ? 'wholesale'
+          : cleanPath === '/deals'
+            ? 'deals'
+            : cleanPath.startsWith('/category/')
+              ? 'category'
+              : cleanPath.startsWith('/brand/')
+                ? 'brand'
+                : cleanPath.startsWith('/product/')
+                  ? 'product'
+                  : cleanPath.startsWith('/blog')
+                    ? 'blog'
+                    : 'content';
+  const entry = templates[tplKey] ?? templates.content;
+  if (!entry) return null;
+  return {
+    internal: entry.internal.filter((l) => l.target !== cleanPath),
+    outbound: entry.outbound,
+  };
+}
+
   async function renderInertia(
     req: Request,
     res: Response,
@@ -2685,7 +2728,12 @@ async function createServer() {
   ) {
     const session = getSession(req, res);
     const shared = buildSharedProps(session);
-    const mergedProps: Record<string, unknown> = { ...shared, ...pageProps };
+    const cleanPathForMesh = (req.originalUrl || req.url || '/').split('?')[0];
+    const mergedProps: Record<string, unknown> = {
+      ...shared,
+      link_mesh: statusCode < 400 ? resolveLinkMeshForPath(cleanPathForMesh) : null,
+      ...pageProps,
+    };
 
     const partialComponent = req.get('X-Inertia-Partial-Component');
     const partialData = req.get('X-Inertia-Partial-Data');

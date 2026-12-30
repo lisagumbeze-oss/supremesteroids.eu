@@ -1,0 +1,69 @@
+{
+  "updatedAt": "2026-12-30T11:40:00+01:00",
+  "sources": [
+    {
+      "id": "pubchem-oxandrolone",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/Oxandrolone",
+      "anchor": "PubChem chemical monograph for Oxandrolone (NCBI)",
+      "topics": ["anavar", "oral-steroids", "home", "shop", "product"],
+      "domain": "pubchem.ncbi.nlm.nih.gov",
+      "status": "verified"
+    },
+    {
+      "id": "pubchem-testosterone-enanthate",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/Testosterone-enanthate",
+      "anchor": "NCBI PubChem profile for Testosterone Enanthate",
+      "topics": ["testosterone-enanthate", "testosterone", "injectable-steroids", "tri-ester", "sustanon", "product"],
+      "domain": "pubchem.ncbi.nlm.nih.gov",
+      "status": "verified"
+    },
+    {
+      "id": "pubchem-stanozolol",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/Stanozolol",
+      "anchor": "PubChem compound summary for Stanozolol",
+      "topics": ["winstrol", "oral-steroids", "blog"],
+      "domain": "pubchem.ncbi.nlm.nih.gov",
+      "status": "verified"
+    },
+    {
+      "id": "pubchem-methandienone",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/Methandrostenolone",
+      "anchor": "NCBI PubChem entry for Methandienone",
+      "topics": ["dianabol", "oral-steroids", "bulking"],
+      "domain": "pubchem.ncbi.nlm.nih.gov",
+      "status": "verified"
+    },
+    {
+      "id": "ema-gmp",
+      "url": "https://www.ema.europa.eu/en/human-regulatory-overview/research-development/compliance-research-development/good-manufacturing-practice",
+      "anchor": "European Medicines Agency (EMA) Good Manufacturing Practice standards",
+      "topics": ["home", "shop", "brand", "lab-tests", "wholesale", "deals", "peptides", "pct", "product"],
+      "domain": "ema.europa.eu",
+      "status": "verified"
+    },
+    {
+      "id": "ecb-sepa",
+      "url": "https://www.ecb.europa.eu/paym/integration/retail/sepa/html/index.en.html",
+      "anchor": "European Central Bank Single Euro Payments Area (SEPA) overview",
+      "topics": ["home", "wholesale", "deals", "shop", "delivery-info", "payment-methods"],
+      "domain": "ecb.europa.eu",
+      "status": "verified"
+    },
+    {
+      "id": "who-injection-safety",
+      "url": "https://www.who.int/teams/integrated-health-services/infection-prevention-control/injection-safety",
+      "anchor": "World Health Organization (WHO) sterile injection safety guidelines",
+      "topics": ["needles-and-syringes", "injectable-steroids", "testosterone", "peptides"],
+      "domain": "who.int",
+      "status": "verified"
+    },
+    {
+      "id": "pubmed-endocrine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/",
+      "anchor": "NIH PubMed peer-reviewed biomedical literature database",
+      "topics": ["blog", "peptides", "pct", "sarms-eu", "clenbuterol", "brand", "product"],
+      "domain": "pubmed.ncbi.nlm.nih.gov",
+      "status": "verified"
+    }
+  ]
+}
