@@ -1,6 +1,7 @@
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
   AlertCircle,
+  BarChart3,
   Bell,
   CheckCircle2,
   ClipboardCheck,
@@ -19,6 +20,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { AdminAnalyticsCharts } from '@/components/admin/AdminAnalyticsCharts';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { ADMIN_EMAIL, auth, signInWithGoogle, signOutFirebase } from '@/lib/firebase';
 import {
@@ -56,7 +58,7 @@ type CatalogRow = {
   stock_qty: number;
 };
 
-type TabKey = 'orders' | 'proofs' | 'reviews' | 'pricing' | 'subscribers';
+type TabKey = 'analytics' | 'orders' | 'proofs' | 'reviews' | 'pricing' | 'subscribers';
 
 function formatTimestamp(ts?: { seconds: number } | string | null): string {
   if (!ts) return '—';
@@ -81,7 +83,7 @@ export default function AdminDashboard({
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [signingIn, setSigningIn] = useState(false);
-  const [activeTab, setActiveTab] = useState<TabKey>('orders');
+  const [activeTab, setActiveTab] = useState<TabKey>('analytics');
 
   const [orders, setOrders] = useState<PersistedOrder[]>([]);
   const [proofs, setProofs] = useState<PersistedPaymentProof[]>([]);
@@ -551,6 +553,7 @@ export default function AdminDashboard({
 
               <div role="tablist" className="mb-6 flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-slate-100/80 p-1.5">
                 {[
+                  { key: 'analytics' as const, label: 'Analytics (D3)', icon: BarChart3 },
                   { key: 'orders' as const, label: `Orders & Tracking (${orders.length})`, icon: Truck },
                   { key: 'proofs' as const, label: `Payment Proofs (${pendingProofsCount})`, icon: ClipboardCheck },
                   { key: 'reviews' as const, label: `Reviews (${pendingReviewsCount} pending)`, icon: MessageSquare },
@@ -576,6 +579,10 @@ export default function AdminDashboard({
                   );
                 })}
               </div>
+
+              {activeTab === 'analytics' ? (
+                <AdminAnalyticsCharts orders={orders} catalogProducts={catalogProducts} />
+              ) : null}
 
               {activeTab === 'orders' ? (
                 <section className="space-y-4">
