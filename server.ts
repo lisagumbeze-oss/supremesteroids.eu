@@ -8201,6 +8201,16 @@ ${itemsXml}
       session.errors = { email: 'Please enter a valid email address.' };
     } else {
       newsletterEmails.add(email);
+      if (neonPool) {
+        void neonPool
+          .query(
+            `INSERT INTO newsletter_subscribers (email, locale, source, subscribed_at)
+             VALUES ($1, $2, 'storefront', NOW())
+             ON CONFLICT (email) DO NOTHING`,
+            [email, session.locale || 'en'],
+          )
+          .catch(() => {});
+      }
       session.flash = { success: 'Thank you for subscribing to European catalogue updates.' };
       void sendTransactionalEmail({
         idempotencyKey: `newsletter:${email}`,
@@ -8221,6 +8231,30 @@ ${itemsXml}
         }),
         text: `Thank you for subscribing to Supreme Steroids EU updates. Browse the catalogue: ${STORE_DOMAIN}/shop`,
       });
+      const adminNewsletterHtml = wrapBrandedEmail({
+        preheader: `New newsletter signup: ${email}`,
+        eyebrow: 'Admin Alert · Newsletter Signup',
+        heading: 'New newsletter subscriber',
+        bodyHtml: `<p><strong>Subscriber Email:</strong> ${escapeEmailHtml(email)}<br />
+          <strong>Locale:</strong> ${escapeEmailHtml((session.locale || 'en').toUpperCase())}<br />
+          <strong>Subscribed At:</strong> ${escapeEmailHtml(new Date().toISOString())}</p>`,
+        ctaLabel: 'Open Admin Dashboard',
+        ctaUrl: `${STORE_DOMAIN}/admin`,
+        secondaryCtaLabel: 'Email Subscriber',
+        secondaryCtaUrl: `mailto:${email}`,
+      });
+      for (const adminEmail of ADMIN_ORDER_EMAILS) {
+        void sendTransactionalEmail({
+          idempotencyKey: `newsletter:${email}:admin:${adminEmail}`,
+          template: 'admin_newsletter_signup',
+          recipientRole: 'admin',
+          to: adminEmail,
+          replyTo: email,
+          subject: `New newsletter signup — ${email}`,
+          html: adminNewsletterHtml,
+          text: `New newsletter signup: ${email} (locale: ${(session.locale || 'en').toUpperCase()}).`,
+        });
+      }
     }
     res.redirect(303, req.get('Referer') || '/');
   });
