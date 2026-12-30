@@ -8,6 +8,7 @@ import { CuratedBundles } from '@/components/home/CuratedBundles';
 import { EditorialFeature } from '@/components/home/EditorialFeature';
 import { FaqSection } from '@/components/home/FaqSection';
 import { HeroSection } from '@/components/home/HeroSection';
+import { PromoBanner } from '@/components/home/PromoBanner';
 import { NewsletterSignup } from '@/components/home/NewsletterSignup';
 import { ShippingInformation } from '@/components/home/ShippingInformation';
 import { ProductCard } from '@/components/ProductCard';
@@ -92,7 +93,12 @@ export default function Home({
       {sections.map((section) => {
         switch (section.key) {
           case 'hero':
-            return <HeroSection key={section.key} hero={data.hero} />;
+            return (
+              <div key={section.key}>
+                <HeroSection hero={data.hero} />
+                <PromoBanner />
+              </div>
+            );
           case 'featured':
             if (!currentTab) return null;
             return (

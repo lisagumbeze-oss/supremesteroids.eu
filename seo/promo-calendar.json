@@ -1,0 +1,79 @@
+{
+  "generatedAt": "2026-12-30T11:20:00+01:00",
+  "timezone": "Europe/Amsterdam",
+  "market": "European Union (27 member states, EUR)",
+  "season": "Northern Hemisphere Winter",
+  "occasions": [
+    {
+      "id": "new-year-2027-reset",
+      "name": "New Year 2027 Performance Reset",
+      "startDate": "2026-12-30",
+      "endDate": "2027-01-12",
+      "type": "seasonal_shopping",
+      "relevance": "high",
+      "leadDays": 0,
+      "status": "active",
+      "notes": "Peak European training & body-recomposition resolution period."
+    },
+    {
+      "id": "epiphany-2027",
+      "name": "Epiphany / Three Kings Day (ES, IT, DE, AT, PL)",
+      "startDate": "2027-01-05",
+      "endDate": "2027-01-06",
+      "type": "cultural_holiday",
+      "relevance": "medium",
+      "leadDays": 5,
+      "status": "covered_by_new_year"
+    },
+    {
+      "id": "jan-payday-2027",
+      "name": "January Month-End Payday Restock",
+      "startDate": "2027-01-25",
+      "endDate": "2027-02-01",
+      "type": "payday",
+      "relevance": "high",
+      "leadDays": 3,
+      "status": "queued"
+    },
+    {
+      "id": "valentines-2027",
+      "name": "Valentine's Recovery & Vitality Week",
+      "startDate": "2027-02-08",
+      "endDate": "2027-02-14",
+      "type": "relationship",
+      "relevance": "medium",
+      "leadDays": 7,
+      "status": "queued"
+    },
+    {
+      "id": "spring-prep-2027",
+      "name": "Early Spring Cutting Prep",
+      "startDate": "2027-03-01",
+      "endDate": "2027-03-14",
+      "type": "seasonal_shopping",
+      "relevance": "high",
+      "leadDays": 7,
+      "status": "queued"
+    },
+    {
+      "id": "womens-day-2027",
+      "name": "International Women's Day (EU)",
+      "startDate": "2027-03-06",
+      "endDate": "2027-03-08",
+      "type": "cultural",
+      "relevance": "medium",
+      "leadDays": 5,
+      "status": "queued"
+    },
+    {
+      "id": "spring-equinox-2027",
+      "name": "Spring Equinox Cutting & Peptides Launch",
+      "startDate": "2027-03-20",
+      "endDate": "2027-03-31",
+      "type": "seasonal_shopping",
+      "relevance": "high",
+      "leadDays": 7,
+      "status": "queued"
+    }
+  ]
+}

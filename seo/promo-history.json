@@ -1,0 +1,13 @@
+{
+  "campaigns": [
+    {
+      "campaignId": "new-year-2027-reset",
+      "name": "New Year 2027 Performance Reset",
+      "mechanic": "spend_and_save_tiers + lowered_free_shipping",
+      "startsAt": "2026-12-30T00:00:00+01:00",
+      "endsAt": "2027-01-12T23:59:59+01:00",
+      "rulesSummary": "Spend €150 save €15 / €250 save €35 / €400 save €70 (best-of vs wholesale/bundle) + Free EU delivery at €249",
+      "status": "active"
+    }
+  ]
+}

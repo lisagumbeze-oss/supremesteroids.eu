@@ -68,6 +68,7 @@ export function Footer() {
             <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-900">{t('footer.colCatalogue')}</h2>
             <ul className="mt-3 space-y-2 text-[13px]">
               <li><Link href="/shop" prefetch="hover" cacheFor="2m" className="hover:text-brand">All Products</Link></li>
+              <li><Link href="/deals" prefetch="hover" cacheFor="2m" className="font-semibold text-emerald-700 hover:underline">Seasonal Deals &amp; Offers</Link></li>
               <li><Link href="/wholesale" prefetch="hover" cacheFor="2m" className="font-semibold text-brand hover:underline">Wholesale &amp; Bulk Orders</Link></li>
               <li><Link href="/shop?collection=featured" prefetch="hover" cacheFor="2m" className="hover:text-brand">Featured</Link></li>
               <li><Link href="/shop?collection=new" prefetch="hover" cacheFor="2m" className="hover:text-brand">New Arrivals</Link></li>

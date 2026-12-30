@@ -884,6 +884,77 @@ function getCountryTransitWindow(countryCode: string, methodCode: string): [numb
   return [7, 14];
 }
 
+interface SeasonalPromoConfig {
+  enabled: boolean;
+  campaignId: string;
+  name: string;
+  badge: string;
+  headline: string;
+  subheadline: string;
+  ctaLabel: string;
+  ctaUrl: string;
+  startsAt: string;
+  endsAt: string;
+  timezone: string;
+  freeShippingThresholdEur: number;
+  spendTiers: Array<{ minSpendEur: number; discountEur: number; label: string }>;
+  terms: string;
+}
+
+const seasonalPromoConfigPath = path.join(__dirname, 'seo/promo.config.json');
+const seasonalPromoConfig = readJsonSafe<SeasonalPromoConfig>(seasonalPromoConfigPath, {
+  enabled: true,
+  campaignId: 'new-year-2027-reset',
+  name: 'New Year 2027 Performance Reset',
+  badge: 'New Year EU Event',
+  headline: 'New Year 2027 EU Event — Spend & Save up to €70 + Free EU Delivery at €249',
+  subheadline: 'Automatic tiered EUR savings applied at checkout across all in-stock lines. No coupon code needed.',
+  ctaLabel: 'Shop New Year Deals',
+  ctaUrl: '/deals',
+  startsAt: '2026-12-30T00:00:00+01:00',
+  endsAt: '2027-01-12T23:59:59+01:00',
+  timezone: 'Europe/Amsterdam',
+  freeShippingThresholdEur: 249,
+  spendTiers: [
+    { minSpendEur: 150, discountEur: 15, label: 'Spend €150+, save €15' },
+    { minSpendEur: 250, discountEur: 35, label: 'Spend €250+, save €35' },
+    { minSpendEur: 400, discountEur: 70, label: 'Spend €400+, save €70' },
+  ],
+  terms:
+    'Valid from 30 Dec 2026 00:00 CET through 12 Jan 2027 23:59 CET on in-stock EU catalogue items. Best-of stacking applies.',
+});
+
+function getActiveSeasonalPromo(nowMs = Date.now()): SeasonalPromoConfig | null {
+  if (process.env.PROMO_ENGINE_ENABLED === 'false' || !seasonalPromoConfig.enabled) return null;
+  const startMs = Date.parse(seasonalPromoConfig.startsAt);
+  const endMs = Date.parse(seasonalPromoConfig.endsAt);
+  if (!Number.isFinite(startMs) || !Number.isFinite(endMs)) return null;
+  if (nowMs < startMs || nowMs > endMs) return null;
+  return seasonalPromoConfig;
+}
+
+function getEffectiveFreeShippingThreshold(): number {
+  const active = getActiveSeasonalPromo();
+  if (active && Number.isFinite(active.freeShippingThresholdEur) && active.freeShippingThresholdEur > 0) {
+    return Math.min(FREE_SHIPPING_THRESHOLD, active.freeShippingThresholdEur);
+  }
+  return FREE_SHIPPING_THRESHOLD;
+}
+
+function getSeasonalSpendDiscount(baseSubtotalEur: number): { discountEur: number; label: string | null } {
+  const active = getActiveSeasonalPromo();
+  if (!active || baseSubtotalEur <= 0) return { discountEur: 0, label: null };
+  const sorted = [...active.spendTiers].sort((a, b) => b.minSpendEur - a.minSpendEur);
+  for (const tier of sorted) {
+    if (baseSubtotalEur >= tier.minSpendEur) {
+      // Enforce 20% max discount guardrail
+      const capped = Math.min(tier.discountEur, Math.floor(baseSubtotalEur * 0.2 * 100) / 100);
+      return { discountEur: capped, label: `${active.badge} (−€${money(capped)})` };
+    }
+  }
+  return { discountEur: 0, label: null };
+}
+
 function computeShippingRates(subtotal: number, countryCode: string, locale: SupportedLocale = 'en') {
   const code = (countryCode || 'DE').toUpperCase();
   const zone = EU_MEMBER_CODES.has(code)
@@ -891,8 +962,9 @@ function computeShippingRates(subtotal: number, countryCode: string, locale: Sup
     : NON_EU_EUROPE_CODES.has(code)
       ? 'EUROPE_NON_EU'
       : 'INTERNATIONAL';
+  const freeThreshold = getEffectiveFreeShippingThreshold();
   return SHIPPING_METHODS.filter((m) => m.zone === zone).map((m) => {
-    const isFree = m.is_eligible_for_free_threshold && subtotal >= FREE_SHIPPING_THRESHOLD;
+    const isFree = m.is_eligible_for_free_threshold && subtotal >= freeThreshold;
     const rate = isFree ? 0 : m.rate;
     const [minD, maxD] = getCountryTransitWindow(code, m.code);
     return {
@@ -2297,14 +2369,19 @@ function buildCartPayload(lines: CartLineRecord[], sessionId: string) {
   baseSubtotal = Math.round(baseSubtotal * 100) / 100;
   volumeDiscountTotal = Math.round(volumeDiscountTotal * 100) / 100;
   bundleDiscountTotal = Math.round(bundleDiscountTotal * 100) / 100;
-  const totalSavings = Math.round((volumeDiscountTotal + bundleDiscountTotal) * 100) / 100;
+  const lineTierSavings = Math.round((volumeDiscountTotal + bundleDiscountTotal) * 100) / 100;
+  const seasonal = getSeasonalSpendDiscount(baseSubtotal);
+  const useSeasonal = seasonal.discountEur > lineTierSavings;
+  const totalSavings = useSeasonal ? seasonal.discountEur : lineTierSavings;
   const subtotal = Math.max(0, Math.round((baseSubtotal - totalSavings) * 100) / 100);
   const itemsCount = items.reduce((sum, item) => sum + item.quantity, 0);
-  const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
-  const progress = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
+  const freeThreshold = getEffectiveFreeShippingThreshold();
+  const remaining = Math.max(0, freeThreshold - subtotal);
+  const progress = Math.min(100, Math.round((subtotal / freeThreshold) * 100));
 
-  const discountLabel =
-    volumeDiscountTotal > 0 && bundleDiscountTotal > 0
+  const discountLabel = useSeasonal
+    ? seasonal.label
+    : volumeDiscountTotal > 0 && bundleDiscountTotal > 0
       ? 'Volume & bundle savings'
       : bundleDiscountTotal > 0
         ? 'Bundle savings (10%)'
@@ -2370,6 +2447,7 @@ function buildSharedProps(session: SessionState) {
           }
         : null,
     },
+    active_promo: getActiveSeasonalPromo(),
     store: {
       name: STORE_NAME,
       legal_name: 'Supreme Steroids EU',
@@ -3033,6 +3111,7 @@ async function createServer() {
     }> = [
       { loc: `${STORE_DOMAIN}/`, lastmod: today, changefreq: 'daily', priority: '1.0' },
       { loc: `${STORE_DOMAIN}/shop`, lastmod: today, changefreq: 'daily', priority: '0.9' },
+      { loc: `${STORE_DOMAIN}/deals`, lastmod: today, changefreq: 'daily', priority: '0.9' },
       { loc: `${STORE_DOMAIN}/wholesale`, lastmod: today, changefreq: 'weekly', priority: '0.9' },
       { loc: `${STORE_DOMAIN}/bundles`, lastmod: today, changefreq: 'weekly', priority: '0.8' },
       { loc: `${STORE_DOMAIN}/reviews`, lastmod: today, changefreq: 'daily', priority: '0.8' },
@@ -3860,6 +3939,79 @@ async function createServer() {
       });
     }
     res.json({ message: 'Added to cart.', cart: buildCartPayload(session.cart, session.id) });
+  });
+
+  app.get('/new-year-sale', (_req, res) => res.redirect(301, '/deals'));
+
+  app.get('/deals', async (req, res) => {
+    const activePromo = getActiveSeasonalPromo();
+    const isEnded = !activePromo;
+    const promo = activePromo ?? seasonalPromoConfig;
+
+    const dealProducts = products
+      .filter((p) => p.stock_qty > 0 && (p.is_featured || (p.compare_at_price && p.compare_at_price > p.price)))
+      .slice(0, 16)
+      .map(toProductCard);
+
+    const dealFaqs = [
+      {
+        question: `What is the ${promo.name} offer at Supreme Steroids EU and how do I get it?`,
+        answer: isEnded
+          ? 'The New Year 2027 EU Event has ended. Subscribe below or browse our permanent Bundles and Wholesale pages for ongoing EUR savings up to 30% off.'
+          : 'Add any in-stock EU catalogue products to your basket. Spend €150+ to save €15, €250+ to save €35, or €400+ to save €70 automatically at checkout — plus free tracked EU delivery at €249+.',
+      },
+      {
+        question: 'Do I need a coupon code for the New Year Spend & Save discount?',
+        answer: 'No coupon code is required. Qualifying tier discounts and the lowered €249 free EU shipping threshold apply automatically on the server at cart and checkout.',
+      },
+      {
+        question: 'Does the seasonal offer stack with Wholesale tiers or Bundles?',
+        answer: 'Our checkout automatically applies whichever single discount gives you the largest EUR saving (Spend & Save, Wholesale 10%–30%, or 10% Bundle discount), and combines it with Free EU Shipping.',
+      },
+      {
+        question: 'When does the New Year 2027 EU Event end?',
+        answer: 'The event ends automatically on 12 January 2027 at 23:59 CET (Europe/Amsterdam). All orders placed before the cutoff receive the promotional pricing.',
+      },
+    ];
+
+    const breadcrumbs = [
+      { name: 'Home', url: '/' },
+      { name: isEnded ? 'Deals & Offers' : promo.name, url: '/deals' },
+    ];
+
+    await renderInertia(req, res, 'Catalogue/Deals', {
+      promo,
+      is_ended: isEnded,
+      products: dealProducts,
+      bundles: curatedBundles,
+      faqs: dealFaqs,
+      standard_free_shipping: FREE_SHIPPING_THRESHOLD,
+      answer_capsule: isEnded
+        ? 'Browse current Supreme Steroids EU offers, curated multi-item bundles, and public wholesale pricing (10%–30% off) with discreet tracked European shipping.'
+        : `${promo.name} at Supreme Steroids EU: automatic Spend & Save (€15 off €150+, €35 off €250+, €70 off €400+) plus free tracked EU delivery at €249 through 12 Jan 2027 CET.`,
+      structured_data: [
+        buildBreadcrumbSchema(breadcrumbs),
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: dealFaqs.map((f) => ({
+            '@type': 'Question',
+            name: f.question,
+            acceptedAnswer: { '@type': 'Answer', text: f.answer },
+          })),
+        },
+      ],
+      seo: {
+        title: isEnded
+          ? 'EU Deals, Bundles & Seasonal Offers | Supreme Steroids EU'
+          : `${promo.name}: Save up to €70 + Free EU Delivery | Supreme Steroids EU`,
+        description: isEnded
+          ? 'Explore ongoing EUR offers, multi-item stacks, and wholesale tiers up to 30% off at Supreme Steroids EU with discreet tracked European delivery.'
+          : 'New Year 2027 EU Event at Supreme Steroids EU: automatic Spend & Save (€15 / €35 / €70 off) + free tracked EU shipping at €249 until 12 Jan 2027.',
+        canonical: `${STORE_DOMAIN}/deals`,
+        og_image: `${STORE_DOMAIN}/assets/branding/supreme-steroids-og.png`,
+      },
+    });
   });
 
   app.get('/bundles', async (req, res) => {

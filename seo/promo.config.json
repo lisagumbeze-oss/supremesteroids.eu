@@ -1,0 +1,25 @@
+{
+  "enabled": true,
+  "campaignId": "new-year-2027-reset",
+  "name": "New Year 2027 Performance Reset",
+  "badge": "New Year EU Event",
+  "headline": "New Year 2027 EU Event — Spend & Save up to €70 + Free EU Delivery at €249",
+  "subheadline": "Automatic tiered EUR savings applied at checkout across all in-stock oral, injectable, peptide, SARM, and PCT lines. No coupon code needed.",
+  "ctaLabel": "Shop New Year Deals",
+  "ctaUrl": "/deals",
+  "startsAt": "2026-12-30T00:00:00+01:00",
+  "endsAt": "2027-01-12T23:59:59+01:00",
+  "timezone": "Europe/Amsterdam",
+  "freeShippingThresholdEur": 249,
+  "spendTiers": [
+    { "minSpendEur": 150, "discountEur": 15, "label": "Spend €150+, save €15" },
+    { "minSpendEur": 250, "discountEur": 35, "label": "Spend €250+, save €35" },
+    { "minSpendEur": 400, "discountEur": 70, "label": "Spend €400+, save €70" }
+  ],
+  "stacking": {
+    "withWholesaleOrBundle": "best_of",
+    "withFreeShipping": true,
+    "maxDiscountPercentGuardrail": 20
+  },
+  "terms": "Valid from 30 Dec 2026 00:00 CET through 12 Jan 2027 23:59 CET on in-stock EU catalogue items. Automatic Spend & Save tiers apply the highest single discount (does not stack with wholesale or bundle percentages). Free tracked EU shipping applies automatically at €249.00+ during the event."
+}
