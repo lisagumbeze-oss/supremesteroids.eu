@@ -237,19 +237,20 @@ export default function AdminDashboard({
   };
 
   const syncServerOrder = async (payload: Record<string, unknown>) => {
-    try {
-      const token = await getAdminToken();
-      if (!token) return;
-      await fetch('/api/admin/order-sync', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(payload),
-      });
-    } catch {
-      // Firestore remains authoritative
+    const token = await getAdminToken();
+    const res = await fetch('/api/admin/order-sync', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const errBody = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
+      throw new Error(errBody.message || errBody.error || `Order update failed (${res.status}).`);
     }
   };
 
@@ -261,7 +262,6 @@ export default function AdminDashboard({
     setBusyId(proofId || order.id);
     setBanner(null);
     try {
-      await adminApproveOrRejectPayment(order, decision, proofId);
       await syncServerOrder({
         order_id: order.id,
         status: decision === 'PAID' ? (order.trackingNumber ? 'DISPATCHED' : 'PAID') : 'PENDING_PAYMENT',
@@ -297,7 +297,6 @@ export default function AdminDashboard({
     setBusyId(order.id);
     setBanner(null);
     try {
-      await adminPostTracking(order, trackingForm);
       await syncServerOrder({
         order_id: order.id,
         status: 'DISPATCHED',
@@ -348,36 +347,39 @@ export default function AdminDashboard({
     setBusyId(prod.id);
     setBanner(null);
     try {
-      const saved = await adminSaveProductOverride({
+      const token = await getAdminToken();
+      const res = await fetch('/api/admin/catalog-override', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          product_id: prod.id,
+          price_eur: priceEur,
+          compare_at_price_eur: compareAt,
+          stock_qty: stockQty,
+        }),
+      });
+      if (!res.ok) {
+        const errBody = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
+        throw new Error(errBody.message || errBody.error || `Failed to save price override (${res.status}).`);
+      }
+
+      const saved: PersistedProductOverride = {
         productId: prod.id,
         slug: prod.slug,
         name: prod.name,
         priceEur,
         compareAtPriceEur: compareAt,
-        stockQty,
-      });
-
-      const token = await getAdminToken();
-      if (token) {
-        await fetch('/api/admin/catalog-override', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            product_id: prod.id,
-            price_eur: saved.priceEur,
-            compare_at_price_eur: saved.compareAtPriceEur ?? null,
-            stock_qty: saved.stockQty,
-          }),
-        });
-      }
-
+        stockQty: Math.round(stockQty),
+      };
       setOverridesMap((prev) => ({ ...prev, [prod.id]: saved }));
       setBanner({
         type: 'success',
-        message: `Updated ${prod.name} to €${saved.priceEur.toFixed(2)} (stock: ${saved.stockQty}). Persisted across redeploys.`,
+        message: `Updated ${prod.name} to €${saved.priceEur.toFixed(2)} (stock: ${saved.stockQty}). Saved to Neon PostgreSQL.`,
       });
     } catch (err) {
       setBanner({
@@ -397,28 +399,31 @@ export default function AdminDashboard({
     setBusyId(review.id);
     setBanner(null);
     try {
-      await adminModerateReview(review.id, { status, verifiedPurchase });
       const token = await getAdminToken();
-      if (token) {
-        await fetch('/api/admin/review-sync', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            id: review.id,
-            status,
-            product_slug: review.productSlug,
-            product_name: review.productName,
-            rating: review.rating,
-            title: review.title,
-            body: review.body,
-            display_name: review.displayName,
-            region: review.region ?? '',
-            verified_purchase: status === 'APPROVED' ? verifiedPurchase : false,
-          }),
-        }).catch(() => {});
+      const res = await fetch('/api/admin/review-sync', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          id: review.id,
+          status,
+          product_slug: review.productSlug,
+          product_name: review.productName,
+          rating: review.rating,
+          title: review.title,
+          body: review.body,
+          display_name: review.displayName,
+          region: review.region ?? '',
+          verified_purchase: status === 'APPROVED' ? verifiedPurchase : false,
+        }),
+      });
+      if (!res.ok) {
+        const errBody = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
+        throw new Error(errBody.message || errBody.error || `Unable to moderate review (${res.status}).`);
       }
       setBanner({
         type: 'success',

@@ -5898,6 +5898,15 @@ ${itemsXml}
       res.status(404).json({ message: 'Product not found in catalogue.' });
       return;
     }
+    const targetProd = productById.get(productId);
+    if (neonPool && targetProd) {
+      await neonPool
+        .query(
+          `UPDATE products SET price_eur = $1, compare_at_price_eur = $2, stock_qty = $3, updated_at = NOW() WHERE slug = $4`,
+          [priceEur, compareAtPriceEur, Math.round(stockQty), targetProd.slug],
+        )
+        .catch(() => {});
+    }
     res.json({ ok: true, product_id: productId, price_eur: priceEur, stock_qty: Math.round(stockQty) });
   });
 
@@ -5908,11 +5917,17 @@ ${itemsXml}
       return;
     }
     const orderId = String(req.body?.order_id ?? '').trim();
+    if (!orderId) {
+      res.status(422).json({ message: 'order_id is required.' });
+      return;
+    }
+    const status = String(req.body?.status ?? '').trim() || undefined;
+    const paymentStatus = String(req.body?.payment_status ?? '').trim() || undefined;
+    const trackingNumber = req.body?.tracking_number ? String(req.body.tracking_number).trim() : null;
+
     const existingOrder = orders.get(orderId);
     if (existingOrder) {
-      const status = String(req.body?.status ?? existingOrder.status);
-      const paymentStatus = String(req.body?.payment_status ?? '');
-      existingOrder.status = status;
+      if (status) existingOrder.status = status;
       existingOrder.status_label = String(req.body?.status_label ?? existingOrder.status_label);
       if (paymentStatus && existingOrder.payments?.[0]) {
         existingOrder.payments[0].status = paymentStatus;
@@ -5921,14 +5936,14 @@ ${itemsXml}
         );
         existingOrder.payment_status_label = existingOrder.payments[0].status_label;
       }
-      if (req.body?.tracking_number) {
+      if (trackingNumber) {
         existingOrder.tracking = {
           available: true,
           carrier: String(req.body?.tracking_carrier ?? 'EU Courier'),
-          tracking_number: String(req.body.tracking_number),
+          tracking_number: trackingNumber,
           tracking_url: req.body?.tracking_url ? String(req.body.tracking_url) : null,
           estimated_delivery: req.body?.estimated_delivery ? String(req.body.estimated_delivery) : null,
-          message: String(req.body?.tracking_message ?? `Dispatched with tracking ${req.body.tracking_number}.`),
+          message: String(req.body?.tracking_message ?? `Dispatched with tracking ${trackingNumber}.`),
         };
         const step = existingOrder.timeline.find((t) => t.key === 'dispatched');
         if (step) {
@@ -5944,7 +5959,21 @@ ${itemsXml}
         }
       }
     }
-    res.json({ ok: true });
+
+    if (neonPool) {
+      await neonPool
+        .query(
+          `UPDATE orders
+           SET status = COALESCE($1, status),
+               tracking_number = COALESCE($2, tracking_number),
+               updated_at = NOW()
+           WHERE id = $3`,
+          [status ?? null, trackingNumber, orderId],
+        )
+        .catch(() => {});
+    }
+
+    res.json({ ok: true, order_id: orderId, status: status ?? existingOrder?.status ?? null });
   });
 
   app.get('/api/admin/dashboard-data', async (req, res) => {
@@ -6044,7 +6073,10 @@ ${itemsXml}
             statusLabel: row.status || 'PENDING_PAYMENT',
             paymentMethod: row.payment_method === 'BANK_TRANSFER' ? 'BANK_TRANSFER' : 'CRYPTOCURRENCY',
             paymentMethodLabel: row.payment_method || 'Manual Payment',
-            paymentStatus: row.status === 'PAID' || row.status === 'SHIPPED' || row.status === 'DELIVERED' ? 'PAID' : 'PENDING',
+            paymentStatus:
+              row.status === 'PAID' || row.status === 'DISPATCHED' || row.status === 'SHIPPED' || row.status === 'DELIVERED'
+                ? 'PAID'
+                : 'PENDING',
             paymentStatusLabel: row.status || 'Pending',
             cryptoNetwork: null,
             subtotalAmount: money(Number(row.subtotal || 0)),
