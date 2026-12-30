@@ -146,9 +146,10 @@ export default function CatalogueIndex({
   const description =
     listing_kind === 'search'
       ? 'Results are limited to published, compliance-approved products.'
-      : listing_kind === 'brand'
-        ? 'Approved products from this brand.'
-        : context?.description || 'Lab-tested products with clear pricing and availability.';
+      : context?.description ||
+        (listing_kind === 'brand'
+          ? 'Approved products from this brand.'
+          : 'Lab-tested products with clear pricing and availability.');
 
   return (
     <StorefrontLayout seo={seo}>

@@ -32,6 +32,332 @@ const STORE_NAME = 'Supreme Steroids';
 const STORE_DOMAIN = 'https://supremesteroids.eu';
 const SUPPORT_EMAIL = 'info@supremesteroids.eu';
 
+interface SeoOverrideEntry {
+  title: string;
+  description: string;
+  intro?: string;
+  capsule?: string;
+}
+
+const CATEGORY_SEO_OVERRIDES: Record<string, SeoOverrideEntry> = {
+  anavar: {
+    title: 'Buy Anavar (Oxandrolone) Online EU — 10mg & 50mg | Supreme Steroids EU',
+    description:
+      'Shop lab-tested Anavar (Oxandrolone) 10mg & 50mg tablets in EUR from Pharmaqo Labs, Proper Labs, and Ultima. Batch-verifiable with discreet tracked EU shipping.',
+    intro:
+      'Browse authentic Anavar (Oxandrolone) 10mg and 50mg oral tablets priced in EUR. Sealed stock from Pharmaqo Labs, Proper Labs, and Ultima Pharmaceuticals with batch verification and discreet tracked European dispatch.',
+    capsule:
+      'Anavar (Oxandrolone) 10mg and 50mg tablets are stocked in EUR at Supreme Steroids EU with batch verification and discreet tracked EU shipping.',
+  },
+  dianabol: {
+    title: 'Dianabol Tablets (Methandienone) Price & Sale EU | Supreme Steroids EU',
+    description:
+      'Compare Dianabol (Methandienone) 10mg tablet prices in EUR from Pharmaqo Labs, Proper Labs, and Syncom Labs. Batch-verifiable stock with discreet EU delivery.',
+    intro:
+      'Compare Dianabol (Methandienone) oral tablets priced transparently in EUR. Genuine manufacturer-sealed packs from Pharmaqo Labs, Proper Labs, and Syncom Labs with discreet tracked delivery across Europe.',
+    capsule:
+      'Dianabol (Methandienone) 10mg tablets are listed in EUR at Supreme Steroids EU with live stock status, batch verification, and discreet European shipping.',
+  },
+  winstrol: {
+    title: 'Buy Winstrol Tablets (Stanozolol) 10mg & 50mg EU | Supreme Steroids EU',
+    description:
+      'Shop authentic Winstrol (Stanozolol) 10mg and 50mg oral tablets in EUR from Pharmaqo Labs, Proper Labs, Intex Pharma, and Syncom Labs with tracked EU delivery.',
+    intro:
+      'Explore Winstrol (Stanozolol) 10mg and 50mg tablets from Pharmaqo Labs, Proper Labs, Intex Pharma, and Syncom Labs. Every pack ships sealed in EUR with tracked European courier delivery.',
+    capsule:
+      'Winstrol (Stanozolol) 10mg and 50mg tablets are available in EUR at Supreme Steroids EU from verified laboratories with discreet tracked EU shipping.',
+  },
+  clenbuterol: {
+    title: 'Buy Clenbuterol 40mcg Tablets — EUR Prices | Supreme Steroids EU',
+    description:
+      'Compare Clenbuterol 40mcg tablet prices in EUR from Pharmaqo Labs, Proper Labs, Syncom Labs, and Sopharma. Sealed stock with fast, discreet EU shipping.',
+    intro:
+      'Shop Clenbuterol 40mcg tablets priced in EUR from Pharmaqo Labs, Proper Labs, Syncom Labs (Spiropent), and Sopharma. Batch-verifiable inventory with discreet tracked European dispatch.',
+    capsule:
+      'Clenbuterol 40mcg tablets are stocked in EUR at Supreme Steroids EU with confirmed pricing, batch verification, and discreet tracked delivery across Europe.',
+  },
+  sustanon: {
+    title: 'Sustanon 250 Price EU — Multi-Ester Testosterone | Supreme Steroids EU',
+    description:
+      'Check Sustanon 250 prices in EUR from Pharmaqo Labs, Beligas Pharmaceuticals, and Intex Pharma. Sealed multi-ester testosterone with discreet tracked EU delivery.',
+    intro:
+      'Browse authentic Sustanon 250 multi-ester testosterone vials priced in EUR from Pharmaqo Labs, Beligas Pharmaceuticals, and Intex Pharma with discreet tracked European shipping.',
+    capsule:
+      'Sustanon 250 vials are available in EUR at Supreme Steroids EU from verified manufacturers with batch codes and discreet tracked European courier delivery.',
+  },
+  'testosterone-enanthate': {
+    title: 'Testosterone Enanthate (Test E 300) Online EU | Supreme Steroids EU',
+    description:
+      'Shop Testosterone Enanthate (Test E 300) vials and amps in EUR from Pharmaqo Labs, Proper Labs, Hemi Pharma, Intex Pharma, and Syncom Labs with EU delivery.',
+    intro:
+      'Explore Testosterone Enanthate (Test E 300) formulations priced in EUR from Pharmaqo Labs, Proper Labs, Hemi Pharma, Intex Pharma, and Syncom Labs. Batch-verifiable stock with discreet EU dispatch.',
+    capsule:
+      'Testosterone Enanthate (Test E 300) vials and ampoules are stocked in EUR at Supreme Steroids EU with discreet tracked shipping across EU member states.',
+  },
+  'testosterone-cypionate': {
+    title: 'Testosterone Cypionate 200mg (Test 200) EU | Supreme Steroids EU',
+    description:
+      'Buy Testosterone Cypionate 200mg (Testex-C 200) in EUR from Proper Labs, Pharmaqo Labs, Beligas, and Hemi Pharma. Sealed stock with discreet tracked EU shipping.',
+    intro:
+      'Shop Testosterone Cypionate 200mg vials priced in EUR from Proper Labs, Pharmaqo Labs (Testex-C 200), Beligas Pharmaceuticals, and Hemi Pharma with discreet European courier delivery.',
+    capsule:
+      'Testosterone Cypionate 200mg formulations are available in EUR at Supreme Steroids EU with batch verification and discreet tracked European shipping.',
+  },
+  'tri-ester': {
+    title: 'Tri Ester Test 400 (Tri Test 400) Online EU | Supreme Steroids EU',
+    description:
+      'Buy Tri Ester Test 400 (Tri Test 400) blends in EUR from Pharmaqo Labs, Proper Labs, and Intex Pharma. Batch-verifiable high-concentration vials with EU delivery.',
+    intro:
+      'Browse Tri Ester Test 400 (Tri Test 400) multi-ester testosterone blends priced in EUR from Pharmaqo Labs, Proper Labs, and Intex Pharma with discreet tracked European shipping.',
+    capsule:
+      'Tri Ester Test 400 (Tri Test 400) blends are stocked in EUR at Supreme Steroids EU with batch verification and discreet tracked delivery across Europe.',
+  },
+  testosterone: {
+    title: 'Buy Testosterone Online EU — Enanthate, Cypionate & Gel | Supreme Steroids EU',
+    description:
+      'Shop injectable Testosterone Enanthate, Cypionate, Propionate, Sustanon 250, and Testosterone Gel in EUR with batch verification and discreet EU delivery.',
+    intro:
+      'Browse the complete European Testosterone catalogue including Test E 300, Test Cypionate 200, Sustanon 250, Tri Test 400, and Testosterone Gel priced transparently in EUR.',
+  },
+  peptides: {
+    title: 'Buy Peptides Online EU — BPC-157, TB-500 & Tirzepatide | Supreme Steroids EU',
+    description:
+      'Shop lab-tested European peptides including BPC-157, TB-500, Tirzepatide, Semaglutide, and NAD+ priced in EUR with discreet tracked EU courier delivery.',
+    intro:
+      'Explore batch-verifiable research peptides priced in EUR — including BPC-157, TB-500, Tirzepatide, Semaglutide, Ipamorelin, and NAD+ — shipped discreetly across the European Union.',
+    capsule:
+      'Supreme Steroids EU stocks lab-tested peptides including BPC-157, TB-500, and Tirzepatide in EUR with discreet tracked European delivery.',
+  },
+  'needles-and-syringes': {
+    title: 'Needles & Syringes for Steroid Injections EU | Supreme Steroids EU',
+    description:
+      'Buy sterile needles and syringes for intramuscular injections in EUR including B Braun syringes, drawing needles, and alcohol swabs with discreet EU delivery.',
+    intro:
+      'Shop sterile medical-grade needles, B Braun syringes, and injection supplies priced in EUR with discreet unbranded dispatch across European Union member states.',
+    capsule:
+      'Sterile needles and syringes for intramuscular injections are available in EUR at Supreme Steroids EU with discreet tracked European shipping.',
+  },
+  'oral-steroids': {
+    title: 'Buy Oral Steroids Online EU — Anavar, Dianabol & Winstrol | Supreme Steroids EU',
+    description:
+      'Shop authentic oral steroids in EUR including Anavar, Dianabol, Winstrol, Turinabol, and Anadrol from Pharmaqo Labs, Proper Labs, and Syncom Labs.',
+    intro:
+      'Browse verified oral steroid tablets priced in EUR — including Anavar, Dianabol, Winstrol, Turinabol, and Anadrol — sourced from recognised laboratories with discreet EU shipping.',
+  },
+  'injectable-steroids': {
+    title: 'Buy Injectable Steroids Online EU — Test, Tren & Primo | Supreme Steroids EU',
+    description:
+      'Shop lab-tested injectable steroids in EUR including Testosterone, Tri Test 400, Sustanon, Trenbolone, Masteron, and Primobolan with tracked EU shipping.',
+    intro:
+      'Explore batch-verifiable injectable steroid vials priced in EUR across Testosterone, Sustanon, Trenbolone, Masteron, Primobolan, and Boldenone with discreet European delivery.',
+  },
+  pct: {
+    title: 'Post Cycle Therapy (PCT) EU — Nolvadex, Clomid & HCG | Supreme Steroids EU',
+    description:
+      'Buy Post Cycle Therapy (PCT) essentials in EUR including Nolvadex, Clomid, Arimidex, Cabergoline, and HCG 5000IU from verified labs with discreet EU shipping.',
+    intro:
+      'Shop complete Post Cycle Therapy (PCT) formulations priced in EUR — including Nolvadex, Clomid, HCG 5000IU, Arimidex, and Cabergoline — with discreet tracked EU delivery.',
+  },
+  'sarms-uk': {
+    title: 'Buy SARMs Online EU — RAD-140, MK-677 & LGD-4033 | Supreme Steroids EU',
+    description:
+      'Shop lab-tested SARMs in EUR including RAD-140, MK-677 Ibutamoren, LGD-4033, and Cardarine from Deus Medical, Pharmaqo Labs, and IMUSCLE SARMs.',
+    intro:
+      'Browse authentic SARMs priced in EUR including RAD-140, MK-677, LGD-4033, and Stenabolic SR9009 from Deus Medical, Pharmaqo Labs, and IMUSCLE SARMs with tracked EU dispatch.',
+  },
+  'fat-burner': {
+    title: 'Fat Burners & Cutting Compounds EU — Clen & T3 | Supreme Steroids EU',
+    description:
+      'Shop cutting and metabolic support compounds in EUR including Clenbuterol, T3 Cytomel, and Salbutamol from verified pharmaceutical brands with EU delivery.',
+  },
+  bulking: {
+    title: 'Bulking Steroids & Mass Compounds Online EU | Supreme Steroids EU',
+    description:
+      'Browse bulking compounds in EUR including Testosterone Enanthate, Dianabol, Anadrol, Nandrolone Decanoate, and Sustanon 250 with discreet tracked EU shipping.',
+  },
+  masteron: {
+    title: 'Buy Masteron (Drostanolone) Propionate & Enanthate EU | Supreme Steroids EU',
+    description:
+      'Shop authentic Masteron Propionate 100mg and Masteron Enanthate 200mg in EUR from Pharmaqo Labs, Proper Labs, and Beligas with discreet EU delivery.',
+  },
+  primobolan: {
+    title: 'Buy Primobolan (Methenolone Enanthate) Online EU | Supreme Steroids EU',
+    description:
+      'Shop lab-tested Primobolan (Methenolone Enanthate) vials in EUR from Pharmaqo Labs, Intex Pharma, and Proper Labs with batch verification and EU shipping.',
+  },
+  trenbolone: {
+    title: 'Buy Trenbolone Online EU — Acetate, Enanthate & MTren | Supreme Steroids EU',
+    description:
+      'Shop Trenbolone Acetate, Trenbolone Enanthate, Tren Hex, Tri-Tren, and MTren in EUR from Pharmaqo Labs, Proper Labs, and Intex Pharma with EU delivery.',
+  },
+};
+
+const BRAND_SEO_OVERRIDES: Record<string, SeoOverrideEntry> = {
+  'hemi-pharma': {
+    title: 'Hemi Pharma Steroids & Peptides EU — Official Range | Supreme Steroids EU',
+    description:
+      'Shop genuine Hemi Pharma Test Enanthate 300, HCG 5000IU, Tirzepatide, and Cabergoline priced in EUR with batch verification and discreet tracked EU shipping.',
+    intro:
+      'Browse the verified Hemi Pharma European range priced in EUR, including Test Enanthate 300, HCG 5000IU, Cabergoline, and Tirzepatide with discreet tracked EU courier delivery.',
+    capsule:
+      'Hemi Pharma vials, tablets, and peptides are stocked in EUR at Supreme Steroids EU with batch verification and discreet European shipping.',
+  },
+  'deus-medical': {
+    title: 'Deus Medical Europe — Authentic SARMs, Steroids & Peptides | Supreme Steroids EU',
+    description:
+      'Buy batch-verifiable Deus Medical products in EUR including MK-677, Stenabolic SR9009, peptides, and oral tablets with discreet tracked European shipping.',
+    intro:
+      'Shop authentic, batch-verifiable Deus Medical formulations priced in EUR with sealed packaging and tracked delivery across European Union member states.',
+    capsule:
+      'Deus Medical pharmaceutical-grade formulations are listed in EUR at Supreme Steroids EU with verifiable lot codes and discreet EU delivery.',
+  },
+  'proper-labs': {
+    title: 'Proper Labs Steroids EU — Test E 300, Cypionate & Anavar | Supreme Steroids EU',
+    description:
+      'Shop genuine Proper Labs Testosterone Enanthate 300, Testosterone Cypionate 200, Anavar, Dianabol, and Winstrol in EUR with discreet tracked EU shipping.',
+    intro:
+      'Explore the full Proper Labs catalogue priced in EUR — including Testosterone Enanthate 300, Cypionate 200, Anavar, and Clenbuterol — shipped discreetly across Europe.',
+    capsule:
+      'Proper Labs oral and injectable formulations are stocked in EUR at Supreme Steroids EU with batch verification and tracked EU shipping.',
+  },
+  'pharmaqo-labs': {
+    title: 'Pharmaqo Labs EU — Tri Test 400, Test E 300 & Anavar | Supreme Steroids EU',
+    description:
+      'Buy verified Pharmaqo Labs products in EUR including Tri Ester Test 400, Testosterone-E 300, Anavar 10mg/50mg, Clenbuterol, and Superbolan 400 with EU delivery.',
+    intro:
+      'Browse official batch-verifiable Pharmaqo Labs vials, tablets, and peptides priced in EUR — including Tri Ester Test 400, Test E 300, and Anavar — with discreet EU delivery.',
+    capsule:
+      'Pharmaqo Labs products including Tri Ester Test 400, Test E 300, and Anavar are stocked in EUR at Supreme Steroids EU with batch verification.',
+  },
+  'intex-pharma': {
+    title: 'Intex Pharma EU — MTren, T400, Tirzepatide & Primo | Supreme Steroids EU',
+    description:
+      'Shop authentic Intex Pharma products in EUR including MTREN-I, Mtren 1mg, T400, TE-300, Primo E-100, and Tirzepatide pens with discreet tracked EU shipping.',
+    intro:
+      'Explore the Intex Pharma range priced in EUR — featuring MTREN-I, T400, Testosterone Enanthate TE-300, Primo E-100, and Tirzepatide — with discreet tracked EU dispatch.',
+  },
+  samarth: {
+    title: 'Samarth Pharma HCG 5000IU (Eutrig-HP) EU | Supreme Steroids EU',
+    description:
+      'Buy authentic Samarth Pharma HCG Eutrig-HP 5000 IU in EUR with sealed manufacturer packaging and discreet tracked European courier delivery.',
+    intro:
+      'Shop genuine Samarth Pharma formulations including HCG Eutrig-HP 5000 IU priced in EUR with discreet tracked dispatch across Europe.',
+  },
+  'syncom-labs': {
+    title: 'Syncom Labs EU — Testo Enan 300, Dianabol & Winstrol | Supreme Steroids EU',
+    description:
+      'Shop verified Syncom Labs Testo Enan 300, Methandienone Dianabol, Stanozolol Winstrol, and Clenbuterol Spiropent in EUR with discreet EU shipping.',
+    intro:
+      'Browse authentic Syncom Labs oral and injectable formulations priced in EUR with batch verification and tracked delivery across the European Union.',
+  },
+};
+
+const PRODUCT_SEO_OVERRIDES: Record<string, SeoOverrideEntry> = {
+  'tri-ester-test-400-pharmaqo-labs': {
+    title: 'Tri Ester Test 400 (Tri Test 400) — Pharmaqo Labs | Supreme Steroids EU',
+    description:
+      'Buy Pharmaqo Labs Tri Ester Test 400 (Tri Test 400 mg/ml) in EUR. Batch-verifiable multi-ester testosterone blend with discreet tracked EU delivery.',
+  },
+  'testosterone-e-300-test-e-pharmaqo-labs': {
+    title: 'Testosterone-E 300 (Test E 300) — Pharmaqo Labs | Supreme Steroids EU',
+    description:
+      'Shop Pharmaqo Labs Testosterone-E 300 (Test E 300mg/ml) priced in EUR. Sealed, batch-verifiable Testosterone Enanthate with discreet tracked EU shipping.',
+  },
+  'testosterone-enanthate-300-proper-labs': {
+    title: 'Testosterone Enanthate 300 (Test 300) — Proper Labs | Supreme Steroids EU',
+    description:
+      'Buy Proper Labs Testosterone Enanthate 300mg/ml (Test 300) in EUR. Genuine batch-verifiable vial with discreet tracked delivery across Europe.',
+  },
+  'testosterone-cypionate-200-proper-labs': {
+    title: 'Testosterone Cypionate 200mg — Proper Labs | Supreme Steroids EU',
+    description:
+      'Shop Proper Labs Testosterone Cypionate 200mg/ml priced in EUR. Authentic sealed stock with batch verification and discreet tracked EU courier delivery.',
+  },
+  'testex-c-200-pharmaqo-labs': {
+    title: 'Testex-C 200 (Test 200 Cypionate) — Pharmaqo Labs | Supreme Steroids EU',
+    description:
+      'Buy Pharmaqo Labs Testex-C 200 (Testosterone Cypionate 200mg/ml) in EUR. Batch-verifiable vial with fast, discreet tracked delivery across Europe.',
+  },
+  'testo-enan-300-testosterone-enanthate-syncom-labs': {
+    title: 'Testo Enan 300 (Testosterone Enanthate) — Syncom Labs | Supreme Steroids EU',
+    description:
+      'Shop Syncom Labs Testo Enan 300 (Testosterone Enanthate 300mg/ml) in EUR. Sealed manufacturer stock with discreet tracked European shipping.',
+  },
+  'intex-pharma-mtren-i': {
+    title: 'Intex Pharma MTREN-I (MTren 1mg/ml Injectable) | Supreme Steroids EU',
+    description:
+      'Buy Intex Pharma MTREN-I (Methyltrienolone 1mg/ml injectable) in EUR. Authentic sealed stock with batch verification and discreet tracked EU delivery.',
+  },
+  'intex-pharma-mtren-1': {
+    title: 'Intex Pharma Mtren 1mg Tablets (Methyltrienolone) | Supreme Steroids EU',
+    description:
+      'Shop Intex Pharma Mtren 1mg/60tabs (Methyltrienolone oral) priced in EUR with batch verification and discreet tracked delivery across Europe.',
+  },
+  'hcg-eutrig-hp-5000-iu': {
+    title: 'Samarth HCG 5000IU (Eutrig-HP) Online EU | Supreme Steroids EU',
+    description:
+      'Buy authentic Samarth Pharma HCG Eutrig-HP 5000 IU priced in EUR. Sealed pharmaceutical-grade HCG with discreet tracked European courier shipping.',
+  },
+  'cabaser-cabergolin': {
+    title: 'Buy Cabergoline (Cabaser) Online EU | Supreme Steroids EU',
+    description:
+      'Shop authentic Cabaser Cabergoline tablets priced in EUR for cycle and prolactin support. Sealed packaging with discreet tracked EU delivery.',
+  },
+  'testosterone-gel-5g-x14': {
+    title: 'Buy Testosterone Gel [5g x 14] Online EU | Supreme Steroids EU',
+    description:
+      'Order Testosterone Gel (5g x 14 sachets) priced in EUR with discreet unbranded packaging and tracked courier delivery across European Union member states.',
+  },
+  'clenbuterol-pharmaqo-labs': {
+    title: 'Buy Clenbuterol 40mcg — Pharmaqo Labs | Supreme Steroids EU',
+    description:
+      'Shop Pharmaqo Labs Clenbuterol (Clen) 40mcg tablets priced in EUR. Batch-verifiable cutting stock with fast, discreet tracked European delivery.',
+  },
+  'dianabol-10mg-pharmaqo-labs': {
+    title: 'Dianabol 10mg (Methandienone) — Pharmaqo Labs | Supreme Steroids EU',
+    description:
+      'Buy Pharmaqo Labs Dianabol 10mg tablets (Methandienone) priced in EUR. Sealed, batch-verifiable oral stock with discreet tracked EU shipping.',
+  },
+  'anavar-10mg-pharmaqo-labs': {
+    title: 'Anavar 10mg (Oxandrolone) — Pharmaqo Labs | Supreme Steroids EU',
+    description:
+      'Shop Pharmaqo Labs Anavar 10mg (Oxandrolone) oral tablets in EUR. Batch-verifiable authenticity with discreet tracked delivery across Europe.',
+  },
+  'anavar-50mg-pharmaqo-labs': {
+    title: 'Anavar 50mg (Oxandrolone) — Pharmaqo Labs | Supreme Steroids EU',
+    description:
+      'Buy Pharmaqo Labs Anavar 50mg (Oxandrolone) tablets priced in EUR. Sealed manufacturer stock with batch verification and discreet EU shipping.',
+  },
+  'superbolan-400-pharmaqo-labs': {
+    title: 'Superbolan 400 — Pharmaqo Labs Online EU | Supreme Steroids EU',
+    description:
+      'Shop Pharmaqo Labs Superbolan 400mg/ml priced in EUR. Batch-verifiable injectable blend with discreet tracked courier delivery across Europe.',
+  },
+};
+
+const BLOG_SEO_OVERRIDES: Record<string, SeoOverrideEntry> = {
+  'primobolan-vs-masteron-which-one-is-better-for-cutting-goals': {
+    title: 'Primobolan vs Masteron (Masteron vs Primo) for Cutting | Supreme Steroids EU',
+    description:
+      'Compare Primobolan vs Masteron (Masteron vs Primo) for cutting cycles: dry aesthetics, DHT profile, ester differences, and EU product specifications.',
+  },
+};
+
+const NOINDEX_PATH_PREFIXES = [
+  '/cart',
+  '/checkout',
+  '/account',
+  '/orders',
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/reset-password',
+  '/compare',
+  '/design-system',
+  '/admin',
+  '/search',
+];
+
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
@@ -2274,7 +2600,10 @@ async function createServer() {
     const cleanPath = (req.originalUrl || req.url || '/').split('?')[0];
     const seoCanonical = toAbsoluteStoreUrl(seoObj.canonical) || `${STORE_DOMAIN}${cleanPath}`;
     const seoImage = toAbsoluteStoreUrl(seoObj.og_image) || `${STORE_DOMAIN}/assets/branding/supreme-steroids-og.png`;
-    const seoRobots = seoObj.robots || 'index,follow';
+    const isNoindexPath =
+      statusCode >= 400 ||
+      NOINDEX_PATH_PREFIXES.some((prefix) => cleanPath === prefix || cleanPath.startsWith(`${prefix}/`));
+    const seoRobots = seoObj.robots || (isNoindexPath ? 'noindex,nofollow' : 'index,follow');
     const seoOgTitle = seoObj.og_title || seoTitle;
     const seoOgDesc = seoObj.og_description || seoDesc;
     const seoOgType = seoObj.og_type || 'website';
@@ -2368,7 +2697,10 @@ async function createServer() {
       'Disallow: /api/',
       'Disallow: /internal/',
       'Disallow: /search/suggest',
+      'Disallow: /search',
       'Disallow: /compare',
+      'Disallow: /orders',
+      'Disallow: /design-system',
       '',
       `Host: supremesteroids.eu`,
       `Sitemap: ${STORE_DOMAIN}/sitemap.xml`,
@@ -2414,8 +2746,9 @@ async function createServer() {
     }
 
     for (const c of categories) {
+      const catPath = c.slug === 'sarms-uk' ? 'sarms-eu' : c.slug;
       pushUnique({
-        loc: `${STORE_DOMAIN}/category/${c.slug}`,
+        loc: `${STORE_DOMAIN}/category/${catPath}`,
         lastmod: today,
         changefreq: 'weekly',
         priority: '0.8',
@@ -2724,9 +3057,9 @@ async function createServer() {
       featuredProducts: featured.map(toProductCard),
       structured_data: buildHomeStructuredData(featured),
       seo: {
-        title: 'Supreme Steroids EU — Catalogue, EUR Pricing & Tracked EU Delivery',
+        title: 'Supreme Steroids EU — Buy Oral & Injectable Steroids, Peptides & PCT in EUR',
         description:
-          'Browse 466 batch-verifiable products priced in EUR at Supreme Steroids EU (supremesteroids.eu) with discreet tracked delivery across Europe.',
+          'Shop 466 batch-verifiable oral & injectable steroids, peptides, SARMs, and PCT essentials priced in EUR at Supreme Steroids EU with discreet tracked EU delivery.',
         canonical: `${STORE_DOMAIN}/`,
         og_image: `${STORE_DOMAIN}/assets/branding/supreme-steroids-og.png`,
       },
@@ -2831,18 +3164,57 @@ async function createServer() {
       { name: heading, url: basePath },
     ];
 
+    const seoOverride =
+      listingKind === 'category' && contextObj
+        ? CATEGORY_SEO_OVERRIDES[contextObj.slug]
+        : listingKind === 'brand' && contextObj
+          ? BRAND_SEO_OVERRIDES[contextObj.slug]
+          : undefined;
+
+    const hasQueryFilters =
+      Boolean(search) ||
+      Boolean(availability) ||
+      Boolean(collection) ||
+      (minPrice !== null && Number.isFinite(minPrice)) ||
+      (maxPrice !== null && Number.isFinite(maxPrice)) ||
+      pageNum > 1 ||
+      (sort !== 'featured' && sort !== '') ||
+      (listingKind === 'shop' && (Boolean(categorySlug) || Boolean(brandSlug)));
+
+    const listingRobots =
+      listingKind === 'search' ? 'noindex,nofollow' : hasQueryFilters ? 'noindex,follow' : 'index,follow';
+
+    const canonicalPath =
+      listingKind === 'category' && contextObj?.slug === 'sarms-uk' ? '/category/sarms-eu' : basePath;
+
+    const resolvedContextDesc = seoOverride?.intro || contextObj?.description || null;
+    const resolvedTitle =
+      seoOverride?.title ||
+      (listingKind === 'shop'
+        ? 'Buy Steroids Online EU — Oral, Injectable, Peptides & PCT | Supreme Steroids EU'
+        : `${heading} | Supreme Steroids EU`);
+    const resolvedDescription =
+      seoOverride?.description ||
+      contextObj?.description ||
+      (listingKind === 'shop'
+        ? 'Browse 466 batch-verifiable oral & injectable steroids, peptides, SARMs, and PCT products priced in EUR with discreet tracked European shipping.'
+        : `Shop ${heading} in EUR at Supreme Steroids EU with batch verification and discreet tracked European shipping.`);
+    const resolvedCapsule =
+      seoOverride?.capsule ||
+      `${heading} — browse ${paginated.total} published listings from Supreme Steroids EU priced in EUR (1 GBP = 1.17 EUR).`;
+
     await renderInertia(req, res, 'Catalogue/Index', {
       heading,
       listing_kind: listingKind,
       listing_path: basePath,
       result_count: paginated.total,
       breadcrumbs,
-      structured_data: buildListingStructuredData(heading, basePath, breadcrumbs, paginated.data),
+      structured_data: buildListingStructuredData(heading, canonicalPath, breadcrumbs, paginated.data),
       context: contextObj
         ? {
             type: listingKind,
             name: contextObj.name,
-            description: contextObj.description,
+            description: resolvedContextDesc,
             image_url: 'image_url' in contextObj ? contextObj.image_url : contextObj.logo_url,
             product_count: paginated.total,
           }
@@ -2869,11 +3241,12 @@ async function createServer() {
         collection,
         attributes: {},
       },
-      answer_capsule: `${heading} — browse ${paginated.total} published listings from Supreme Steroids EU priced in EUR (1 GBP = 1.17 EUR).`,
+      answer_capsule: resolvedCapsule,
       seo: {
-        title: `${heading} | Supreme Steroids EU`,
-        description: contextObj?.description || `Shop ${heading} in EUR at Supreme Steroids EU with discreet tracked European shipping.`,
-        canonical: `${STORE_DOMAIN}${basePath}`,
+        title: resolvedTitle,
+        description: resolvedDescription,
+        canonical: `${STORE_DOMAIN}${canonicalPath}`,
+        robots: listingRobots,
         og_image: `${STORE_DOMAIN}/assets/branding/supreme-steroids-og.png`,
       },
     });
@@ -2885,6 +3258,8 @@ async function createServer() {
     const term = String(req.query.q ?? req.query.search ?? '').trim();
     renderListing(req, res, term ? `Search results for “${term}”` : 'Search', 'search');
   });
+
+  app.get('/category/sarms-uk', (_req, res) => res.redirect(301, '/category/sarms-eu'));
 
   app.get('/category/sarms-eu', (req, res) => {
     const cat = categoryBySlug.get('sarms-uk');
@@ -2932,6 +3307,15 @@ async function createServer() {
     const sameBrand = products.filter((p) => p.id !== prod.id && p.brand_id === prod.brand_id && p.category_id !== prod.category_id);
     const fallback = products.filter((p) => p.id !== prod.id && p.is_featured);
 
+    const prodSeo = PRODUCT_SEO_OVERRIDES[prod.slug];
+    const defaultProdTitle = prod.brand_name && !prod.name.toLowerCase().includes(prod.brand_name.toLowerCase())
+      ? `${prod.name} — ${prod.brand_name} | Supreme Steroids EU`
+      : `${prod.name} | Supreme Steroids EU`;
+    const defaultProdDesc =
+      prod.short_description && prod.short_description.length >= 60
+        ? prod.short_description
+        : `Buy ${prod.name}${prod.brand_name ? ` by ${prod.brand_name}` : ''} priced in EUR (€${money(prod.price)}) at Supreme Steroids EU. Batch-verifiable with discreet tracked European shipping.`;
+
     await renderInertia(req, res, 'Catalogue/Show', {
       product: toProductDetail(prod),
       related_groups: {
@@ -2942,8 +3326,8 @@ async function createServer() {
       wishlistProductIds: user ? Array.from(user.wishlist) : [],
       preview: false,
       seo: {
-        title: `${prod.name} | Supreme Steroids EU`,
-        description: prod.short_description,
+        title: prodSeo?.title || defaultProdTitle,
+        description: prodSeo?.description || defaultProdDesc,
         canonical: `${STORE_DOMAIN}/product/${prod.slug}`,
         og_type: 'product',
         og_image: toAbsoluteStoreUrl(prod.images[0]?.url) ?? `${STORE_DOMAIN}/assets/branding/supreme-steroids-og.png`,
@@ -4358,8 +4742,8 @@ async function createServer() {
       ],
       answer_capsule: `${post.title} is an educational article from Supreme Steroids EU.`,
       seo: {
-        title: `${post.title} | Supreme Steroids EU`,
-        description: post.excerpt,
+        title: BLOG_SEO_OVERRIDES[post.slug]?.title || `${post.title} | Supreme Steroids EU`,
+        description: BLOG_SEO_OVERRIDES[post.slug]?.description || post.excerpt,
         canonical: `${STORE_DOMAIN}/blog/${post.slug}`,
         og_type: 'article',
         og_image: toAbsoluteStoreUrl(post.image_url) || `${STORE_DOMAIN}/assets/branding/supreme-steroids-og.png`,

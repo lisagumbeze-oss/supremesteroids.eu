@@ -13,35 +13,37 @@ export function HomeEditorialContent() {
   const categories = [
     { name: 'Oral Steroids', url: '/category/oral-steroids' },
     { name: 'Injectable Steroids', url: '/category/injectable-steroids' },
-    { name: 'Testosterone Boosters', url: '/category/testosterone' },
-    { name: 'Cutting Steroids', url: '/category/fat-burner' },
-    { name: 'Bulking Steroids', url: '/category/bulking' },
+    { name: 'Anavar (Oxandrolone)', url: '/category/anavar' },
+    { name: 'Testosterone Enanthate', url: '/category/testosterone-enanthate' },
+    { name: 'Dianabol Tablets', url: '/category/dianabol' },
+    { name: 'Winstrol Tablets', url: '/category/winstrol' },
+    { name: 'Sustanon 250', url: '/category/sustanon' },
     { name: 'Peptides & HGH', url: '/category/peptides' },
     { name: 'Post-Cycle Therapy (PCT)', url: '/category/pct' },
-    { name: 'Weight Loss & Fat Burners', url: '/category/fat-burner' },
-    { name: 'SARMs UK', url: '/category/sarms-uk' },
+    { name: 'SARMs EU', url: '/category/sarms-eu' },
+    { name: 'Needles & Syringes', url: '/category/needles-and-syringes' },
     { name: 'Supplements & Ancillaries', url: '/category/ancillaries' },
   ];
 
   const popularProducts = [
-    { name: 'Testosterone-E 300', brand: 'Pharmaqo Labs', url: '/shop?q=Testosterone-E+300' },
-    { name: 'Anavar 10mg', brand: 'Pharmaqo Labs', url: '/shop?q=Anavar+10mg' },
-    { name: 'Anavar 50mg', brand: 'Pharmaqo Labs', url: '/shop?q=Anavar+50mg' },
-    { name: 'Testosterone Cypionate 200mg', brand: 'Proper Labs', url: '/shop?q=Testosterone+Cypionate' },
-    { name: 'Testosterone Enanthate 300', brand: 'Proper Labs', url: '/shop?q=Testosterone+Enanthate+300' },
-    { name: 'Dianabol 10mg', brand: 'Pharmaqo Labs', url: '/shop?q=Dianabol' },
-    { name: 'Supersus 400', brand: 'Pharmaqo Labs', url: '/shop?q=Supersus+400' },
-    { name: 'Masteron Propionate 100mg', brand: 'Beligas', url: '/shop?q=Masteron+Propionate' },
-    { name: 'Clenbuterol (Clen) 40mg', brand: 'Pharmaqo Labs', url: '/shop?q=Clenbuterol' },
-    { name: 'Tri Ester Test 400', brand: 'Pharmaqo Labs', url: '/shop?q=Tri+Ester' },
-    { name: 'Superbolan 400', brand: 'Pharmaqo Labs', url: '/shop?q=Superbolan' },
-    { name: 'PCT Tabs 100mg', brand: 'Pharmaqo Labs', url: '/shop?q=PCT+Tabs' },
-    { name: 'Turinabol 10mg', brand: 'Pharmaqo Labs', url: '/shop?q=Turinabol' },
-    { name: 'Winstrol 50mg', brand: 'Pharmaqo Labs', url: '/shop?q=Winstrol' },
-    { name: 'Sustanon 250', brand: 'Pharmaqo Labs', url: '/shop?q=Sustanon' },
-    { name: 'Stenabolic SR9009', brand: 'Deus Medical', url: '/shop?q=Stenabolic' },
-    { name: 'Ibutamoren MK677', brand: 'Deus Medical', url: '/shop?q=MK677' },
-    { name: 'Salbutamol 4mg', brand: 'Proper Labs', url: '/shop?q=Salbutamol' },
+    { name: 'Testosterone-E 300', brand: 'Pharmaqo Labs', url: '/product/testosterone-e-300-test-e-pharmaqo-labs' },
+    { name: 'Tri Ester Test 400', brand: 'Pharmaqo Labs', url: '/product/tri-ester-test-400-pharmaqo-labs' },
+    { name: 'Anavar 10mg', brand: 'Pharmaqo Labs', url: '/product/anavar-10mg-pharmaqo-labs' },
+    { name: 'Anavar 50mg', brand: 'Pharmaqo Labs', url: '/product/anavar-50mg-pharmaqo-labs' },
+    { name: 'Testosterone Cypionate 200mg', brand: 'Proper Labs', url: '/product/testosterone-cypionate-200-proper-labs' },
+    { name: 'Testosterone Enanthate 300', brand: 'Proper Labs', url: '/product/testosterone-enanthate-300-proper-labs' },
+    { name: 'Testo Enan 300', brand: 'Syncom Labs', url: '/product/testo-enan-300-testosterone-enanthate-syncom-labs' },
+    { name: 'Testex-C 200', brand: 'Pharmaqo Labs', url: '/product/testex-c-200-pharmaqo-labs' },
+    { name: 'Dianabol 10mg', brand: 'Proper Labs', url: '/product/dianabol-10mg-proper-labs' },
+    { name: 'Supersus 400', brand: 'Pharmaqo Labs', url: '/product/supersus-400-pharmaqo-labs' },
+    { name: 'Clenbuterol (Clen) 40mcg', brand: 'Pharmaqo Labs', url: '/product/clenbuterol-pharmaqo-labs' },
+    { name: 'HCG Eutrig-HP 5000 IU', brand: 'Samarth', url: '/product/hcg-eutrig-hp-5000-iu' },
+    { name: 'MTREN-I Injectable', brand: 'Intex Pharma', url: '/product/intex-pharma-mtren-i' },
+    { name: 'Superbolan 400', brand: 'Pharmaqo Labs', url: '/product/superbolan-400-pharmaqo-labs' },
+    { name: 'Cabaser Cabergoline', brand: 'Cabaser', url: '/product/cabaser-cabergolin' },
+    { name: 'Testosterone Gel 5g x14', brand: 'Testosterone', url: '/product/testosterone-gel-5g-x14' },
+    { name: 'Winstrol 50mg', brand: 'Pharmaqo Labs', url: '/product/winstrol-50mg-pharmaqo-labs' },
+    { name: 'Sustanon 250', brand: 'Pharmaqo Labs', url: '/product/sustanon-250-pharmaqo-labs' },
   ];
 
   const whyChooseUs = [
@@ -53,21 +55,21 @@ export function HomeEditorialContent() {
     'Get transparent information on each product regarding composition, dosage, active half-life, and usage.',
     'Step-by-step instructions and cycle guidance for safe, optimal usage of specific compounds.',
     'We collaborate exclusively with trusted manufacturers adhering to GMP/MHRA standards.',
-    'Supreme Steroids UK provides the fastest, discreet next-day delivery throughout the UK.',
+    'Supreme Steroids EU provides fast, discreet tracked courier delivery throughout the European Union.',
   ];
 
   const faqs = [
     {
       q: 'Can beginners use Supreme Steroids products?',
-      a: 'Yes, the experts at Supreme Steroids UK provide transparent and straightforward guidance to help beginners choose suitable starter compounds with appropriate dosages and PCT support.',
+      a: 'Yes, Supreme Steroids EU provides transparent product specifications and batch verification details to help customers navigate oral, injectable, peptide, and PCT categories responsibly.',
     },
     {
       q: 'Can professionals find high-potency steroidal products on Supreme Steroids?',
-      a: 'Yes, Supreme Steroids offers several high-potency steroidal formulations specifically manufactured for competitive bodybuilders and advanced athletes to achieve safe, potent results.',
+      a: 'Yes, Supreme Steroids EU stocks high-concentration formulations including Tri Ester Test 400, Test E 300, and lab-tested compounds from Pharmaqo Labs, Proper Labs, Hemi Pharma, and Deus Medical.',
     },
     {
       q: 'Can I combine multiple products in one order?',
-      a: 'Yes, you can add multiple products to your cart. All orders are packed together and delivered discreetly with tracked next-day delivery available throughout the UK.',
+      a: 'Yes, you can add multiple products or curated bundles to your basket. All orders ship together in plain, unbranded packaging with tracked delivery across European Union member states.',
     },
     {
       q: 'Can I use other supplements alongside your products?',
@@ -81,13 +83,13 @@ export function HomeEditorialContent() {
         {/* Main Editorial Hero */}
         <div className="mx-auto max-w-4xl text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-blue-700">
-            <ShieldCheck className="h-4 w-4" /> Lab-Tested &amp; Certified UK Supplier
+            <ShieldCheck className="h-4 w-4" /> Lab-Tested &amp; Certified EU Supplier
           </span>
           <h2 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl md:text-5xl">
-            Supreme Steroids — Buy Oral &amp; Injectable Steroids Online
+            Supreme Steroids EU — Buy Oral &amp; Injectable Steroids Online
           </h2>
           <p className="mt-6 text-base leading-relaxed text-slate-600 sm:text-lg">
-            Supreme Steroids is a dedicated online store offering <strong>reliable, lab-tested, and authentic health &amp; fitness</strong> products from renowned brands. We provide <strong>next-day delivery throughout the UK and convenient payment options, including debit/credit cards, bank transfers, and crypto</strong>. At our store, you can find a wide range of safe medical and performance compounds, each complete with verified details on ingredients, usage, and cycle precautions.
+            Supreme Steroids EU is a dedicated European storefront offering <strong>reliable, batch-verifiable, and authentic performance</strong> products priced transparently in EUR. We provide <strong>discreet tracked delivery across the European Union and convenient payment options, including SEPA bank transfer and cryptocurrency (20% off)</strong>.
           </p>
         </div>
 
@@ -117,7 +119,7 @@ export function HomeEditorialContent() {
             <span className="text-xs font-bold uppercase tracking-widest text-blue-400">Catalogue Scope</span>
             <h3 className="mt-2 text-2xl font-bold sm:text-3xl">What Product Categories Does Supreme Steroids Offer?</h3>
             <p className="mt-4 text-sm leading-relaxed text-slate-300 sm:text-base">
-              Supreme Steroids UK is a renowned online store offering anabolic steroids, testosterone boosters, cutting &amp; bulking cycles, peptides, synthetic growth hormones, post-cycle therapy (PCT) products, weight-loss &amp; fat-burners, and health ancillaries. All items are available in oral tablet and injectable liquid forms to suit your specific protocol and training goals.
+              Supreme Steroids EU is a European online catalogue offering oral steroids, injectable testosterone and blends, cutting &amp; bulking lines, peptides, SARMs, post-cycle therapy (PCT) essentials, and sterile injection supplies priced in EUR.
             </p>
           </div>
           <div className="mt-8 flex flex-wrap gap-2.5">
@@ -160,7 +162,7 @@ export function HomeEditorialContent() {
               <ul className="mt-6 space-y-3">
                 <li className="flex items-center gap-3 text-sm text-slate-700">
                   <Truck className="h-4 w-4 text-blue-600 shrink-0" />
-                  <span><strong>Discreet Next-Day Delivery:</strong> Fast, tracked dispatch all across the UK.</span>
+                  <span><strong>Discreet Tracked EU Delivery:</strong> Fast, unbranded dispatch across European Union member states.</span>
                 </li>
                 <li className="flex items-center gap-3 text-sm text-slate-700">
                   <ShieldCheck className="h-4 w-4 text-blue-600 shrink-0" />

@@ -3,25 +3,40 @@ import { ArrowRight, CheckCircle2, Truck } from 'lucide-react';
 
 export function ShopEditorialContent() {
   const mainCategories = [
-    { name: 'Oral Steroids', desc: 'Tablets and capsules formulated for lean mass, strength, and consistent dosing.', url: '/category/oral-steroids' },
-    { name: 'Injectable Steroids', desc: 'Sustained-release ester compounds for steady performance hormone levels.', url: '/category/injectable-steroids' },
-    { name: 'Post Cycle Therapy (PCT)', desc: 'Recovery essentials including Nolvadex, Clomid, Arimidex, and HCG.', url: '/category/pct' },
-    { name: 'Fat Burners & Cutting', desc: 'Metabolic support, Clenbuterol, T3, and cutting thermogenics.', url: '/category/fat-burner' },
+    { name: 'Oral Steroids', desc: 'Anavar, Dianabol, Winstrol, Turinabol, and Anadrol tablets priced in EUR.', url: '/category/oral-steroids' },
+    { name: 'Injectable Steroids', desc: 'Testosterone Enanthate, Sustanon 250, Tri Test 400, Masteron, and Primobolan.', url: '/category/injectable-steroids' },
+    { name: 'Anavar (Oxandrolone)', desc: 'Batch-verifiable Anavar 10mg and 50mg tablets from Pharmaqo & Proper Labs.', url: '/category/anavar' },
+    { name: 'Testosterone Enanthate', desc: 'Test E 300 vials and ampoules from Pharmaqo, Proper Labs, Hemi Pharma & Syncom.', url: '/category/testosterone-enanthate' },
+    { name: 'Post Cycle Therapy (PCT)', desc: 'Recovery essentials including Nolvadex, Clomid, Arimidex, Cabergoline, and HCG.', url: '/category/pct' },
+    { name: 'Peptides EU', desc: 'BPC-157, TB-500, Tirzepatide, Semaglutide, and cellular recovery peptides.', url: '/category/peptides' },
     { name: 'SARMs EU', desc: 'Selective androgen receptor modulators including RAD-140, MK-677, and LGD-4033.', url: '/category/sarms-eu' },
-    { name: 'Growth Hormone (HGH)', desc: 'Somatropin, IGF-1, and cellular recovery peptides.', url: '/category/growth-hormone' },
-    { name: 'Kamagra & Vitality', desc: 'Sildenafil and Tadalafil support formulations.', url: '/category/kamagra' },
+    { name: 'Needles & Syringes', desc: 'Sterile B Braun syringes, drawing needles, and injection supplies.', url: '/category/needles-and-syringes' },
+  ];
+
+  const compoundQuickLinks = [
+    { name: 'Dianabol Tablets', url: '/category/dianabol' },
+    { name: 'Winstrol Tablets', url: '/category/winstrol' },
+    { name: 'Clenbuterol 40mcg', url: '/category/clenbuterol' },
+    { name: 'Sustanon 250', url: '/category/sustanon' },
+    { name: 'Tri Test 400', url: '/category/tri-ester' },
+    { name: 'Testosterone Cypionate', url: '/category/testosterone-cypionate' },
+    { name: 'Primobolan', url: '/category/primobolan' },
+    { name: 'Masteron', url: '/category/masteron' },
+    { name: 'Trenbolone', url: '/category/trenbolone' },
+    { name: 'Primobolan vs Masteron Guide', url: '/blog/primobolan-vs-masteron-which-one-is-better-for-cutting-goals' },
   ];
 
   const premiumBrands = [
     { name: 'Pharmaqo Labs', slug: 'pharmaqo-labs' },
     { name: 'Proper Labs', slug: 'proper-labs' },
-    { name: 'IMUSCLE SARMs', slug: 'imuscle-sarms' },
-    { name: 'Ajanta Pharma', slug: 'ajanta-pharma' },
-    { name: 'Beligas Pharmaceuticals', slug: 'beligas-pharmaceuticals' },
+    { name: 'Hemi Pharma', slug: 'hemi-pharma' },
     { name: 'Deus Medical', slug: 'deus-medical' },
-    { name: 'Evo Tech', slug: 'evo-tech' },
-    { name: 'SAMARTH', slug: 'samarth' },
-    { name: 'Centurion Lab', slug: 'centurion-lab' },
+    { name: 'Intex Pharma', slug: 'intex-pharma' },
+    { name: 'Syncom Labs', slug: 'syncom-labs' },
+    { name: 'Samarth Pharma', slug: 'samarth' },
+    { name: 'Beligas Pharmaceuticals', slug: 'beligas-pharmaceuticals' },
+    { name: 'IMUSCLE SARMs', slug: 'imuscle-sarms' },
+    { name: 'Sopharma', slug: 'sopharma' },
   ];
 
   const buyingSteps = [
@@ -66,6 +81,19 @@ export function ShopEditorialContent() {
             <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-brand">
               Browse <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
+          </Link>
+        ))}
+      </div>
+
+      <div className="mt-6 flex flex-wrap items-center gap-2">
+        <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Popular searches:</span>
+        {compoundQuickLinks.map((item) => (
+          <Link
+            key={item.url}
+            href={item.url}
+            className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-brand/40 hover:text-brand"
+          >
+            {item.name}
           </Link>
         ))}
       </div>
