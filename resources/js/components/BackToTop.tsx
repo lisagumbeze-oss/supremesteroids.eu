@@ -50,17 +50,16 @@ export function BackToTop() {
     }
   };
 
-  if (!visible) {
-    return null;
-  }
-
   return (
     <button
       type="button"
       onClick={scrollToTop}
       aria-label="Back to top"
+      aria-hidden={!visible}
+      tabIndex={visible ? 0 : -1}
+      data-visible={visible ? 'true' : 'false'}
       className={clsx(
-        'fixed z-40 flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg shadow-blue-500/25 transition duration-200',
+        'motion-fab motion-press fixed z-40 flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg shadow-blue-500/25',
         'right-[max(1rem,env(safe-area-inset-right))] hover:bg-blue-500',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 focus-visible:ring-offset-white',
         // Sit above the mobile bottom nav (and compare bar when open); desktop stays near the corner.

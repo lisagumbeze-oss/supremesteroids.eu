@@ -11,6 +11,7 @@ import SeoHead from '@/components/SeoHead';
 import { ToastStack } from '@/components/ToastStack';
 import { useCart } from '@/hooks/useCart';
 import { hydrateLocaleFromServer } from '@/lib/i18n';
+import { initMotionObservers } from '@/lib/motion';
 import type { SeoProps } from '@/types';
 import clsx from 'clsx';
 
@@ -40,6 +41,11 @@ export default function StorefrontLayout({
     return () => window.removeEventListener('ss:open-cart', onOpen);
   }, []);
 
+  useEffect(() => {
+    const cleanup = initMotionObservers();
+    return cleanup;
+  }, [page.url]);
+
   return (
     <div
       className={clsx(
@@ -51,6 +57,7 @@ export default function StorefrontLayout({
       <a href="#main-content" className="sr-only print:hidden focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-blue-600 focus:px-3 focus:py-2 focus:text-white">
         Skip to content
       </a>
+      <div data-header-sentinel aria-hidden="true" className="pointer-events-none h-px w-full" />
       <div className="sticky top-0 z-40 print:hidden">
         {checkout ? null : <AnnouncementBar />}
         <Header cartCount={cartCount} wishlistCount={page.props.wishlistCount ?? 0} onOpenCart={openCart} compact={checkout} />

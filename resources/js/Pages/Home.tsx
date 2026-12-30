@@ -136,7 +136,7 @@ export default function Home({
                   </div>
                 </div>
 
-                <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+                <div data-stagger className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
                   {currentTab.products.slice(0, 8).map((product) => (
                     <ProductCard key={product.id} product={product} />
                   ))}
@@ -144,17 +144,17 @@ export default function Home({
               </section>
             );
           case 'bundles':
-            return <CuratedBundles key={section.key} bundles={data.bundles} />;
+            return <div key={section.key} data-animate="fade-up"><CuratedBundles bundles={data.bundles} /></div>;
           case 'categories':
-            return <CategoryShowcase key={section.key} categories={data.categories} />;
+            return <div key={section.key} data-animate="fade-up"><CategoryShowcase categories={data.categories} /></div>;
           case 'editorial':
-            return data.editorial ? <EditorialFeature key={section.key} editorial={data.editorial} /> : null;
+            return data.editorial ? <div key={section.key} data-animate="fade-up"><EditorialFeature editorial={data.editorial} /></div> : null;
           case 'reviews':
-            return <ApprovedReviews key={section.key} reviews={data.reviews} />;
+            return <div key={section.key} data-animate="fade-up"><ApprovedReviews reviews={data.reviews} /></div>;
           case 'shipping':
-            return <ShippingInformation key={section.key} shipping={data.shipping} />;
+            return <div key={section.key} data-animate="fade-up"><ShippingInformation shipping={data.shipping} /></div>;
           case 'brands':
-            return <BrandShowcase key={section.key} brands={data.brands} />;
+            return <div key={section.key} data-animate="fade-up"><BrandShowcase brands={data.brands} /></div>;
           case 'faq':
             return <FaqSection key={section.key} faqs={data.faqs} />;
           case 'newsletter':

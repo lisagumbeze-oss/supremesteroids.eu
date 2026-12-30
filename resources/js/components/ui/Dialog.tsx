@@ -73,7 +73,7 @@ export function Dialog({
       <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center">
         <button
           type="button"
-          className="absolute inset-0 bg-slate-900/40"
+          className="motion-backdrop absolute inset-0 bg-slate-900/40"
           aria-label="Close dialog"
           onClick={onClose}
         />
@@ -83,7 +83,7 @@ export function Dialog({
           aria-modal="true"
           aria-labelledby={titleId}
           className={clsx(
-            'relative z-10 max-h-[92vh] w-full overflow-y-auto border border-slate-200 bg-white p-5 shadow-2xl sm:rounded-2xl',
+            'motion-dialog-panel relative z-10 max-h-[92vh] w-full overflow-y-auto border border-slate-200 bg-white p-5 shadow-2xl sm:rounded-2xl',
             size === 'full' ? 'h-full sm:h-auto sm:max-w-3xl' : size === 'md' ? 'sm:max-w-md' : 'sm:max-w-3xl',
           )}
         >

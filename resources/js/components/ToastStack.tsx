@@ -39,7 +39,7 @@ export function ToastStack() {
       {toasts.map((toast) => (
         <div
           key={toast.id}
-          className={`pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-2xl ${
+          className={`motion-toast pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-2xl ${
             toast.type === 'success'
               ? 'border-emerald-800/70 bg-emerald-950/90 text-emerald-100'
               : toast.type === 'warning'

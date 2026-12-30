@@ -8,7 +8,7 @@ export function FaqSection({ faqs }: { faqs: HomepagePayload['faqs'] }) {
   }
 
   return (
-    <section aria-labelledby="faq-heading" className="mt-16">
+    <section aria-labelledby="faq-heading" data-animate="fade-up" className="mt-16">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">Support</p>
@@ -30,7 +30,7 @@ export function FaqSection({ faqs }: { faqs: HomepagePayload['faqs'] }) {
                 aria-hidden="true"
               />
             </summary>
-            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600">{item.answer}</p>
+            <p className="motion-faq-body mt-3 max-w-3xl text-sm leading-relaxed text-slate-600">{item.answer}</p>
           </details>
         ))}
       </div>

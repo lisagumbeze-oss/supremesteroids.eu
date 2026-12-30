@@ -19,10 +19,10 @@ type HeaderProps = {
 };
 
 const navLinkClass =
-  'shrink-0 whitespace-nowrap rounded-md px-2.5 py-1.5 text-[13px] font-medium text-slate-700 transition-colors duration-150 hover:bg-slate-100 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand';
+  'motion-nav-link shrink-0 whitespace-nowrap rounded-md px-2.5 py-1.5 text-[13px] font-medium text-slate-700 transition-colors duration-150 hover:bg-slate-100 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand';
 
 const iconButtonClass =
-  'shrink-0 inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-700 transition-colors duration-150 hover:border-brand/40 hover:bg-slate-50 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand';
+  'motion-press shrink-0 inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-700 hover:border-brand/40 hover:bg-slate-50 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand';
 
 let catalogueNavCache: CatalogueNav | null = null;
 
@@ -55,7 +55,7 @@ export function Header({ cartCount, wishlistCount = 0, onOpenCart, compact = fal
   };
 
   return (
-    <header className="border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/90">
+    <header className="motion-header border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/90">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         {/* Zone 1: Brand Wordmark */}
         <div className="flex min-w-0 shrink-0 items-center gap-3">

@@ -124,13 +124,13 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
     <div className="fixed inset-0 z-[60] overflow-hidden">
       <button
         type="button"
-        className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm"
+        className="motion-backdrop absolute inset-0 bg-slate-900/40 backdrop-blur-sm"
         aria-label="Close cart"
         onClick={onClose}
       />
       <div
         ref={panelRef}
-        className="fixed inset-y-0 right-0 flex max-w-full pl-4 sm:pl-10"
+        className="motion-drawer-panel fixed inset-y-0 right-0 flex max-w-full pl-4 sm:pl-10"
         role="dialog"
         aria-modal="true"
         aria-labelledby="cart-drawer-title"
@@ -173,8 +173,8 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
               </div>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-blue-500 to-emerald-400 transition-[width] duration-300"
-                  style={{ width: `${eligibility.progress_percent}%` }}
+                  className="h-full w-full origin-left rounded-full bg-gradient-to-r from-blue-500 to-emerald-400 transition-transform duration-300 ease-out"
+                  style={{ transform: `scaleX(${Math.min(100, Math.max(0, eligibility.progress_percent)) / 100})` }}
                 />
               </div>
             </div>

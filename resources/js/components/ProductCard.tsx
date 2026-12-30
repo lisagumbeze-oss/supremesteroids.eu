@@ -160,7 +160,7 @@ export function ProductCard({ product }: { product: ProductCardType }) {
 
   return (
     <article
-      className="group flex h-full w-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md"
+      className="motion-card group flex h-full w-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-left hover:border-brand/40"
       onMouseEnter={prefetchProduct}
     >
       <div className="relative shrink-0 overflow-hidden border-b border-slate-100 bg-slate-50/70">
