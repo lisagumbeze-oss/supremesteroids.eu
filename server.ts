@@ -1586,21 +1586,104 @@ interface StockAlertRecord {
 const stockAlerts: StockAlertRecord[] = [];
 let orderSequence = 1001;
 
+function persistCartCookie(res: Response, cart: CartLineRecord[]): void {
+  if (!cart || cart.length === 0) {
+    res.clearCookie('ss_cart', { path: '/' });
+    return;
+  }
+  const compact = cart.slice(0, 40).map((c) => ({
+    i: c.id,
+    p: c.product_id,
+    v: c.variant_id || null,
+    q: Math.max(1, Math.min(999, Math.floor(Number(c.quantity) || 1))),
+  }));
+  const encoded = Buffer.from(JSON.stringify(compact), 'utf8').toString('base64url');
+  res.cookie('ss_cart', encoded, {
+    httpOnly: true,
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  });
+}
+
+function readCartFromCookie(raw: unknown): CartLineRecord[] {
+  if (typeof raw !== 'string' || !raw || raw.length > 3800) return [];
+  try {
+    const parsed = JSON.parse(Buffer.from(raw, 'base64url').toString('utf8')) as Array<{
+      i?: string;
+      p?: string;
+      v?: string | null;
+      q?: number;
+    }>;
+    if (!Array.isArray(parsed)) return [];
+    const out: CartLineRecord[] = [];
+    for (const item of parsed.slice(0, 40)) {
+      const pid = String(item?.p || '');
+      const qty = Math.floor(Number(item?.q || 0));
+      if (!pid || qty <= 0 || !productById.has(pid)) continue;
+      out.push({
+        id: String(item?.i || `ci-${crypto.randomBytes(4).toString('hex')}`),
+        product_id: pid,
+        variant_id: item?.v ? String(item.v) : null,
+        quantity: Math.min(999, qty),
+      });
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+function persistCheckoutCookie(res: Response, checkout: SessionState['checkout']): void {
+  const payload = {
+    email: checkout.email || undefined,
+    shipping_destination: checkout.shipping_destination || undefined,
+    shipping_method_code: checkout.shipping_method_code || undefined,
+    payment_method: checkout.payment_method || undefined,
+    crypto_network: checkout.crypto_network || undefined,
+    social_proof_opt_out: checkout.social_proof_opt_out || undefined,
+  };
+  const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+  if (encoded.length > 3800) return;
+  res.cookie('ss_chk', encoded, {
+    httpOnly: true,
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 2 * 60 * 60 * 1000,
+  });
+}
+
+function readCheckoutFromCookie(raw: unknown): SessionState['checkout'] {
+  if (typeof raw !== 'string' || !raw || raw.length > 3800) return {};
+  try {
+    const parsed = JSON.parse(Buffer.from(raw, 'base64url').toString('utf8')) as SessionState['checkout'];
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
 function getSession(req: Request, res: Response): SessionState {
   let sid = req.cookies?.ss_sid as string | undefined;
   if (!sid || !sessions.has(sid)) {
-    sid = crypto.randomBytes(18).toString('hex');
+    sid = sid && /^[a-f0-9]{16,64}$/i.test(sid) ? sid : crypto.randomBytes(18).toString('hex');
     sessions.set(sid, {
       id: sid,
       user_id: null,
-      cart: [],
-      checkout: {},
+      cart: readCartFromCookie(req.cookies?.ss_cart),
+      checkout: readCheckoutFromCookie(req.cookies?.ss_chk),
       guest_order_ids: [],
       announcement_dismissed: null,
       flash: {},
       errors: {},
     });
     res.cookie('ss_sid', sid, { httpOnly: true, sameSite: 'lax', path: '/' });
+  } else {
+    const existing = sessions.get(sid)!;
+    if (existing.cart.length === 0 && req.cookies?.ss_cart) {
+      const restored = readCartFromCookie(req.cookies.ss_cart);
+      if (restored.length > 0) existing.cart = restored;
+    }
   }
   if (!req.cookies?.['XSRF-TOKEN']) {
     res.cookie('XSRF-TOKEN', crypto.randomBytes(16).toString('hex'), { httpOnly: false, sameSite: 'lax', path: '/' });
@@ -4487,6 +4570,7 @@ ${itemsXml}
         quantity: qty,
       });
     }
+    persistCartCookie(res, session.cart);
     res.json({ message: 'Added to cart.', cart: buildCartPayload(session.cart, session.id) });
   });
 
@@ -5056,6 +5140,7 @@ ${itemsXml}
       return;
     }
 
+    persistCartCookie(res, session.cart);
     res.json({ ok: true, added: addedLines, cart: buildCartPayload(session.cart, session.id) });
   });
 
@@ -5313,6 +5398,7 @@ ${itemsXml}
         });
       }
     }
+    persistCartCookie(res, session.cart);
     res.json({
       message: `${bundle.name} added to basket.`,
       bundle: { slug: bundle.slug, name: bundle.name },
@@ -5330,18 +5416,21 @@ ${itemsXml}
     }
     if (qty <= 0) session.cart.splice(idx, 1);
     else session.cart[idx].quantity = qty;
+    persistCartCookie(res, session.cart);
     res.json({ message: 'Cart updated.', cart: buildCartPayload(session.cart, session.id) });
   });
 
   app.delete('/cart/items/:id', (req, res) => {
     const session = getSession(req, res);
     session.cart = session.cart.filter((i) => i.id !== req.params.id);
+    persistCartCookie(res, session.cart);
     res.json({ message: 'Removed from cart.', cart: buildCartPayload(session.cart, session.id) });
   });
 
   app.delete('/cart', (req, res) => {
     const session = getSession(req, res);
     session.cart = [];
+    persistCartCookie(res, session.cart);
     res.json({ message: 'Cart cleared.', cart: buildCartPayload(session.cart, session.id) });
   });
 
@@ -5362,6 +5451,7 @@ ${itemsXml}
       const existing = session.cart.find((c) => c.product_id === productId && !c.variant_id);
       if (existing) existing.quantity += qty;
       else session.cart.push({ id: `item-${crypto.randomBytes(4).toString('hex')}`, product_id: productId, variant_id: null, quantity: qty });
+      persistCartCookie(res, session.cart);
       const msg = `Minimum order amount is €${money(MINIMUM_ORDER_AMOUNT)}. Add €${money(remaining)} more to your basket to proceed to checkout.`;
       session.flash = { warning: msg };
       if (req.get('Accept')?.includes('application/json') && req.get('X-Inertia') !== 'true') {
@@ -6280,6 +6370,7 @@ ${itemsXml}
       country_code: String(dest.country_code || 'DE'),
       phone: String(dest.phone),
     };
+    persistCheckoutCookie(res, session.checkout);
     res.redirect(303, '/checkout/delivery');
   });
 
@@ -6324,6 +6415,7 @@ ${itemsXml}
   app.post('/checkout/delivery', (req, res) => {
     const session = getSession(req, res);
     session.checkout.shipping_method_code = String(req.body?.shipping_method_code || 'EU_STANDARD');
+    persistCheckoutCookie(res, session.checkout);
     res.redirect(303, '/checkout/payment');
   });
 
@@ -6534,6 +6626,36 @@ ${itemsXml}
     session.guest_order_ids.unshift(order.id);
     if (session.checkout.buy_now_items) session.checkout.buy_now_items = null;
     else session.cart = [];
+    persistCartCookie(res, session.cart);
+    res.clearCookie('ss_chk', { path: '/' });
+
+    // Persist order to Neon PostgreSQL (non-blocking)
+    if (neonPool) {
+      void neonPool
+        .query(
+          `INSERT INTO orders (
+             id, order_number, status, currency, subtotal, discount, shipping_cost, total,
+             customer_email, customer_name, shipping_address, payment_method, created_at, updated_at
+           )
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,$12,NOW(),NOW())
+           ON CONFLICT (id) DO NOTHING`,
+          [
+            order.id,
+            order.order_number,
+            order.status,
+            order.currency,
+            Number(order.subtotal_amount),
+            Number(order.discount_amount),
+            Number(order.shipping_amount),
+            Number(order.total_amount),
+            order.email,
+            order.shipping_address.full_name,
+            JSON.stringify(order.shipping_address),
+            method,
+          ],
+        )
+        .catch(() => {});
+    }
 
     // Send TWO separate emails on new order: (1) Customer order confirmation, (2) Admin new-order alert
     // Non-blocking: email errors never break order placement
