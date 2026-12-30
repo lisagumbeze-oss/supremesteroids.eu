@@ -7,6 +7,7 @@ import { ProductCard } from '@/components/ProductCard';
 import { BackInStockAlert } from '@/components/catalogue/BackInStockAlert';
 import { Breadcrumbs } from '@/components/catalogue/Breadcrumbs';
 import { ContactChannelButtons } from '@/components/ContactChannelIcons';
+import { QuestionFaqBlock, type QuestionFaqItem } from '@/components/seo/QuestionFaqBlock';
 import { StarRating } from '@/components/catalogue/LabVerificationBadge';
 import { PriceDisplay } from '@/components/catalogue/PriceDisplay';
 import { ProductGallery } from '@/components/catalogue/ProductGallery';
@@ -130,11 +131,13 @@ export default function CatalogueShow({
   seo,
   preview = false,
   related_groups,
+  page_faqs = [],
 }: {
   product?: ProductDetail | null;
   seo?: SeoProps;
   preview?: boolean;
   related_groups?: RelatedGroups | null;
+  page_faqs?: QuestionFaqItem[];
 }) {
   const page = usePage<{ auth?: { user?: { name?: string; email?: string } | null }; wishlistProductIds?: string[]; cart?: CartPayload }>();
   const cart = useCart();
@@ -608,6 +611,10 @@ export default function CatalogueShow({
           );
         }}
       </Deferred>
+
+      {page_faqs.length > 0 ? (
+        <QuestionFaqBlock faqs={page_faqs} heading={`Questions about ${product.name}`} />
+      ) : null}
 
       <RecentlyViewed excludeSlug={product.slug} />
       <TrustBlocks />

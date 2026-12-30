@@ -13,6 +13,7 @@ import { RecentlyViewed } from '@/components/catalogue/RecentlyViewed';
 import { TrustBlocks } from '@/components/catalogue/TrustBlocks';
 import { ShopEditorialContent } from '@/components/catalogue/ShopEditorialContent';
 import { AnswerCapsule } from '@/components/seo/AnswerCapsule';
+import { QuestionFaqBlock, type QuestionFaqItem } from '@/components/seo/QuestionFaqBlock';
 import type { CatalogueFilters as FilterState, Paginated, ProductCard as ProductCardType, SeoProps } from '@/types';
 
 const sortOptions = [
@@ -81,6 +82,7 @@ export default function CatalogueIndex({
   related_searches = [],
   filters,
   answer_capsule = null,
+  page_faqs = [],
   seo,
 }: {
   heading?: string;
@@ -98,6 +100,7 @@ export default function CatalogueIndex({
   related_searches?: Array<{ name: string; url: string } | string>;
   filters: FilterState;
   answer_capsule?: string | null;
+  page_faqs?: QuestionFaqItem[];
   seo?: SeoProps;
 }) {
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -389,6 +392,10 @@ export default function CatalogueIndex({
           <h2 className="text-lg font-semibold text-slate-900">About this collection</h2>
           <p className="mt-3 text-sm leading-relaxed text-slate-600">{context.description}</p>
         </section>
+      ) : null}
+
+      {page_faqs.length > 0 ? (
+        <QuestionFaqBlock faqs={page_faqs} heading={`${heading} — Questions & Answers`} />
       ) : null}
 
       {listing_kind === 'shop' ? <ShopEditorialContent /> : null}

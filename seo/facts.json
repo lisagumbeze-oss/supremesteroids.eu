@@ -1,0 +1,45 @@
+{
+  "updatedAt": "2026-12-30T11:45:00+01:00",
+  "brand": {
+    "name": "Supreme Steroids EU",
+    "domain": "https://supremesteroids.eu",
+    "hub": "Amsterdam Distribution Hub, Netherlands (European Union)",
+    "supportEmail": "info@supremesteroids.eu",
+    "productCount": 466,
+    "brandCount": 26,
+    "categoryCount": 34,
+    "currency": "EUR",
+    "conversionBasis": "1 GBP = 1.17 EUR"
+  },
+  "shipping": {
+    "areas": "27 European Union member states plus tracked cross-border delivery to the UK, Switzerland, and Norway",
+    "packaging": "Plain, unbranded, reinforced protective cartons with zero external product references",
+    "standardFreeThresholdEur": 351,
+    "promoFreeThresholdEur": 249,
+    "dispatchWindow": "1–2 working days after payment verification",
+    "trackingPage": "/track-order"
+  },
+  "payments": {
+    "sepaMinEur": 117,
+    "cryptoCurrencies": ["BTC", "ETH", "USDT"],
+    "cryptoDiscountPercent": 20,
+    "methodsSummary": "SEPA euro bank transfer (orders €117.00+) and cryptocurrency (BTC, ETH, USDT with automatic 20% discount at checkout)"
+  },
+  "wholesale": {
+    "moq": 6,
+    "countingMode": "Mix and match across all in-stock EU catalogue products",
+    "tiersSummary": "6–11 units (10% off), 12–24 units (15% off), 25–49 units (20% off), 50–99 units (25% off), 100+ units (30% off)",
+    "proformaInvoice": "Server-verified PDF Proforma Invoice downloadable or emailable before checkout on /wholesale"
+  },
+  "authenticity": {
+    "batchLookupUrl": "/lab-tests",
+    "summary": "Every product ships sealed in original manufacturer packaging with verifiable lot/batch codes searchable on our Lab Tests & Authenticity page"
+  },
+  "compliance": {
+    "boundary": "Commercial product specifications, EUR pricing, batch verification, and store logistics only — no medical or dosing advice"
+  },
+  "returns": {
+    "policyUrl": "/returns-refunds",
+    "summary": "Published EU returns and reshipment policy available at /returns-refunds"
+  }
+}

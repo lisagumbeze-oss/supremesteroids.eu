@@ -1,0 +1,165 @@
+{
+  "updatedAt": "2026-12-30T11:45:00+01:00",
+  "questions": [
+    {
+      "id": "q-prod-where-buy",
+      "type": "where",
+      "intent": "transactional",
+      "appliesTo": ["product"],
+      "question": "Where can I buy {product} in Europe with tracked delivery?",
+      "answerTemplate": "You can order {product} ({brand}) directly in EUR (€{price}) from Supreme Steroids EU. Orders dispatch in plain, unbranded cartons from our Amsterdam hub with end-to-end tracking across 27 EU member states.",
+      "answerSource": "shipping.areas,brand.hub",
+      "status": "ready"
+    },
+    {
+      "id": "q-prod-how-verify",
+      "type": "how",
+      "intent": "informational",
+      "appliesTo": ["product"],
+      "question": "How can I verify that {product} from {brand} is genuine?",
+      "answerTemplate": "Every unit of {product} (SKU: {sku}) ships sealed in original {brand} manufacturer packaging with a lot code that you can check on our Lab Tests & Authenticity page (/lab-tests).",
+      "answerSource": "authenticity.summary",
+      "status": "ready"
+    },
+    {
+      "id": "q-prod-how-bulk",
+      "type": "how",
+      "intent": "commercial",
+      "appliesTo": ["product"],
+      "question": "How do I buy {product} in bulk or get a lower price per unit?",
+      "answerTemplate": "Mix and match 6+ units across the EU catalogue on our Wholesale page (/wholesale) to save 10%–30% per unit automatically, or select cryptocurrency (BTC, ETH, USDT) at checkout for an automatic 20% discount.",
+      "answerSource": "wholesale.tiersSummary,payments.cryptoDiscountPercent",
+      "status": "ready"
+    },
+    {
+      "id": "q-prod-how-pay",
+      "type": "how",
+      "intent": "transactional",
+      "appliesTo": ["product"],
+      "question": "How can I pay for {product} in EUR?",
+      "answerTemplate": "Supreme Steroids EU accepts SEPA euro bank transfer on orders of €117.00 or more, as well as BTC, ETH, and USDT cryptocurrency settlement with an automatic 20% checkout discount.",
+      "answerSource": "payments.methodsSummary",
+      "status": "ready"
+    },
+    {
+      "id": "q-prod-when-dispatch",
+      "type": "when",
+      "intent": "informational",
+      "appliesTo": ["product"],
+      "question": "When is {product} dispatched and how do I track delivery?",
+      "answerTemplate": "In-stock orders of {product} are dispatched within 1–2 working days after payment verification. You can check live courier status anytime on our Track Order page (/track-order) with your order number and email.",
+      "answerSource": "shipping.dispatchWindow,shipping.trackingPage",
+      "status": "ready"
+    },
+    {
+      "id": "q-prod-what-included",
+      "type": "what",
+      "intent": "informational",
+      "appliesTo": ["product"],
+      "question": "What is listed on the {product} product specification?",
+      "answerTemplate": "{product} is listed under {category} from {brand} (SKU: {sku}) at €{price} EUR. Supreme Steroids EU publishes commercial specifications, batch verification references, and customer feedback without medical or dosing advice.",
+      "answerSource": "compliance.boundary",
+      "status": "ready"
+    },
+    {
+      "id": "q-cat-where-buy",
+      "type": "where",
+      "intent": "transactional",
+      "appliesTo": ["category"],
+      "question": "Where to buy {category} online in Europe?",
+      "answerTemplate": "Supreme Steroids EU stocks {count} verified {category} listings priced transparently in EUR (1 GBP = 1.17 EUR) with discreet tracked courier delivery across 27 European Union member states.",
+      "answerSource": "brand.conversionBasis,shipping.areas",
+      "status": "ready"
+    },
+    {
+      "id": "q-cat-how-bulk",
+      "type": "how",
+      "intent": "commercial",
+      "appliesTo": ["category"],
+      "question": "How does bulk and wholesale pricing work for {category}?",
+      "answerTemplate": "Bulk pricing starts at 6 units with mix-and-match counting across all in-stock {category} and catalogue items: 6–11 units save 10%, 12–24 save 15%, 25–49 save 20%, 50–99 save 25%, and 100+ save 30% on /wholesale.",
+      "answerSource": "wholesale.tiersSummary",
+      "status": "ready"
+    },
+    {
+      "id": "q-cat-how-verify",
+      "type": "how",
+      "intent": "informational",
+      "appliesTo": ["category"],
+      "question": "How are {category} products verified for authenticity?",
+      "answerTemplate": "All {category} listings ship sealed from recognised laboratories with batch codes verifiable via our Lab Tests & Authenticity lookup (/lab-tests).",
+      "answerSource": "authenticity.summary",
+      "status": "ready"
+    },
+    {
+      "id": "q-cat-which-payments",
+      "type": "which",
+      "intent": "transactional",
+      "appliesTo": ["category"],
+      "question": "Which payment methods can I use to order {category} in EUR?",
+      "answerTemplate": "You can pay for {category} orders via SEPA euro bank transfer (orders €117.00+) or cryptocurrency (BTC, ETH, USDT) for an automatic 20% discount at checkout.",
+      "answerSource": "payments.methodsSummary",
+      "status": "ready"
+    },
+    {
+      "id": "q-cat-can-invoice",
+      "type": "can",
+      "intent": "commercial",
+      "appliesTo": ["category"],
+      "question": "Can I download a proforma invoice before paying for a bulk {category} order?",
+      "answerTemplate": "Yes. Build your {category} selection on our Wholesale page (/wholesale) and click 'Download your invoice' for an instant server-verified PDF Proforma Invoice valid for 7 days.",
+      "answerSource": "wholesale.proformaInvoice",
+      "status": "ready"
+    },
+    {
+      "id": "q-brand-where-buy",
+      "type": "where",
+      "intent": "transactional",
+      "appliesTo": ["brand"],
+      "question": "Where can I buy authentic {brand} products in Europe?",
+      "answerTemplate": "Supreme Steroids EU stocks {count} published {brand} formulations priced in EUR with sealed manufacturer packaging and discreet tracked delivery across Europe.",
+      "answerSource": "brand.hub,shipping.areas",
+      "status": "ready"
+    },
+    {
+      "id": "q-brand-how-verify",
+      "type": "how",
+      "intent": "informational",
+      "appliesTo": ["brand"],
+      "question": "How do I verify {brand} batch codes?",
+      "answerTemplate": "Each {brand} item carries an original manufacturer lot code that can be checked on our Lab Tests & Authenticity page (/lab-tests) before use.",
+      "answerSource": "authenticity.batchLookupUrl",
+      "status": "ready"
+    },
+    {
+      "id": "q-brand-can-bulk",
+      "type": "can",
+      "intent": "commercial",
+      "appliesTo": ["brand"],
+      "question": "Can I order {brand} in bulk with wholesale discounts?",
+      "answerTemplate": "Yes. Combine 6+ units of {brand} (or mix with other brands) on /wholesale to unlock 10% to 30% off per unit automatically, with optional PDF proforma invoices.",
+      "answerSource": "wholesale.tiersSummary",
+      "status": "ready"
+    },
+    {
+      "id": "q-brand-how-ship",
+      "type": "how",
+      "intent": "informational",
+      "appliesTo": ["brand"],
+      "question": "How are {brand} orders packaged and shipped across the EU?",
+      "answerTemplate": "All {brand} parcels ship in plain, unbranded protective cartons from our Amsterdam distribution hub within 1–2 working days of payment verification, with full courier tracking.",
+      "answerSource": "shipping.packaging,shipping.dispatchWindow",
+      "status": "ready"
+    },
+    {
+      "id": "q-needs-hours",
+      "type": "when",
+      "intent": "informational",
+      "appliesTo": ["sitewide"],
+      "question": "When is Supreme Steroids EU customer support open?",
+      "answerTemplate": "",
+      "answerSource": "brand.workingHours",
+      "status": "needs-fact"
+    }
+  ]
+}

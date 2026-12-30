@@ -2687,6 +2687,48 @@ const loadedLinkPlan = readJsonSafe<{
   >;
 }>(linkPlanPath, {});
 
+const questionPlanPath = path.join(__dirname, 'seo/question-plan.json');
+const loadedQuestionPlan = readJsonSafe<{
+  readyQuestions?: Array<{
+    id: string;
+    appliesTo: string[];
+    question: string;
+    answerTemplate: string;
+  }>;
+}>(questionPlanPath, {});
+
+function buildPageQuestions(
+  kind: 'product' | 'category' | 'brand',
+  vars: Record<string, string | number>,
+  seedKey: string,
+  limit = 4,
+): Array<{ question: string; answer: string }> {
+  const pool = (loadedQuestionPlan.readyQuestions ?? []).filter((q) => q.appliesTo.includes(kind));
+  if (pool.length === 0) return [];
+  // Deterministic rotation per slug so neighboring pages don't repeat the exact same subset
+  const offset = crypto.createHash('sha256').update(seedKey).digest()[0] % pool.length;
+  const ordered = [...pool.slice(offset), ...pool.slice(0, offset)].slice(0, limit);
+  const fill = (tpl: string) =>
+    tpl.replace(/\{(\w+)\}/g, (_m, k) => (vars[k] !== undefined ? String(vars[k]) : ''));
+  return ordered.map((q) => ({
+    question: fill(q.question),
+    answer: fill(q.answerTemplate),
+  }));
+}
+
+function buildFaqSchemaFromPairs(faqs: Array<{ question: string; answer: string }>): Record<string, unknown> | null {
+  if (faqs.length === 0) return null;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: { '@type': 'Answer', text: f.answer },
+    })),
+  };
+}
+
 function resolveLinkMeshForPath(cleanPath: string) {
   const templates = loadedLinkPlan.templates;
   if (!templates) return null;
@@ -3838,13 +3880,26 @@ function resolveLinkMeshForPath(cleanPath: string) {
       seoOverride?.capsule ||
       `${heading} — browse ${paginated.total} published listings from Supreme Steroids EU priced in EUR (1 GBP = 1.17 EUR).`;
 
+    const pageFaqs =
+      listingKind === 'category' && contextObj
+        ? buildPageQuestions('category', { category: contextObj.name, count: paginated.total }, contextObj.slug, 5)
+        : listingKind === 'brand' && contextObj
+          ? buildPageQuestions('brand', { brand: contextObj.name, count: paginated.total }, contextObj.slug, 4)
+          : [];
+    const listingFaqSchema = buildFaqSchemaFromPairs(pageFaqs);
+    const listingSchemas = [
+      ...buildListingStructuredData(heading, canonicalPath, breadcrumbs, paginated.data),
+      ...(listingFaqSchema ? [listingFaqSchema] : []),
+    ];
+
     await renderInertia(req, res, 'Catalogue/Index', {
       heading,
       listing_kind: listingKind,
       listing_path: basePath,
       result_count: paginated.total,
       breadcrumbs,
-      structured_data: buildListingStructuredData(heading, canonicalPath, breadcrumbs, paginated.data),
+      structured_data: listingSchemas,
+      page_faqs: pageFaqs,
       context: contextObj
         ? {
             type: listingKind,
@@ -3951,8 +4006,27 @@ function resolveLinkMeshForPath(cleanPath: string) {
         ? prod.short_description
         : `Buy ${prod.name}${prod.brand_name ? ` by ${prod.brand_name}` : ''} priced in EUR (€${money(prod.price)}) at Supreme Steroids EU. Batch-verifiable with discreet tracked European shipping.`;
 
+    const productFaqs = buildPageQuestions(
+      'product',
+      {
+        product: prod.name,
+        brand: prod.brand_name || 'Supreme Steroids EU',
+        category: prod.category_name || 'Catalogue',
+        sku: prod.sku,
+        price: money(prod.price),
+      },
+      prod.slug,
+      4,
+    );
+    const prodDetail = toProductDetail(prod);
+    const productFaqSchema = buildFaqSchemaFromPairs(productFaqs);
+    if (productFaqSchema && Array.isArray(prodDetail.structured_data)) {
+      prodDetail.structured_data = [...prodDetail.structured_data, productFaqSchema];
+    }
+
     await renderInertia(req, res, 'Catalogue/Show', {
-      product: toProductDetail(prod),
+      product: prodDetail,
+      page_faqs: productFaqs,
       related_groups: {
         related: sameCategory.slice(0, 4).map(toProductCard),
         alternative: sameBrand.slice(0, 4).map(toProductCard),

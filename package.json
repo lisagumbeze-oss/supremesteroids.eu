@@ -11,7 +11,8 @@
     "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
     "links:build": "node scripts/build-link-plan.mjs",
-    "links:check": "node scripts/build-link-plan.mjs --check"
+    "links:check": "node scripts/build-link-plan.mjs --check",
+    "questions:build": "node scripts/build-question-plan.mjs"
   },
   "dependencies": {
     "@firebase/eslint-plugin-security-rules": "^0.0.2",
