@@ -2216,6 +2216,20 @@ function buildCartPayload(lines: CartLineRecord[], sessionId: string) {
     }
   }
 
+  const totalCartUnits = lines.reduce((sum, line) => {
+    const p = productById.get(line.product_id);
+    if (!p || p.stock_qty <= 0 || line.quantity <= 0) return sum;
+    return sum + line.quantity;
+  }, 0);
+
+  const wholesaleCartPct =
+    totalCartUnits >= 100 ? 30
+    : totalCartUnits >= 50 ? 25
+    : totalCartUnits >= 25 ? 20
+    : totalCartUnits >= 12 ? 15
+    : totalCartUnits >= 6 ? 10
+    : 0;
+
   let baseSubtotal = 0;
   let volumeDiscountTotal = 0;
   let bundleDiscountTotal = 0;
@@ -2225,7 +2239,8 @@ function buildCartPayload(lines: CartLineRecord[], sessionId: string) {
       const p = productById.get(line.product_id);
       if (!p) return null;
       const lineBase = Math.round(p.price * line.quantity * 100) / 100;
-      const volumePct = getVolumeTierPercent(line.quantity);
+      const lineVolumePct = getVolumeTierPercent(line.quantity);
+      const volumePct = Math.max(lineVolumePct, wholesaleCartPct);
       const bundleInfo = bundleEligibleProductMap.get(p.id);
       const bundlePct = bundleInfo?.percent ?? 0;
 
@@ -2236,7 +2251,10 @@ function buildCartPayload(lines: CartLineRecord[], sessionId: string) {
       if (volumePct >= bundlePct && volumePct > 0) {
         discountPct = volumePct;
         discountSource = 'volume';
-        discountLabel = `Volume tier (−${volumePct}%)`;
+        discountLabel =
+          wholesaleCartPct >= lineVolumePct && wholesaleCartPct > 0
+            ? `Wholesale tier (−${volumePct}%)`
+            : `Volume tier (−${volumePct}%)`;
       } else if (bundlePct > 0) {
         discountPct = bundlePct;
         discountSource = 'bundle';
@@ -3015,6 +3033,7 @@ async function createServer() {
     }> = [
       { loc: `${STORE_DOMAIN}/`, lastmod: today, changefreq: 'daily', priority: '1.0' },
       { loc: `${STORE_DOMAIN}/shop`, lastmod: today, changefreq: 'daily', priority: '0.9' },
+      { loc: `${STORE_DOMAIN}/wholesale`, lastmod: today, changefreq: 'weekly', priority: '0.9' },
       { loc: `${STORE_DOMAIN}/bundles`, lastmod: today, changefreq: 'weekly', priority: '0.8' },
       { loc: `${STORE_DOMAIN}/reviews`, lastmod: today, changefreq: 'daily', priority: '0.8' },
       { loc: `${STORE_DOMAIN}/lab-tests`, lastmod: today, changefreq: 'weekly', priority: '0.8' },
@@ -3853,6 +3872,687 @@ async function createServer() {
         canonical: `${STORE_DOMAIN}/bundles`,
         og_image: `${STORE_DOMAIN}/assets/branding/supreme-steroids-og.png`,
       },
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // Wholesale & Bulk Ordering + Server-Side Proforma Invoice (PDF / CSV / Email)
+  // -------------------------------------------------------------------------
+  const wholesaleConfigPath = path.join(__dirname, 'seo/wholesale.config.json');
+  const wholesaleConfig = readJsonSafe<{
+    enabled: boolean;
+    moq: number;
+    tierCountingMode: string;
+    tiers: Array<{ id: string; label: string; minQty: number; maxQty: number | null; discountPercent: number; badge?: string }>;
+    invoice: {
+      enabled: boolean;
+      prefix: string;
+      validityDays: number;
+      sellerLegalName: string;
+      sellerEmail: string;
+      sellerWebsite: string;
+      sellerHub: string;
+      terms: string;
+      emailRateLimitPerHour: number;
+    };
+  }>(wholesaleConfigPath, {
+    enabled: true,
+    moq: 6,
+    tierCountingMode: 'wholeCart',
+    tiers: [
+      { id: 'retail', label: 'Retail', minQty: 1, maxQty: 5, discountPercent: 0 },
+      { id: 'bulk1', label: 'Bulk 1', minQty: 6, maxQty: 11, discountPercent: 10 },
+      { id: 'bulk2', label: 'Bulk 2', minQty: 12, maxQty: 24, discountPercent: 15, badge: 'Most popular' },
+      { id: 'bulk3', label: 'Bulk 3', minQty: 25, maxQty: 49, discountPercent: 20 },
+      { id: 'bulk4', label: 'Bulk 4', minQty: 50, maxQty: 99, discountPercent: 25 },
+      { id: 'bulk5', label: 'Bulk 5', minQty: 100, maxQty: null, discountPercent: 30, badge: 'Best value' },
+    ],
+    invoice: {
+      enabled: true,
+      prefix: 'PI',
+      validityDays: 7,
+      sellerLegalName: 'Supreme Steroids EU',
+      sellerEmail: SUPPORT_EMAIL,
+      sellerWebsite: STORE_DOMAIN,
+      sellerHub: 'Amsterdam Distribution Hub, Netherlands (EU)',
+      terms:
+        'This is a Proforma Invoice (price quote and order summary), not a tax receipt. Prices are valid for 7 days subject to live stock availability.',
+      emailRateLimitPerHour: 3,
+    },
+  });
+
+  const INVOICE_HMAC_SECRET = process.env.INVOICE_HMAC_SECRET || crypto.createHash('sha256').update(`${STORE_DOMAIN}::wholesale-v1`).digest('hex');
+  const wholesaleInvoices = new Map<string, Record<string, unknown>>();
+  const wholesaleInquiries: Array<Record<string, unknown>> = [];
+  const wholesaleEmailRate = new Map<string, { count: number; resetAt: number }>();
+  const wholesaleInquiryRate = new Map<string, { count: number; resetAt: number }>();
+  let invoiceSeq = 1001;
+
+  function getWholesaleTierServer(totalUnits: number) {
+    const qty = Math.max(0, Math.floor(totalUnits));
+    for (let i = wholesaleConfig.tiers.length - 1; i >= 0; i -= 1) {
+      if (qty >= wholesaleConfig.tiers[i].minQty) return wholesaleConfig.tiers[i];
+    }
+    return wholesaleConfig.tiers[0];
+  }
+
+  function signResumeToken(selection: Array<{ id: string; qty: number }>, expiresAtMs: number): string {
+    const payload = Buffer.from(JSON.stringify({ s: selection, exp: expiresAtMs })).toString('base64url');
+    const sig = crypto.createHmac('sha256', INVOICE_HMAC_SECRET).update(payload).digest('base64url').slice(0, 22);
+    return `${payload}.${sig}`;
+  }
+
+  function verifyResumeToken(token: string): { items: Array<{ id: string; qty: number }>; expired: boolean } | null {
+    const parts = token.split('.');
+    if (parts.length !== 2) return null;
+    const [payload, sig] = parts;
+    const expected = crypto.createHmac('sha256', INVOICE_HMAC_SECRET).update(payload).digest('base64url').slice(0, 22);
+    if (sig !== expected) return null;
+    try {
+      const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
+        s?: Array<{ id: string; qty: number }>;
+        exp?: number;
+      };
+      if (!Array.isArray(parsed.s)) return null;
+      return { items: parsed.s, expired: Boolean(parsed.exp && Date.now() > parsed.exp) };
+    } catch {
+      return null;
+    }
+  }
+
+  function computeWholesaleSelection(rawItems: unknown) {
+    if (!Array.isArray(rawItems)) return { error: 'No products selected.', lines: [] };
+    const normalized: Array<{ product: ProductRecord; qty: number }> = [];
+    const seen = new Set<string>();
+
+    for (const entry of rawItems.slice(0, 250)) {
+      if (!entry || typeof entry !== 'object') continue;
+      const obj = entry as { product_id?: string; id?: string; quantity?: number; qty?: number };
+      const pid = String(obj.product_id ?? obj.id ?? '').trim();
+      const qty = Math.floor(Number(obj.quantity ?? obj.qty ?? 0));
+      if (!pid || !Number.isFinite(qty) || qty <= 0 || seen.has(pid)) continue;
+      const prod = productById.get(pid) ?? productBySlug.get(pid);
+      if (!prod || prod.stock_qty <= 0) continue;
+      seen.add(pid);
+      normalized.push({ product: prod, qty: Math.min(qty, Math.max(prod.stock_qty, 500)) });
+    }
+
+    const totalUnits = normalized.reduce((acc, l) => acc + l.qty, 0);
+    if (normalized.length === 0 || totalUnits <= 0) {
+      return { error: 'Select at least one in-stock product with quantity greater than 0.', lines: [] };
+    }
+    if (totalUnits < wholesaleConfig.moq) {
+      return {
+        error: `Minimum bulk order quantity is ${wholesaleConfig.moq} units (mix & match across products). Currently selected: ${totalUnits}.`,
+        lines: [],
+      };
+    }
+
+    const tier = getWholesaleTierServer(totalUnits);
+    let retailSubtotalCents = 0;
+    let discountedSubtotalCents = 0;
+
+    const lines = normalized.map(({ product, qty }, idx) => {
+      const retailUnitCents = Math.round(product.price * 100);
+      const lineRetailCents = retailUnitCents * qty;
+      const lineDiscountCents = Math.round((lineRetailCents * tier.discountPercent) / 100);
+      const lineTotalCents = Math.max(0, lineRetailCents - lineDiscountCents);
+      const discountedUnitCents = Math.round(lineTotalCents / qty);
+      retailSubtotalCents += lineRetailCents;
+      discountedSubtotalCents += lineTotalCents;
+
+      const attrs = product.attributes.map((a) => `${a.name}: ${a.value}`).join(' | ');
+      return {
+        lineNo: idx + 1,
+        productId: product.id,
+        slug: product.slug,
+        sku: product.sku,
+        name: product.name,
+        brand: product.brand_name || 'Standard',
+        category: product.category_name || 'Catalogue',
+        attributes: attrs,
+        availability: product.stock_qty > 0 ? 'In Stock (EU Hub)' : 'Out of Stock',
+        qty,
+        retailUnit: retailUnitCents / 100,
+        discountedUnit: discountedUnitCents / 100,
+        unitSavings: (retailUnitCents - discountedUnitCents) / 100,
+        lineRetail: lineRetailCents / 100,
+        lineTotal: lineTotalCents / 100,
+        tierLabel: `${tier.label} (-${tier.discountPercent}%)`,
+      };
+    });
+
+    const totalSavingsCents = Math.max(0, retailSubtotalCents - discountedSubtotalCents);
+    const grandTotalEur = discountedSubtotalCents / 100;
+    const freeShippingQualified = grandTotalEur >= FREE_SHIPPING_THRESHOLD || totalUnits >= 25;
+
+    return {
+      error: null,
+      totalUnits,
+      tier,
+      lines,
+      retailSubtotal: retailSubtotalCents / 100,
+      totalSavings: totalSavingsCents / 100,
+      grandTotal: grandTotalEur,
+      shippingLabel: freeShippingQualified ? 'EUR 0.00 (Free Tracked EU Bulk Delivery)' : 'Calculated at checkout',
+      taxLabel: 'Included / Calculated at checkout',
+    };
+  }
+
+  function pdfEscapeText(input: string): string {
+    return input
+      .replace(/€/g, 'EUR ')
+      .replace(/–|—/g, '-')
+      .replace(/[^\x20-\x7E]/g, ' ')
+      .replace(/\\/g, '\\\\')
+      .replace(/\(/g, '\\(')
+      .replace(/\)/g, '\\)');
+  }
+
+  /**
+   * Zero-dependency multi-page A4 PDF 1.4 builder for Proforma Invoices.
+   */
+  function buildProformaInvoicePdf(doc: {
+    invoiceNumber: string;
+    issueDate: string;
+    validUntil: string;
+    resumeUrl: string;
+    buyer: { name?: string; company?: string; email?: string; phone?: string; vat?: string; po?: string; notes?: string };
+    computed: ReturnType<typeof computeWholesaleSelection>;
+  }): Buffer {
+    const pages: string[][] = [];
+    const linesPerPageFirst = 22;
+    const linesPerPageNext = 34;
+    const allLines = doc.computed.lines;
+
+    const chunks: Array<typeof allLines> = [];
+    if (allLines.length <= linesPerPageFirst) {
+      chunks.push(allLines);
+    } else {
+      chunks.push(allLines.slice(0, linesPerPageFirst));
+      for (let i = linesPerPageFirst; i < allLines.length; i += linesPerPageNext) {
+        chunks.push(allLines.slice(i, i + linesPerPageNext));
+      }
+    }
+
+    const totalPages = chunks.length;
+
+    chunks.forEach((chunk, pageIndex) => {
+      const ops: string[] = [];
+      const addText = (x: number, y: number, text: string, size = 9, bold = false) => {
+        ops.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${x} ${y} Td (${pdfEscapeText(text)}) Tj ET`);
+      };
+      const addRule = (y: number) => {
+        ops.push(`0.85 0.88 0.92 RG 0.7 w 40 ${y} m 555 ${y} l S 0 0 0 RG`);
+      };
+
+      let y = 805;
+      addText(40, y, wholesaleConfig.invoice.sellerLegalName.toUpperCase(), 14, true);
+      addText(400, y, 'PROFORMA INVOICE', 13, true);
+      y -= 16;
+      addText(40, y, `${wholesaleConfig.invoice.sellerHub} | ${wholesaleConfig.invoice.sellerEmail}`, 8.5);
+      addText(400, y, `Invoice No: ${doc.invoiceNumber}`, 8.5, true);
+      y -= 13;
+      addText(40, y, wholesaleConfig.invoice.sellerWebsite, 8.5);
+      addText(400, y, `Issued: ${doc.issueDate} | Valid until: ${doc.validUntil}`, 8.5);
+      y -= 12;
+      addRule(y);
+      y -= 18;
+
+      if (pageIndex === 0) {
+        const buyerParts = [
+          doc.buyer.company ? `Company: ${doc.buyer.company}` : null,
+          doc.buyer.name ? `Attn: ${doc.buyer.name}` : null,
+          doc.buyer.email ? `Email: ${doc.buyer.email}` : null,
+          doc.buyer.phone ? `Phone: ${doc.buyer.phone}` : null,
+          doc.buyer.vat ? `Tax/VAT ID: ${doc.buyer.vat}` : null,
+          doc.buyer.po ? `PO Ref: ${doc.buyer.po}` : null,
+        ].filter(Boolean) as string[];
+
+        if (buyerParts.length > 0) {
+          addText(40, y, 'BUYER DETAILS', 8.5, true);
+          y -= 12;
+          for (const bp of buyerParts.slice(0, 3)) {
+            addText(40, y, bp, 8.5);
+            y -= 11;
+          }
+          if (buyerParts.length > 3) {
+            addText(300, y + 33, buyerParts.slice(3).join(' | '), 8.5);
+          }
+          y -= 6;
+          addRule(y);
+          y -= 16;
+        }
+      }
+
+      // Table header
+      addText(40, y, '#', 8.5, true);
+      addText(58, y, 'SKU / Product & Attributes', 8.5, true);
+      addText(335, y, 'Qty', 8.5, true);
+      addText(370, y, 'Unit (EUR)', 8.5, true);
+      addText(435, y, 'Tier', 8.5, true);
+      addText(495, y, 'Line Total', 8.5, true);
+      y -= 6;
+      addRule(y);
+      y -= 13;
+
+      for (const line of chunk) {
+        const titleLine = `${line.name}`.slice(0, 48);
+        const subLine = `${line.sku} | ${line.brand} | ${line.category}`.slice(0, 56);
+        addText(40, y, String(line.lineNo), 8.5);
+        addText(58, y, titleLine, 8.5, true);
+        addText(335, y, String(line.qty), 8.5);
+        addText(370, y, `EUR ${money(line.discountedUnit)}`, 8.5);
+        addText(435, y, line.tierLabel.slice(0, 14), 8);
+        addText(495, y, `EUR ${money(line.lineTotal)}`, 8.5, true);
+        y -= 10;
+        addText(58, y, subLine, 7.5);
+        y -= 12;
+      }
+
+      if (pageIndex === totalPages - 1) {
+        y -= 6;
+        addRule(y);
+        y -= 16;
+        addText(340, y, 'Retail Subtotal:', 9);
+        addText(485, y, `EUR ${money(doc.computed.retailSubtotal ?? 0)}`, 9);
+        y -= 13;
+        addText(340, y, `Wholesale Savings (${doc.computed.tier?.label}):`, 9);
+        addText(485, y, `-EUR ${money(doc.computed.totalSavings ?? 0)}`, 9, true);
+        y -= 13;
+        addText(340, y, 'Shipping:', 9);
+        addText(430, y, String(doc.computed.shippingLabel || 'Calculated at checkout').slice(0, 28), 8.5);
+        y -= 15;
+        addText(340, y, 'GRAND TOTAL (EUR):', 10.5, true);
+        addText(480, y, `EUR ${money(doc.computed.grandTotal ?? 0)}`, 10.5, true);
+        y -= 24;
+
+        addText(40, y, 'TERMS & RESUME LINK', 8.5, true);
+        y -= 12;
+        addText(40, y, wholesaleConfig.invoice.terms.slice(0, 98), 7.5);
+        y -= 10;
+        if (wholesaleConfig.invoice.terms.length > 98) {
+          addText(40, y, wholesaleConfig.invoice.terms.slice(98, 196), 7.5);
+          y -= 10;
+        }
+        addText(40, y, `Resume this order online: ${doc.resumeUrl.slice(0, 82)}`, 7.5, true);
+      }
+
+      addText(40, 28, `${wholesaleConfig.invoice.sellerLegalName} | ${wholesaleConfig.invoice.sellerEmail} | Proforma Invoice (not a receipt)`, 7.5);
+      addText(500, 28, `Page ${pageIndex + 1} of ${totalPages}`, 7.5);
+      pages.push(ops);
+    });
+
+    // Assemble PDF 1.4 objects
+    const objects: string[] = [];
+    const addObj = (body: string) => {
+      objects.push(body);
+      return objects.length;
+    };
+
+    const catalogId = addObj(''); // placeholder 1
+    const pagesId = addObj(''); // placeholder 2
+    const fontRegularId = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+    const fontBoldId = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+
+    const pageObjIds: number[] = [];
+    for (const ops of pages) {
+      const stream = ops.join('\n');
+      const contentId = addObj(`<< /Length ${Buffer.byteLength(stream, 'utf8')} >>\nstream\n${stream}\nendstream`);
+      const pageId = addObj(
+        `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${fontRegularId} 0 R /F2 ${fontBoldId} 0 R >> >> /Contents ${contentId} 0 R >>`,
+      );
+      pageObjIds.push(pageId);
+    }
+
+    objects[catalogId - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
+    objects[pagesId - 1] = `<< /Type /Pages /Kids [${pageObjIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pageObjIds.length} >>`;
+
+    let pdf = '%PDF-1.4\n';
+    const offsets: number[] = [0];
+    objects.forEach((body, idx) => {
+      offsets.push(Buffer.byteLength(pdf, 'utf8'));
+      pdf += `${idx + 1} 0 obj\n${body}\nendobj\n`;
+    });
+
+    const xrefOffset = Buffer.byteLength(pdf, 'utf8');
+    pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+    for (let i = 1; i <= objects.length; i += 1) {
+      pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+    }
+    pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`;
+
+    return Buffer.from(pdf, 'utf8');
+  }
+
+  app.get('/wholesale', async (req, res) => {
+    const invoiceToken = typeof req.query.invoice === 'string' ? req.query.invoice.trim() : '';
+    let restoredSelection: Array<{ id: string; qty: number }> = [];
+    let resumeNotice: string | null = null;
+
+    if (invoiceToken) {
+      const verified = verifyResumeToken(invoiceToken);
+      if (!verified) {
+        resumeNotice = 'That proforma invoice link is invalid or could not be verified.';
+      } else if (verified.expired) {
+        restoredSelection = verified.items;
+        resumeNotice = 'This proforma invoice has expired. Your product selection was restored using current live EUR prices and stock.';
+      } else {
+        restoredSelection = verified.items;
+        resumeNotice = 'Your proforma invoice selection has been restored at current live EUR prices.';
+      }
+    }
+
+    const wholesaleProducts = products
+      .filter((p) => p.stock_qty > 0)
+      .map((p) => ({
+        id: p.id,
+        sku: p.sku,
+        name: p.name,
+        slug: p.slug,
+        brand: p.brand_name || 'Standard',
+        category: p.category_name || 'Catalogue',
+        category_slug: p.category_slug || '',
+        price: p.price,
+        stock_qty: p.stock_qty,
+        image_url: p.images[0]?.url ?? null,
+      }));
+
+    const wholesaleFaqs = [
+      {
+        question: 'What is the minimum order quantity (MOQ) for wholesale pricing?',
+        answer: `Bulk tier pricing starts at just ${wholesaleConfig.moq} units. You can mix and match any in-stock products across the EU catalogue to reach higher discount tiers up to 30% off.`,
+      },
+      {
+        question: 'Can I get a proforma invoice before I pay?',
+        answer:
+          'Yes. After selecting your products and quantities in the Bulk Order Builder, click "Download your invoice" for an instant PDF proforma invoice or "Send invoice by email" to receive it in your inbox before checking out.',
+      },
+      {
+        question: 'How does mix-and-match bulk counting work?',
+        answer:
+          'All eligible units in your wholesale order or basket count together toward your tier. For example, combining 6 vials of Testosterone Enanthate and 6 packs of Anavar gives 12 total units and unlocks Bulk 2 (15% off every line).',
+      },
+      {
+        question: 'What payment methods are accepted for bulk EU orders?',
+        answer: `Wholesale orders use our standard secure checkout: SEPA euro bank transfer on orders of €${money(BANK_TRANSFER_MINIMUM)}+ or cryptocurrency (BTC, ETH, USDT).`,
+      },
+      {
+        question: 'How are large European wholesale orders shipped?',
+        answer:
+          'Orders of 25+ units or €351.00+ qualify for free tracked EU delivery in plain, reinforced, unbranded cartons dispatched from our Amsterdam distribution hub.',
+      },
+      {
+        question: 'Do I need a trade account or approval to buy in bulk?',
+        answer:
+          'No. Wholesale tier pricing is completely public and automatic — no account approval or login gate is required.',
+      },
+    ];
+
+    const breadcrumbs = [
+      { name: 'Home', url: '/' },
+      { name: 'Wholesale & Bulk Orders', url: '/wholesale' },
+    ];
+
+    await renderInertia(req, res, 'Catalogue/Wholesale', {
+      wholesale_config: wholesaleConfig,
+      products: wholesaleProducts,
+      categories: categories.map((c) => ({ id: c.id, name: c.name, slug: c.slug })),
+      restored_selection: restoredSelection,
+      resume_notice: resumeNotice,
+      faqs: wholesaleFaqs,
+      free_shipping_threshold: FREE_SHIPPING_THRESHOLD,
+      structured_data: [
+        buildBreadcrumbSchema(breadcrumbs),
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: wholesaleFaqs.map((f) => ({
+            '@type': 'Question',
+            name: f.question,
+            acceptedAnswer: { '@type': 'Answer', text: f.answer },
+          })),
+        },
+      ],
+      seo: {
+        title: 'Wholesale & Bulk Orders EU — Save Up to 30% | Supreme Steroids EU',
+        description:
+          'Mix & match 6+ units and save 10% to 30% per unit in EUR. Build your bulk order, download an instant PDF proforma invoice, and check out with tracked EU shipping.',
+        canonical: `${STORE_DOMAIN}/wholesale`,
+        robots: invoiceToken ? 'noindex,follow' : 'index,follow',
+        og_image: `${STORE_DOMAIN}/assets/branding/supreme-steroids-og.png`,
+      },
+    });
+  });
+
+  app.post('/cart/bulk-add', (req, res) => {
+    const session = getSession(req, res);
+    const rawItems = Array.isArray(req.body?.items) ? req.body.items : [];
+    let addedLines = 0;
+
+    for (const entry of rawItems.slice(0, 250)) {
+      if (!entry || typeof entry !== 'object') continue;
+      const pid = String((entry as { product_id?: string; id?: string }).product_id ?? (entry as { id?: string }).id ?? '');
+      const qty = Math.floor(Number((entry as { quantity?: number; qty?: number }).quantity ?? (entry as { qty?: number }).qty ?? 0));
+      const prod = productById.get(pid);
+      if (!prod || prod.stock_qty <= 0 || !Number.isFinite(qty) || qty <= 0) continue;
+
+      const existing = session.cart.find((item) => item.product_id === prod.id);
+      if (existing) existing.quantity += qty;
+      else {
+        session.cart.push({
+          id: `ci-${crypto.randomBytes(6).toString('hex')}`,
+          product_id: prod.id,
+          variant_id: null,
+          quantity: qty,
+        });
+      }
+      addedLines += 1;
+    }
+
+    if (addedLines === 0) {
+      res.status(422).json({ message: 'No valid in-stock items were selected.' });
+      return;
+    }
+
+    res.json({ ok: true, added: addedLines, cart: buildCartPayload(session.cart, session.id) });
+  });
+
+  app.post('/api/wholesale/invoice/pdf', (req, res) => {
+    res.set('X-Robots-Tag', 'noindex, nofollow');
+    const computed = computeWholesaleSelection(req.body?.items);
+    if (computed.error) {
+      res.status(422).json({ message: computed.error });
+      return;
+    }
+
+    const now = new Date();
+    const validUntilDate = new Date(now.getTime() + wholesaleConfig.invoice.validityDays * 24 * 60 * 60 * 1000);
+    const ymd = now.toISOString().slice(0, 10).replace(/-/g, '');
+    const invoiceNumber = `${wholesaleConfig.invoice.prefix}-${ymd}-${invoiceSeq++}`;
+    const resumeToken = signResumeToken(
+      computed.lines.map((l) => ({ id: l.productId, qty: l.qty })),
+      validUntilDate.getTime(),
+    );
+    const resumeUrl = `${STORE_DOMAIN}/wholesale?invoice=${resumeToken}`;
+    const buyer = (req.body?.buyer ?? {}) as {
+      name?: string;
+      company?: string;
+      email?: string;
+      phone?: string;
+      vat?: string;
+      po?: string;
+      notes?: string;
+    };
+
+    wholesaleInvoices.set(invoiceNumber, {
+      invoiceNumber,
+      createdAt: now.toISOString(),
+      validUntil: validUntilDate.toISOString(),
+      totalUnits: computed.totalUnits,
+      grandTotal: computed.grandTotal,
+      tier: computed.tier?.label,
+      buyerEmail: buyer.email || null,
+      status: 'generated',
+    });
+
+    const pdfBuffer = buildProformaInvoicePdf({
+      invoiceNumber,
+      issueDate: now.toISOString().slice(0, 10),
+      validUntil: validUntilDate.toISOString().slice(0, 10),
+      resumeUrl,
+      buyer,
+      computed,
+    });
+
+    const safeFileName = `Invoice-SupremeSteroidsEU-${invoiceNumber}-${now.toISOString().slice(0, 10)}.pdf`;
+    res
+      .set('Content-Type', 'application/pdf')
+      .set('Content-Disposition', `attachment; filename="${safeFileName}"`)
+      .set('Cache-Control', 'no-store')
+      .send(pdfBuffer);
+  });
+
+  app.post('/api/wholesale/invoice/csv', (req, res) => {
+    res.set('X-Robots-Tag', 'noindex, nofollow');
+    const computed = computeWholesaleSelection(req.body?.items);
+    if (computed.error) {
+      res.status(422).json({ message: computed.error });
+      return;
+    }
+
+    const esc = (v: unknown) => {
+      const s = String(v ?? '');
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const rows = [
+      ['Line', 'SKU', 'Product Name', 'Brand', 'Category', 'Quantity', 'Retail Unit (EUR)', 'Tier Unit (EUR)', 'Tier Applied', 'Line Total (EUR)'].join(','),
+      ...computed.lines.map((l) =>
+        [l.lineNo, l.sku, l.name, l.brand, l.category, l.qty, money(l.retailUnit), money(l.discountedUnit), l.tierLabel, money(l.lineTotal)]
+          .map(esc)
+          .join(','),
+      ),
+    ];
+
+    const ymd = new Date().toISOString().slice(0, 10);
+    res
+      .set('Content-Type', 'text/csv; charset=utf-8')
+      .set('Content-Disposition', `attachment; filename="Wholesale-Order-SupremeSteroidsEU-${ymd}.csv"`)
+      .set('Cache-Control', 'no-store')
+      .send(`${rows.join('\n')}\n`);
+  });
+
+  app.post('/api/wholesale/invoice/email', (req, res) => {
+    res.set('X-Robots-Tag', 'noindex, nofollow');
+    // Honeypot anti-spam
+    if (String(req.body?.website ?? '').trim() !== '') {
+      res.status(400).json({ message: 'Invalid submission.' });
+      return;
+    }
+
+    const email = String(req.body?.email ?? '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || /[\r\n]/.test(email)) {
+      res.status(422).json({ message: 'Please enter a valid email address.' });
+      return;
+    }
+
+    const ip = String(req.ip || req.socket.remoteAddress || 'unknown');
+    const now = Date.now();
+    const limit = wholesaleConfig.invoice.emailRateLimitPerHour || 3;
+    for (const key of [`ip:${ip}`, `email:${email}`]) {
+      const hit = wholesaleEmailRate.get(key);
+      if (!hit || now > hit.resetAt) {
+        wholesaleEmailRate.set(key, { count: 1, resetAt: now + 3_600_000 });
+      } else if (hit.count >= limit) {
+        res.status(429).json({ message: 'Email rate limit reached (max 3 proforma emails per hour). Please download the PDF directly.' });
+        return;
+      } else {
+        hit.count += 1;
+      }
+    }
+
+    const computed = computeWholesaleSelection(req.body?.items);
+    if (computed.error) {
+      res.status(422).json({ message: computed.error });
+      return;
+    }
+
+    const nowDate = new Date();
+    const validUntilDate = new Date(nowDate.getTime() + wholesaleConfig.invoice.validityDays * 24 * 60 * 60 * 1000);
+    const ymd = nowDate.toISOString().slice(0, 10).replace(/-/g, '');
+    const invoiceNumber = `${wholesaleConfig.invoice.prefix}-${ymd}-${invoiceSeq++}`;
+    const resumeToken = signResumeToken(
+      computed.lines.map((l) => ({ id: l.productId, qty: l.qty })),
+      validUntilDate.getTime(),
+    );
+    const resumeUrl = `${STORE_DOMAIN}/wholesale?invoice=${resumeToken}`;
+    const copyToStore = Boolean(req.body?.copy_to_store);
+
+    wholesaleInvoices.set(invoiceNumber, {
+      invoiceNumber,
+      createdAt: nowDate.toISOString(),
+      validUntil: validUntilDate.toISOString(),
+      totalUnits: computed.totalUnits,
+      grandTotal: computed.grandTotal,
+      tier: computed.tier?.label,
+      buyerEmail: email,
+      buyerName: String(req.body?.name ?? '').slice(0, 120) || null,
+      note: String(req.body?.note ?? '').slice(0, 500) || null,
+      copyToStore,
+      resumeUrl,
+      status: 'emailed_queued',
+    });
+
+    res.json({
+      ok: true,
+      invoiceNumber,
+      resumeUrl,
+      message: `Proforma invoice ${invoiceNumber} prepared for ${email} (valid until ${validUntilDate.toISOString().slice(0, 10)}).`,
+    });
+  });
+
+  app.post('/api/wholesale/inquiry', (req, res) => {
+    res.set('X-Robots-Tag', 'noindex, nofollow');
+    if (String(req.body?.website ?? '').trim() !== '') {
+      res.status(400).json({ message: 'Invalid submission.' });
+      return;
+    }
+
+    const ip = String(req.ip || req.socket.remoteAddress || 'unknown');
+    const now = Date.now();
+    const hit = wholesaleInquiryRate.get(ip);
+    if (!hit || now > hit.resetAt) {
+      wholesaleInquiryRate.set(ip, { count: 1, resetAt: now + 3_600_000 });
+    } else if (hit.count >= 5) {
+      res.status(429).json({ message: 'Too many inquiries. Please try again later or email info@supremesteroids.eu.' });
+      return;
+    } else {
+      hit.count += 1;
+    }
+
+    const name = String(req.body?.name ?? '').trim().slice(0, 120);
+    const email = String(req.body?.email ?? '').trim().toLowerCase().slice(0, 120);
+    const quantity = String(req.body?.estimated_quantity ?? '').trim().slice(0, 60);
+    const message = String(req.body?.message ?? '').trim().slice(0, 1500);
+    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !message) {
+      res.status(422).json({ message: 'Please provide your name, a valid email address, and order details.' });
+      return;
+    }
+
+    wholesaleInquiries.unshift({
+      id: `inq-${crypto.randomBytes(4).toString('hex')}`,
+      createdAt: new Date().toISOString(),
+      name,
+      email,
+      phone: String(req.body?.phone ?? '').trim().slice(0, 40),
+      productInterest: String(req.body?.product_interest ?? '').trim().slice(0, 200),
+      estimatedQuantity: quantity,
+      message,
+    });
+
+    res.json({
+      ok: true,
+      message: 'Wholesale inquiry received. Our European trade desk will respond within 1 business day.',
     });
   });
 

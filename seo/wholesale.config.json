@@ -1,0 +1,27 @@
+{
+  "enabled": true,
+  "moq": 6,
+  "tierCountingMode": "wholeCart",
+  "stackWithSale": false,
+  "freeShippingFromTier": "bulk3",
+  "tiers": [
+    { "id": "retail", "label": "Retail", "minQty": 1, "maxQty": 5, "discountPercent": 0 },
+    { "id": "bulk1", "label": "Bulk 1", "minQty": 6, "maxQty": 11, "discountPercent": 10 },
+    { "id": "bulk2", "label": "Bulk 2", "minQty": 12, "maxQty": 24, "discountPercent": 15, "badge": "Most popular" },
+    { "id": "bulk3", "label": "Bulk 3", "minQty": 25, "maxQty": 49, "discountPercent": 20 },
+    { "id": "bulk4", "label": "Bulk 4", "minQty": 50, "maxQty": 99, "discountPercent": 25 },
+    { "id": "bulk5", "label": "Bulk 5", "minQty": 100, "maxQty": null, "discountPercent": 30, "badge": "Best value" }
+  ],
+  "invoice": {
+    "enabled": true,
+    "prefix": "PI",
+    "validityDays": 7,
+    "paperSize": "A4",
+    "sellerLegalName": "Supreme Steroids EU",
+    "sellerEmail": "info@supremesteroids.eu",
+    "sellerWebsite": "https://supremesteroids.eu",
+    "sellerHub": "Amsterdam Distribution Hub, Netherlands (EU)",
+    "terms": "This is a Proforma Invoice (price quote and order summary), not a tax receipt. Prices are valid for 7 days subject to live stock availability. Payment accepted via SEPA bank transfer (orders EUR 117.00+) or cryptocurrency (BTC, ETH, USDT).",
+    "emailRateLimitPerHour": 3
+  }
+}

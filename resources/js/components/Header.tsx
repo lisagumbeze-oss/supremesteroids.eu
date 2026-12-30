@@ -90,6 +90,14 @@ export function Header({ cartCount, wishlistCount = 0, onOpenCart, compact = fal
             <Link href="/bundles" prefetch="hover" cacheFor="2m" className={navLinkClass}>
               {t('nav.bundles')}
             </Link>
+            <Link
+              href="/wholesale"
+              prefetch="hover"
+              cacheFor="2m"
+              className="motion-press shrink-0 whitespace-nowrap rounded-full border border-blue-200 bg-blue-50/80 px-3 py-1 text-[12px] font-semibold text-brand transition-colors hover:border-brand hover:bg-brand hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              Wholesale
+            </Link>
             <Link href="/#categories" className={navLinkClass}>
               {t('nav.categories')}
             </Link>

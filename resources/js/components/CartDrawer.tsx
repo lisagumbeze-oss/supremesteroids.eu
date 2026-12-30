@@ -11,6 +11,7 @@ import { calculateCryptoDiscount, getCryptoCoinMeta, useCryptoPreference } from 
 import { jsonFetch } from '@/lib/http';
 import { useI18n } from '@/lib/i18n';
 import { formatMoney } from '@/lib/money';
+import { getNextTier } from '@/lib/wholesalePricing';
 import type { CartPayload } from '@/types';
 
 type CartDrawerProps = {
@@ -177,6 +178,21 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                   style={{ transform: `scaleX(${Math.min(100, Math.max(0, eligibility.progress_percent)) / 100})` }}
                 />
               </div>
+              {(() => {
+                const nextBulk = getNextTier(cart?.totals?.items_count ?? 0);
+                if (!nextBulk) return null;
+                return (
+                  <p className="mt-2 flex items-center justify-between text-[11px] text-slate-600">
+                    <span>
+                      Add <strong>{nextBulk.unitsAway}</strong> more {nextBulk.unitsAway === 1 ? 'unit' : 'units'} for{' '}
+                      <strong className="text-brand">{nextBulk.tier.discountPercent}% bulk discount</strong>
+                    </span>
+                    <Link href="/wholesale" onClick={onClose} className="font-semibold text-brand hover:underline">
+                      Bulk builder
+                    </Link>
+                  </p>
+                );
+              })()}
             </div>
           ) : null}
 

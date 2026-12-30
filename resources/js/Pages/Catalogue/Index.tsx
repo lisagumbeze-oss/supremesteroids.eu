@@ -163,6 +163,20 @@ export default function CatalogueIndex({
 
       <Breadcrumbs items={breadcrumbs} />
 
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/70 px-4 py-3 text-xs sm:text-sm">
+        <p className="text-slate-800">
+          <strong className="text-brand">Buying in bulk?</strong> Mix &amp; match 6+ units to save <strong>10%–30% per unit</strong> and download a PDF proforma invoice before checkout.
+        </p>
+        <Link
+          href="/wholesale"
+          prefetch="hover"
+          cacheFor="2m"
+          className="whitespace-nowrap font-semibold text-brand hover:underline"
+        >
+          See wholesale pricing →
+        </Link>
+      </div>
+
       {context?.image_url ? (
         <div className="mb-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="aspect-[21/6] max-h-48">
