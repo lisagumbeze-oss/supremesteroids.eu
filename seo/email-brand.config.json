@@ -1,0 +1,30 @@
+{
+  "brandName": "Supreme Steroids EU",
+  "domain": "https://supremesteroids.eu",
+  "logoUrl": "https://supremesteroids.eu/assets/branding/supreme-steroids-logo-white.png",
+  "supportEmail": "info@supremesteroids.eu",
+  "hubLocation": "Amsterdam Distribution Hub, European Union",
+  "colors": {
+    "primary": "#1e6fd9",
+    "headerBg": "#070a18",
+    "surface": "#ffffff",
+    "background": "#f8fafc",
+    "text": "#0f172a",
+    "muted": "#475569",
+    "border": "#e2e8f0",
+    "success": "#059669"
+  },
+  "typography": {
+    "fontFamily": "'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif",
+    "maxWidthPx": 600
+  },
+  "senderDefaults": {
+    "from": "Supreme Steroids EU <orders@supremesteroids.eu>",
+    "replyTo": "info@supremesteroids.eu",
+    "adminOrderEmails": ["info@supremesteroids.eu"]
+  },
+  "recipientRules": {
+    "newOrder": ["customer", "admin (separate send)"],
+    "statusChanges": ["customer ONLY (never admin, never CC/BCC)"]
+  }
+}

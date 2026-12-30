@@ -4659,7 +4659,32 @@ async function createServer() {
       ok: true,
       invoiceNumber,
       resumeUrl,
-      message: `Proforma invoice ${invoiceNumber} prepared for ${email} (valid until ${validUntilDate.toISOString().slice(0, 10)}).`,
+      message: `Proforma invoice ${invoiceNumber} sent to ${email} (valid until ${validUntilDate.toISOString().slice(0, 10)}).`,
+    });
+
+    // Send branded Proforma Invoice email with real PDF attached via Resend (non-blocking)
+    const pdfBuffer = buildProformaInvoicePdf({
+      invoiceNumber,
+      issueDate: nowDate.toISOString().slice(0, 10),
+      validUntil: validUntilDate.toISOString().slice(0, 10),
+      resumeUrl,
+      buyer: { email, name: String(req.body?.name ?? '').slice(0, 120), notes: String(req.body?.note ?? '').slice(0, 500) },
+      computed,
+    });
+    const safeFileName = `Invoice-SupremeSteroidsEU-${invoiceNumber}-${nowDate.toISOString().slice(0, 10)}.pdf`;
+    void sendWholesaleInvoiceEmail({
+      to: email,
+      buyerName: String(req.body?.name ?? '').trim(),
+      invoiceNumber,
+      validUntil: validUntilDate.toISOString().slice(0, 10),
+      totalUnits: computed.totalUnits ?? 0,
+      grandTotal: computed.grandTotal ?? 0,
+      tierLabel: computed.tier?.label ?? 'Bulk',
+      resumeUrl,
+      pdfBase64: pdfBuffer.toString('base64'),
+      pdfFilename: safeFileName,
+      copyToStore,
+      note: String(req.body?.note ?? '').trim(),
     });
   });
 
@@ -4694,6 +4719,15 @@ async function createServer() {
     wholesaleInquiries.unshift({
       id: `inq-${crypto.randomBytes(4).toString('hex')}`,
       createdAt: new Date().toISOString(),
+      name,
+      email,
+      phone: String(req.body?.phone ?? '').trim().slice(0, 40),
+      productInterest: String(req.body?.product_interest ?? '').trim().slice(0, 200),
+      estimatedQuantity: quantity,
+      message,
+    });
+
+    void sendWholesaleInquiryEmails({
       name,
       email,
       phone: String(req.body?.phone ?? '').trim().slice(0, 40),
@@ -5601,6 +5635,11 @@ async function createServer() {
     session.guest_order_ids.unshift(order.id);
     if (session.checkout.buy_now_items) session.checkout.buy_now_items = null;
     else session.cart = [];
+
+    // Send TWO separate emails on new order: (1) Customer order confirmation, (2) Admin new-order alert
+    // Non-blocking: email errors never break order placement
+    void dispatchNewOrderEmails(order);
+
     res.redirect(303, `/checkout/confirmation?order=${order.id}`);
   });
 
@@ -5817,15 +5856,621 @@ async function createServer() {
     },
   );
 
+  // -------------------------------------------------------------------------
+  // Resend Transactional Email Engine, Branded Templates & Order Status Choke Point
+  // -------------------------------------------------------------------------
+  interface EmailLogEntry {
+    id: string;
+    key: string;
+    orderId: string | null;
+    template: string;
+    recipientRole: 'customer' | 'admin';
+    recipientMasked: string;
+    recipientRaw: string;
+    subject: string;
+    status: 'queued' | 'sent' | 'delivered' | 'bounced' | 'complained' | 'failed' | 'skipped';
+    resendId: string | null;
+    attempts: number;
+    lastError: string | null;
+    createdAt: string;
+    updatedAt: string;
+  }
+
+  const emailLog = new Map<string, EmailLogEntry>();
+  const emailLogByResendId = new Map<string, EmailLogEntry>();
+
+  const EMAIL_FROM = process.env.EMAIL_FROM || 'Supreme Steroids EU <orders@supremesteroids.eu>';
+  const EMAIL_REPLY_TO = process.env.EMAIL_REPLY_TO || SUPPORT_EMAIL;
+  const ADMIN_ORDER_EMAILS = (process.env.ADMIN_ORDER_EMAILS || SUPPORT_EMAIL)
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter((s) => s.includes('@'));
+
+  function maskEmail(email: string): string {
+    const [local, domain] = email.split('@');
+    if (!local || !domain) return '***';
+    return `${local.slice(0, 2)}***@${domain}`;
+  }
+
+  function escapeEmailHtml(value: unknown): string {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function wrapBrandedEmail(opts: {
+    preheader: string;
+    eyebrow: string;
+    heading: string;
+    bodyHtml: string;
+    ctaLabel?: string;
+    ctaUrl?: string;
+  }): string {
+    const logoUrl = `${STORE_DOMAIN}/assets/branding/supreme-steroids-logo-white.png`;
+    const ctaBlock =
+      opts.ctaLabel && opts.ctaUrl
+        ? `<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:24px 0 8px 0;">
+            <tr>
+              <td align="center" bgcolor="#1e6fd9" style="border-radius:10px;">
+                <a href="${escapeEmailHtml(opts.ctaUrl)}" target="_blank" style="display:inline-block;padding:13px 24px;font-family:'DM Sans',Arial,sans-serif;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:10px;">
+                  ${escapeEmailHtml(opts.ctaLabel)}
+                </a>
+              </td>
+            </tr>
+          </table>`
+        : '';
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="supported-color-schemes" content="light dark" />
+  <title>${escapeEmailHtml(opts.heading)}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f8fafc;color:#0f172a;font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${escapeEmailHtml(opts.preheader)}</div>
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f8fafc;padding:24px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;background-color:#ffffff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;">
+          <tr>
+            <td style="background-color:#070a18;padding:24px 28px;border-bottom:3px solid #1e6fd9;">
+              <img src="${logoUrl}" alt="Supreme Steroids EU" width="160" height="36" style="display:block;height:36px;width:auto;border:0;" />
+              <p style="margin:14px 0 0 0;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#93c5fd;">${escapeEmailHtml(opts.eyebrow)}</p>
+              <h1 style="margin:6px 0 0 0;font-size:22px;line-height:1.25;font-weight:800;color:#ffffff;">${escapeEmailHtml(opts.heading)}</h1>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:26px 28px;font-size:14px;line-height:1.6;color:#334155;">
+              ${opts.bodyHtml}
+              ${ctaBlock}
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color:#f8fafc;border-top:1px solid #e2e8f0;padding:18px 28px;font-size:12px;line-height:1.5;color:#64748b;">
+              <strong style="color:#0f172a;">Supreme Steroids EU</strong> · Amsterdam Distribution Hub, European Union<br />
+              Support: <a href="mailto:${SUPPORT_EMAIL}" style="color:#1e6fd9;text-decoration:none;">${SUPPORT_EMAIL}</a> ·
+              <a href="${STORE_DOMAIN}/track-order" style="color:#1e6fd9;text-decoration:none;">Track Order</a> ·
+              <a href="${STORE_DOMAIN}/delivery-info" style="color:#1e6fd9;text-decoration:none;">EU Shipping</a> ·
+              <a href="${STORE_DOMAIN}/returns-refunds" style="color:#1e6fd9;text-decoration:none;">Returns</a>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+  }
+
+  function renderOrderItemsTableHtml(order: OrderRecord): string {
+    const rows = order.items
+      .map(
+        (item) => `<tr>
+        <td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;font-size:13px;color:#0f172a;">
+          <strong>${escapeEmailHtml(item.product_name_snapshot)}</strong><br />
+          <span style="font-size:11px;color:#64748b;">SKU: ${escapeEmailHtml(item.sku_snapshot)}${item.variant_name ? ` · ${escapeEmailHtml(item.variant_name)}` : ''}</span>
+        </td>
+        <td align="center" style="padding:10px 8px;border-bottom:1px solid #e2e8f0;font-size:13px;color:#334155;">${item.quantity}</td>
+        <td align="right" style="padding:10px 8px;border-bottom:1px solid #e2e8f0;font-size:13px;font-weight:700;color:#0f172a;">€${escapeEmailHtml(item.line_total)}</td>
+      </tr>`,
+      )
+      .join('');
+
+    return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:16px 0;border-collapse:collapse;">
+      <thead>
+        <tr style="background-color:#f8fafc;">
+          <th align="left" style="padding:8px;border-bottom:1px solid #cbd5e1;font-size:11px;text-transform:uppercase;color:#64748b;">Item</th>
+          <th align="center" style="padding:8px;border-bottom:1px solid #cbd5e1;font-size:11px;text-transform:uppercase;color:#64748b;">Qty</th>
+          <th align="right" style="padding:8px;border-bottom:1px solid #cbd5e1;font-size:11px;text-transform:uppercase;color:#64748b;">Total</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:8px;font-size:13px;color:#334155;">
+      <tr><td style="padding:3px 0;">Subtotal</td><td align="right" style="padding:3px 0;">€${escapeEmailHtml(order.subtotal_amount)}</td></tr>
+      ${Number(order.discount_amount) > 0 ? `<tr><td style="padding:3px 0;color:#059669;">Savings</td><td align="right" style="padding:3px 0;color:#059669;font-weight:700;">−€${escapeEmailHtml(order.discount_amount)}</td></tr>` : ''}
+      <tr><td style="padding:3px 0;">Shipping (${escapeEmailHtml(order.shipping_method)})</td><td align="right" style="padding:3px 0;">€${escapeEmailHtml(order.shipping_amount)}</td></tr>
+      <tr><td style="padding:8px 0 0 0;border-top:1px solid #cbd5e1;font-size:15px;font-weight:800;color:#0f172a;">Grand Total (${escapeEmailHtml(order.currency)})</td><td align="right" style="padding:8px 0 0 0;border-top:1px solid #cbd5e1;font-size:15px;font-weight:800;color:#0f172a;">€${escapeEmailHtml(order.total_amount)}</td></tr>
+    </table>`;
+  }
+
+  async function sendTransactionalEmail(params: {
+    idempotencyKey: string;
+    orderId?: string | null;
+    template: string;
+    recipientRole: 'customer' | 'admin';
+    to: string;
+    subject: string;
+    html: string;
+    text: string;
+    replyTo?: string;
+    attachments?: Array<{ filename: string; content: string }>;
+    forceResend?: boolean;
+  }): Promise<EmailLogEntry> {
+    const existing = emailLog.get(params.idempotencyKey);
+    if (existing && !params.forceResend && (existing.status === 'sent' || existing.status === 'delivered')) {
+      return existing;
+    }
+
+    const nowIso = new Date().toISOString();
+    const overrideTo = !isProd && process.env.EMAIL_TEST_RECIPIENT ? process.env.EMAIL_TEST_RECIPIENT.trim() : null;
+    const finalTo = overrideTo || params.to.trim().toLowerCase();
+
+    const entry: EmailLogEntry = existing ?? {
+      id: `eml-${crypto.randomBytes(5).toString('hex')}`,
+      key: params.idempotencyKey,
+      orderId: params.orderId ?? null,
+      template: params.template,
+      recipientRole: params.recipientRole,
+      recipientMasked: maskEmail(finalTo),
+      recipientRaw: finalTo,
+      subject: params.subject,
+      status: 'queued',
+      resendId: null,
+      attempts: 0,
+      lastError: null,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+    emailLog.set(params.idempotencyKey, entry);
+
+    const apiKey = process.env.RESEND_API_KEY?.trim();
+    if (process.env.EMAIL_ENABLED === 'false' || !apiKey) {
+      entry.status = 'skipped';
+      entry.lastError = !apiKey ? 'RESEND_API_KEY not configured' : 'EMAIL_ENABLED=false';
+      entry.updatedAt = new Date().toISOString();
+      return entry;
+    }
+
+    const payload: Record<string, unknown> = {
+      from: EMAIL_FROM,
+      to: [finalTo],
+      reply_to: params.replyTo || EMAIL_REPLY_TO,
+      subject: params.subject,
+      html: params.html,
+      text: params.text,
+      tags: [
+        { name: 'template', value: params.template.replace(/[^a-zA-Z0-9_-]/g, '_') },
+        { name: 'role', value: params.recipientRole },
+      ],
+    };
+    if (params.attachments?.length) {
+      payload.attachments = params.attachments;
+    }
+
+    for (let attempt = 1; attempt <= 2; attempt += 1) {
+      entry.attempts += 1;
+      try {
+        const res = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            'Content-Type': 'application/json',
+            'Idempotency-Key': params.forceResend ? `${params.idempotencyKey}:r${Date.now()}` : params.idempotencyKey,
+          },
+          body: JSON.stringify(payload),
+        });
+        const body = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
+        if (res.ok && body.id) {
+          entry.status = 'sent';
+          entry.resendId = body.id;
+          entry.lastError = null;
+          entry.updatedAt = new Date().toISOString();
+          emailLogByResendId.set(body.id, entry);
+          return entry;
+        }
+        entry.lastError = `HTTP ${res.status}: ${body.message || 'Resend API error'}`;
+        if (res.status !== 429 && res.status < 500) break;
+      } catch (err) {
+        entry.lastError = err instanceof Error ? err.message : 'Network error';
+      }
+      if (attempt === 1) await new Promise((r) => setTimeout(r, 800));
+    }
+
+    entry.status = 'failed';
+    entry.updatedAt = new Date().toISOString();
+    return entry;
+  }
+
+  /**
+   * NEW ORDER ONLY: sends two completely separate emails:
+   * 1) Customer order confirmation
+   * 2) Admin new-order alert
+   */
+  async function dispatchNewOrderEmails(order: OrderRecord) {
+    const orderUrl = `${STORE_DOMAIN}/orders/${order.id}`;
+    const payment = order.payments[0];
+
+    const customerHtml = wrapBrandedEmail({
+      preheader: `Order ${order.order_number} received — €${order.total_amount} EUR.`,
+      eyebrow: 'Order Received',
+      heading: `Order #${order.order_number} received`,
+      bodyHtml: `<p>Thank you for ordering from <strong>Supreme Steroids EU</strong>. Your order has been recorded and is awaiting payment verification.</p>
+        ${renderOrderItemsTableHtml(order)}
+        <p style="margin-top:16px;"><strong>Payment method:</strong> ${escapeEmailHtml(payment?.method_label || 'Manual Payment')}<br />
+        <strong>Reference:</strong> ${escapeEmailHtml(order.order_number)}<br />
+        <strong>Shipping destination:</strong> ${escapeEmailHtml(order.shipping_address.city)}, ${escapeEmailHtml(order.shipping_address.country_code)}</p>`,
+      ctaLabel: 'View your order & payment instructions',
+      ctaUrl: orderUrl,
+    });
+
+    await sendTransactionalEmail({
+      idempotencyKey: `${order.id}:created:customer`,
+      orderId: order.id,
+      template: 'order_received',
+      recipientRole: 'customer',
+      to: order.email,
+      subject: `Order #${order.order_number} received`,
+      html: customerHtml,
+      text: `Order #${order.order_number} received. Total: EUR ${order.total_amount}. View your order: ${orderUrl}`,
+    });
+
+    // Separate Admin email (never CC/BCC with customer)
+    const adminHtml = wrapBrandedEmail({
+      preheader: `New order #${order.order_number} — €${order.total_amount} EUR from ${order.shipping_address.full_name}`,
+      eyebrow: 'Admin Alert · New Order',
+      heading: `New order #${order.order_number} — €${order.total_amount}`,
+      bodyHtml: `<p><strong>Customer:</strong> ${escapeEmailHtml(order.shipping_address.full_name)} (${escapeEmailHtml(order.email)})<br />
+        <strong>Phone:</strong> ${escapeEmailHtml(order.shipping_address.phone || 'N/A')}<br />
+        <strong>Destination:</strong> ${escapeEmailHtml(order.shipping_address.address_line_1)}, ${escapeEmailHtml(order.shipping_address.city)} ${escapeEmailHtml(order.shipping_address.postal_code)}, ${escapeEmailHtml(order.shipping_address.country_code)}<br />
+        <strong>Payment:</strong> ${escapeEmailHtml(payment?.method_label || 'N/A')} (${escapeEmailHtml(payment?.status_label || 'Pending')})</p>
+        ${renderOrderItemsTableHtml(order)}`,
+      ctaLabel: 'Open order',
+      ctaUrl: orderUrl,
+    });
+
+    for (const adminEmail of ADMIN_ORDER_EMAILS) {
+      await sendTransactionalEmail({
+        idempotencyKey: `${order.id}:created:admin:${adminEmail}`,
+        orderId: order.id,
+        template: 'admin_new_order',
+        recipientRole: 'admin',
+        to: adminEmail,
+        subject: `New order #${order.order_number} - €${order.total_amount} - ${order.shipping_address.full_name}`,
+        html: adminHtml,
+        text: `New order #${order.order_number} (€${order.total_amount}) from ${order.shipping_address.full_name} (${order.email}).`,
+      });
+    }
+  }
+
+  const ALLOWED_STATUS_TRANSITIONS: Record<string, string[]> = {
+    PENDING_PAYMENT: ['PAID', 'PROCESSING', 'CANCELLED'],
+    PENDING: ['PAID', 'PROCESSING', 'CANCELLED'],
+    PAID: ['PROCESSING', 'SHIPPED', 'CANCELLED', 'REFUNDED'],
+    PROCESSING: ['SHIPPED', 'CANCELLED', 'REFUNDED'],
+    SHIPPED: ['DELIVERED', 'REFUNDED'],
+    DELIVERED: ['REFUNDED'],
+    CANCELLED: [],
+    REFUNDED: [],
+  };
+
+  /**
+   * SINGLE ORDER-STATUS CHOKE POINT.
+   * Strictly sends status-change emails to the CUSTOMER ONLY (never admin, never CC/BCC).
+   */
+  async function updateOrderStatus(
+    orderId: string,
+    newStatusRaw: string,
+    meta: { actor?: string; reason?: string; carrier?: string; trackingNumber?: string; trackingUrl?: string; refundAmount?: string } = {},
+  ): Promise<{ ok: boolean; error?: string; order?: OrderRecord }> {
+    const order = orders.get(orderId);
+    if (!order) return { ok: false, error: 'Order not found.' };
+
+    const currentStatus = String(order.status || 'PENDING_PAYMENT').toUpperCase();
+    const newStatus = String(newStatusRaw || '').trim().toUpperCase();
+    if (newStatus === currentStatus) {
+      return { ok: true, order }; // Same-status no-op: sends nothing
+    }
+
+    const allowed = ALLOWED_STATUS_TRANSITIONS[currentStatus] ?? [];
+    if (!allowed.includes(newStatus)) {
+      return { ok: false, error: `Invalid transition from ${currentStatus} to ${newStatus}.` };
+    }
+
+    order.status = newStatus;
+    const statusLabels: Record<string, string> = {
+      PAID: 'Payment confirmed',
+      PROCESSING: 'Order is being prepared',
+      SHIPPED: 'Dispatched across EU',
+      DELIVERED: 'Delivered',
+      CANCELLED: 'Cancelled',
+      REFUNDED: 'Refunded',
+    };
+    order.status_label = statusLabels[newStatus] || newStatus;
+
+    if (newStatus === 'SHIPPED' && (meta.trackingNumber || meta.carrier)) {
+      order.tracking = {
+        available: true,
+        message: 'Your parcel has been dispatched.',
+        carrier: meta.carrier || 'EU Tracked Courier',
+        tracking_number: meta.trackingNumber || null,
+        tracking_url: meta.trackingUrl || null,
+      };
+    }
+
+    const orderUrl = `${STORE_DOMAIN}/orders/${order.id}`;
+    const subjectMap: Record<string, string> = {
+      PAID: `Payment confirmed for order #${order.order_number}`,
+      PROCESSING: `Your order #${order.order_number} is being prepared`,
+      SHIPPED: `Your order #${order.order_number} has shipped`,
+      DELIVERED: `Your order #${order.order_number} was delivered`,
+      CANCELLED: `Your order #${order.order_number} was cancelled`,
+      REFUNDED: `Refund issued for order #${order.order_number}`,
+    };
+
+    const extraInfo =
+      newStatus === 'SHIPPED' && order.tracking.tracking_number
+        ? `<p><strong>Carrier:</strong> ${escapeEmailHtml(order.tracking.carrier || 'EU Courier')}<br /><strong>Tracking number:</strong> ${escapeEmailHtml(order.tracking.tracking_number)}</p>`
+        : newStatus === 'CANCELLED' && meta.reason
+          ? `<p><strong>Reason:</strong> ${escapeEmailHtml(meta.reason)}</p>`
+          : newStatus === 'REFUNDED'
+            ? `<p><strong>Refund amount:</strong> €${escapeEmailHtml(meta.refundAmount || order.total_amount)}</p>`
+            : newStatus === 'DELIVERED'
+              ? `<p>We hope everything arrived discreetly and intact. You can share verified feedback on our <a href="${STORE_DOMAIN}/reviews" style="color:#1e6fd9;">Reviews page</a>.</p>`
+              : '';
+
+    const html = wrapBrandedEmail({
+      preheader: `${subjectMap[newStatus] || `Order #${order.order_number} updated`}`,
+      eyebrow: `Order Update · ${order.status_label}`,
+      heading: subjectMap[newStatus] || `Order #${order.order_number} — ${order.status_label}`,
+      bodyHtml: `<p>Your Supreme Steroids EU order <strong>#${escapeEmailHtml(order.order_number)}</strong> is now <strong>${escapeEmailHtml(order.status_label)}</strong>.</p>
+        ${extraInfo}
+        ${renderOrderItemsTableHtml(order)}`,
+      ctaLabel: newStatus === 'SHIPPED' && order.tracking.tracking_url ? 'Track your package' : 'View your order',
+      ctaUrl: newStatus === 'SHIPPED' && order.tracking.tracking_url ? order.tracking.tracking_url : orderUrl,
+    });
+
+    // STRICT: customer-only send; never admin, never CC/BCC
+    await sendTransactionalEmail({
+      idempotencyKey: `${order.id}:${newStatus.toLowerCase()}:customer`,
+      orderId: order.id,
+      template: `order_${newStatus.toLowerCase()}`,
+      recipientRole: 'customer',
+      to: order.email,
+      subject: subjectMap[newStatus] || `Update on order #${order.order_number}`,
+      html,
+      text: `${subjectMap[newStatus] || `Order #${order.order_number} is now ${order.status_label}`}. View order: ${orderUrl}`,
+    });
+
+    return { ok: true, order };
+  }
+
+  async function sendWholesaleInvoiceEmail(p: {
+    to: string;
+    buyerName: string;
+    invoiceNumber: string;
+    validUntil: string;
+    totalUnits: number;
+    grandTotal: number;
+    tierLabel: string;
+    resumeUrl: string;
+    pdfBase64: string;
+    pdfFilename: string;
+    copyToStore: boolean;
+    note: string;
+  }) {
+    const html = wrapBrandedEmail({
+      preheader: `Proforma Invoice ${p.invoiceNumber} — €${money(p.grandTotal)} EUR (${p.totalUnits} units).`,
+      eyebrow: 'Wholesale Proforma Invoice',
+      heading: `Proforma Invoice ${p.invoiceNumber}`,
+      bodyHtml: `<p>${p.buyerName ? `Hello ${escapeEmailHtml(p.buyerName)},` : 'Hello,'}</p>
+        <p>Attached is your server-verified PDF Proforma Invoice for <strong>${p.totalUnits} units</strong> at the <strong>${escapeEmailHtml(p.tierLabel)}</strong> tier (total <strong>€${money(p.grandTotal)} EUR</strong>, valid until ${escapeEmailHtml(p.validUntil)}).</p>
+        <p>This document is a price quote and order summary, not a receipt. You can restore your exact selection anytime using the button below.</p>`,
+      ctaLabel: 'Resume your wholesale order',
+      ctaUrl: p.resumeUrl,
+    });
+
+    await sendTransactionalEmail({
+      idempotencyKey: `invoice:${p.invoiceNumber}:customer`,
+      template: 'wholesale_proforma_invoice',
+      recipientRole: 'customer',
+      to: p.to,
+      subject: `Your proforma invoice ${p.invoiceNumber} from Supreme Steroids EU`,
+      html,
+      text: `Proforma Invoice ${p.invoiceNumber} (€${money(p.grandTotal)} EUR, ${p.totalUnits} units, valid until ${p.validUntil}). Resume order: ${p.resumeUrl}`,
+      attachments: [{ filename: p.pdfFilename, content: p.pdfBase64 }],
+    });
+
+    if (p.copyToStore) {
+      const leadHtml = wrapBrandedEmail({
+        preheader: `Wholesale invoice lead ${p.invoiceNumber} — €${money(p.grandTotal)}`,
+        eyebrow: 'Admin Alert · Wholesale Lead',
+        heading: `Wholesale Invoice Lead ${p.invoiceNumber}`,
+        bodyHtml: `<p><strong>Buyer:</strong> ${escapeEmailHtml(p.buyerName || 'N/A')} (${escapeEmailHtml(p.to)})<br />
+          <strong>Total:</strong> €${money(p.grandTotal)} (${p.totalUnits} units · ${escapeEmailHtml(p.tierLabel)})<br />
+          <strong>Notes:</strong> ${escapeEmailHtml(p.note || 'None')}</p>`,
+        ctaLabel: 'Open selection',
+        ctaUrl: p.resumeUrl,
+      });
+      for (const adminEmail of ADMIN_ORDER_EMAILS) {
+        await sendTransactionalEmail({
+          idempotencyKey: `invoice:${p.invoiceNumber}:admin:${adminEmail}`,
+          template: 'admin_wholesale_lead',
+          recipientRole: 'admin',
+          to: adminEmail,
+          replyTo: p.to,
+          subject: `Wholesale invoice lead ${p.invoiceNumber} - €${money(p.grandTotal)}`,
+          html: leadHtml,
+          text: `Wholesale lead ${p.invoiceNumber} from ${p.to} (€${money(p.grandTotal)}, ${p.totalUnits} units).`,
+        });
+      }
+    }
+  }
+
+  async function sendWholesaleInquiryEmails(q: {
+    name: string;
+    email: string;
+    phone: string;
+    productInterest: string;
+    estimatedQuantity: string;
+    message: string;
+  }) {
+    const key = `inq:${crypto.createHash('sha256').update(`${q.email}:${q.message}:${Date.now()}`).digest('hex').slice(0, 12)}`;
+    const autoReplyHtml = wrapBrandedEmail({
+      preheader: 'We received your Supreme Steroids EU wholesale inquiry.',
+      eyebrow: 'Wholesale Trade Desk',
+      heading: 'We received your wholesale inquiry',
+      bodyHtml: `<p>Hello ${escapeEmailHtml(q.name)},</p>
+        <p>Thank you for contacting the Supreme Steroids EU trade desk. Our team will review your request (${escapeEmailHtml(q.estimatedQuantity || 'bulk')} units) and reply within 1 business day.</p>`,
+      ctaLabel: 'Return to Wholesale Builder',
+      ctaUrl: `${STORE_DOMAIN}/wholesale`,
+    });
+
+    await sendTransactionalEmail({
+      idempotencyKey: `${key}:customer`,
+      template: 'wholesale_inquiry_autoreply',
+      recipientRole: 'customer',
+      to: q.email,
+      subject: 'Wholesale inquiry received — Supreme Steroids EU',
+      html: autoReplyHtml,
+      text: `Hello ${q.name}, we received your wholesale inquiry and will respond within 1 business day.`,
+    });
+
+    const adminHtml = wrapBrandedEmail({
+      preheader: `Wholesale inquiry from ${q.name}`,
+      eyebrow: 'Admin Alert · Wholesale Inquiry',
+      heading: `Wholesale inquiry from ${q.name}`,
+      bodyHtml: `<p><strong>Name:</strong> ${escapeEmailHtml(q.name)}<br />
+        <strong>Email:</strong> ${escapeEmailHtml(q.email)}<br />
+        <strong>Phone:</strong> ${escapeEmailHtml(q.phone || 'N/A')}<br />
+        <strong>Estimated Qty:</strong> ${escapeEmailHtml(q.estimatedQuantity || 'N/A')}<br />
+        <strong>Products:</strong> ${escapeEmailHtml(q.productInterest || 'N/A')}</p>
+        <p>${escapeEmailHtml(q.message)}</p>`,
+    });
+
+    for (const adminEmail of ADMIN_ORDER_EMAILS) {
+      await sendTransactionalEmail({
+        idempotencyKey: `${key}:admin:${adminEmail}`,
+        template: 'admin_wholesale_inquiry',
+        recipientRole: 'admin',
+        to: adminEmail,
+        replyTo: q.email,
+        subject: `Wholesale inquiry (${q.estimatedQuantity || 'Bulk'}) — ${q.name}`,
+        html: adminHtml,
+        text: `Wholesale inquiry from ${q.name} (${q.email}): ${q.message}`,
+      });
+    }
+  }
+
+  // Admin order status choke-point API + email log viewer + Resend Svix webhook
+  app.post('/api/admin/orders/:id/status', async (req, res) => {
+    const authCheck = await verifyAdminBearerToken(req);
+    if (!authCheck.ok) {
+      res.status(authCheck.status).json({ error: authCheck.error });
+      return;
+    }
+    const result = await updateOrderStatus(req.params.id, String(req.body?.status ?? ''), {
+      actor: authCheck.email || 'admin',
+      reason: req.body?.reason ? String(req.body.reason) : undefined,
+      carrier: req.body?.carrier ? String(req.body.carrier) : undefined,
+      trackingNumber: req.body?.tracking_number ? String(req.body.tracking_number) : undefined,
+      trackingUrl: req.body?.tracking_url ? String(req.body.tracking_url) : undefined,
+      refundAmount: req.body?.refund_amount ? String(req.body.refund_amount) : undefined,
+    });
+    if (!result.ok) {
+      res.status(422).json({ error: result.error });
+      return;
+    }
+    res.json({ ok: true, order: result.order });
+  });
+
+  app.get('/api/admin/email-logs', async (req, res) => {
+    const authCheck = await verifyAdminBearerToken(req);
+    if (!authCheck.ok) {
+      res.status(authCheck.status).json({ error: authCheck.error });
+      return;
+    }
+    const logs = Array.from(emailLog.values())
+      .map(({ recipientRaw: _omit, ...safe }) => safe)
+      .reverse()
+      .slice(0, 100);
+    res.json({ logs });
+  });
+
+  app.post('/api/webhooks/resend', (req, res) => {
+    const secret = process.env.RESEND_WEBHOOK_SECRET?.trim();
+    if (secret) {
+      const svixId = req.get('svix-id') || '';
+      const svixTimestamp = req.get('svix-timestamp') || '';
+      const svixSig = req.get('svix-signature') || '';
+      const rawBody = JSON.stringify(req.body ?? {});
+      const secretBytes = Buffer.from(secret.replace(/^whsec_/, ''), 'base64');
+      const expected = crypto
+        .createHmac('sha256', secretBytes)
+        .update(`${svixId}.${svixTimestamp}.${rawBody}`)
+        .digest('base64');
+      const valid = svixSig.split(' ').some((part) => part.split(',')[1] === expected);
+      if (!valid) {
+        res.status(401).json({ error: 'Invalid webhook signature.' });
+        return;
+      }
+    }
+
+    const eventType = String(req.body?.type ?? '');
+    const emailId = String(req.body?.data?.email_id ?? '');
+    const entry = emailId ? emailLogByResendId.get(emailId) : undefined;
+    if (entry) {
+      if (eventType === 'email.delivered') entry.status = 'delivered';
+      else if (eventType === 'email.bounced') entry.status = 'bounced';
+      else if (eventType === 'email.complained') entry.status = 'complained';
+      else if (eventType === 'email.delivery_delayed' || eventType === 'email.failed') entry.status = 'failed';
+      entry.updatedAt = new Date().toISOString();
+    }
+    res.json({ received: true });
+  });
+
   // Newsletter, Announcement, Design System
   app.post('/newsletter', (req, res) => {
     const session = getSession(req, res);
     const email = String(req.body?.email ?? '').trim().toLowerCase();
-    if (!email.includes('@')) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
       session.errors = { email: 'Please enter a valid email address.' };
     } else {
       newsletterEmails.add(email);
       session.flash = { success: 'Thank you for subscribing to European catalogue updates.' };
+      void sendTransactionalEmail({
+        idempotencyKey: `newsletter:${email}`,
+        template: 'newsletter_welcome',
+        recipientRole: 'customer',
+        to: email,
+        subject: 'Welcome to Supreme Steroids EU updates',
+        html: wrapBrandedEmail({
+          preheader: 'You are subscribed to Supreme Steroids EU catalogue updates.',
+          eyebrow: 'Catalogue Updates',
+          heading: 'Welcome to Supreme Steroids EU',
+          bodyHtml:
+            '<p>Thank you for subscribing. You will receive occasional updates on newly stocked batches, EU dispatch announcements, and seasonal offers.</p>',
+          ctaLabel: 'Browse EU Catalogue',
+          ctaUrl: `${STORE_DOMAIN}/shop`,
+        }),
+        text: `Thank you for subscribing to Supreme Steroids EU updates. Browse the catalogue: ${STORE_DOMAIN}/shop`,
+      });
     }
     res.redirect(303, req.get('Referer') || '/');
   });
