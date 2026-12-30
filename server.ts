@@ -6541,17 +6541,35 @@ ${itemsXml}
     bodyHtml: string;
     ctaLabel?: string;
     ctaUrl?: string;
+    secondaryCtaLabel?: string;
+    secondaryCtaUrl?: string;
   }): string {
     const logoUrl = `${STORE_DOMAIN}/assets/branding/supreme-steroids-logo-white.png`;
+    const hasPrimary = Boolean(opts.ctaLabel && opts.ctaUrl);
+    const hasSecondary = Boolean(opts.secondaryCtaLabel && opts.secondaryCtaUrl);
     const ctaBlock =
-      opts.ctaLabel && opts.ctaUrl
+      hasPrimary || hasSecondary
         ? `<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:24px 0 8px 0;">
             <tr>
-              <td align="center" bgcolor="#1e6fd9" style="border-radius:10px;">
-                <a href="${escapeEmailHtml(opts.ctaUrl)}" target="_blank" style="display:inline-block;padding:13px 24px;font-family:'DM Sans',Arial,sans-serif;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:10px;">
-                  ${escapeEmailHtml(opts.ctaLabel)}
-                </a>
-              </td>
+              ${
+                hasPrimary
+                  ? `<td align="center" bgcolor="#1e6fd9" style="border-radius:10px;">
+                      <a href="${escapeEmailHtml(opts.ctaUrl!)}" target="_blank" style="display:inline-block;padding:13px 22px;font-family:'DM Sans',Arial,sans-serif;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:10px;">
+                        ${escapeEmailHtml(opts.ctaLabel!)}
+                      </a>
+                    </td>`
+                  : ''
+              }
+              ${hasPrimary && hasSecondary ? `<td width="10" style="font-size:1px;line-height:1px;">&nbsp;</td>` : ''}
+              ${
+                hasSecondary
+                  ? `<td align="center" bgcolor="#ffffff" style="border-radius:10px;border:1px solid #cbd5e1;">
+                      <a href="${escapeEmailHtml(opts.secondaryCtaUrl!)}" target="_blank" style="display:inline-block;padding:12px 18px;font-family:'DM Sans',Arial,sans-serif;font-size:13px;font-weight:700;color:#0f172a;text-decoration:none;border-radius:10px;">
+                        ${escapeEmailHtml(opts.secondaryCtaLabel!)}
+                      </a>
+                    </td>`
+                  : ''
+              }
             </tr>
           </table>`
         : '';
@@ -6573,7 +6591,9 @@ ${itemsXml}
         <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;background-color:#ffffff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;">
           <tr>
             <td style="background-color:#070a18;padding:24px 28px;border-bottom:3px solid #1e6fd9;">
-              <img src="${logoUrl}" alt="Supreme Steroids EU" width="160" height="36" style="display:block;height:36px;width:auto;border:0;" />
+              <a href="${STORE_DOMAIN}" target="_blank" style="text-decoration:none;">
+                <img src="${logoUrl}" alt="Supreme Steroids EU" width="160" height="36" style="display:block;height:36px;width:auto;border:0;" />
+              </a>
               <p style="margin:14px 0 0 0;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#93c5fd;">${escapeEmailHtml(opts.eyebrow)}</p>
               <h1 style="margin:6px 0 0 0;font-size:22px;line-height:1.25;font-weight:800;color:#ffffff;">${escapeEmailHtml(opts.heading)}</h1>
             </td>
@@ -6585,11 +6605,19 @@ ${itemsXml}
             </td>
           </tr>
           <tr>
-            <td style="background-color:#f8fafc;border-top:1px solid #e2e8f0;padding:18px 28px;font-size:12px;line-height:1.5;color:#64748b;">
+            <td style="background-color:#0f172a;padding:12px 28px;font-size:11px;font-weight:600;letter-spacing:0.04em;color:#cbd5e1;text-align:center;">
+              Discreet EU Dispatch &nbsp;·&nbsp; Batch-Verified Labs &nbsp;·&nbsp; 20% Crypto Discount &nbsp;·&nbsp; 24/7 Support
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color:#f8fafc;border-top:1px solid #e2e8f0;padding:18px 28px;font-size:12px;line-height:1.6;color:#64748b;">
               <strong style="color:#0f172a;">Supreme Steroids EU</strong> · Amsterdam Distribution Hub, European Union<br />
               Support: <a href="mailto:${SUPPORT_EMAIL}" style="color:#1e6fd9;text-decoration:none;">${SUPPORT_EMAIL}</a> ·
               <a href="${STORE_DOMAIN}/contact/whatsapp?ctx=general" style="color:#059669;text-decoration:none;font-weight:600;">WhatsApp</a> ·
-              <a href="${STORE_DOMAIN}/contact/telegram?ctx=general" style="color:#1e6fd9;text-decoration:none;font-weight:600;">Telegram</a> ·
+              <a href="${STORE_DOMAIN}/contact/telegram?ctx=general" style="color:#1e6fd9;text-decoration:none;font-weight:600;">Telegram</a><br />
+              <a href="${STORE_DOMAIN}/shop" style="color:#1e6fd9;text-decoration:none;">Shop EU</a> ·
+              <a href="${STORE_DOMAIN}/deals" style="color:#1e6fd9;text-decoration:none;">Weekly Deals</a> ·
+              <a href="${STORE_DOMAIN}/wholesale" style="color:#1e6fd9;text-decoration:none;">Wholesale</a> ·
               <a href="${STORE_DOMAIN}/track-order" style="color:#1e6fd9;text-decoration:none;">Track Order</a> ·
               <a href="${STORE_DOMAIN}/delivery-info" style="color:#1e6fd9;text-decoration:none;">EU Shipping</a> ·
               <a href="${STORE_DOMAIN}/returns-refunds" style="color:#1e6fd9;text-decoration:none;">Returns</a>
@@ -6751,8 +6779,10 @@ ${itemsXml}
         <p style="margin-top:16px;"><strong>Payment method:</strong> ${escapeEmailHtml(payment?.method_label || 'Manual Payment')}<br />
         <strong>Reference:</strong> ${escapeEmailHtml(order.order_number)}<br />
         <strong>Shipping destination:</strong> ${escapeEmailHtml(order.shipping_address.city)}, ${escapeEmailHtml(order.shipping_address.country_code)}</p>`,
-      ctaLabel: 'View your order & payment instructions',
+      ctaLabel: 'View Order & Payment Instructions',
       ctaUrl: orderUrl,
+      secondaryCtaLabel: 'View Lab Test Reports',
+      secondaryCtaUrl: `${STORE_DOMAIN}/lab-tests`,
     });
 
     await sendTransactionalEmail({
@@ -6776,8 +6806,10 @@ ${itemsXml}
         <strong>Destination:</strong> ${escapeEmailHtml(order.shipping_address.address_line_1)}, ${escapeEmailHtml(order.shipping_address.city)} ${escapeEmailHtml(order.shipping_address.postal_code)}, ${escapeEmailHtml(order.shipping_address.country_code)}<br />
         <strong>Payment:</strong> ${escapeEmailHtml(payment?.method_label || 'N/A')} (${escapeEmailHtml(payment?.status_label || 'Pending')})</p>
         ${renderOrderItemsTableHtml(order)}`,
-      ctaLabel: 'Open order',
-      ctaUrl: orderUrl,
+      ctaLabel: 'Open Admin Dashboard',
+      ctaUrl: `${STORE_DOMAIN}/admin`,
+      secondaryCtaLabel: 'View Customer Order',
+      secondaryCtaUrl: orderUrl,
     });
 
     for (const adminEmail of ADMIN_ORDER_EMAILS) {
@@ -6884,6 +6916,51 @@ ${itemsXml}
               ? `<p>We hope everything arrived discreetly and intact. You can share verified feedback on our <a href="${STORE_DOMAIN}/reviews" style="color:#1e6fd9;">Reviews page</a>.</p>`
               : '';
 
+    const statusCtas: Record<string, { primaryLabel: string; primaryUrl: string; secondaryLabel: string; secondaryUrl: string }> = {
+      PAID: {
+        primaryLabel: 'View Order Status',
+        primaryUrl: orderUrl,
+        secondaryLabel: 'Track EU Delivery',
+        secondaryUrl: `${STORE_DOMAIN}/track-order`,
+      },
+      PROCESSING: {
+        primaryLabel: 'View Order Details',
+        primaryUrl: orderUrl,
+        secondaryLabel: 'EU Discreet Packaging Info',
+        secondaryUrl: `${STORE_DOMAIN}/delivery-info`,
+      },
+      SHIPPED: {
+        primaryLabel: 'Track Your Package',
+        primaryUrl: order.tracking.tracking_url || `${STORE_DOMAIN}/track-order`,
+        secondaryLabel: 'View Order Summary',
+        secondaryUrl: orderUrl,
+      },
+      DELIVERED: {
+        primaryLabel: 'Leave a Verified Review',
+        primaryUrl: `${STORE_DOMAIN}/reviews`,
+        secondaryLabel: 'Shop Weekly EU Deals',
+        secondaryUrl: `${STORE_DOMAIN}/deals`,
+      },
+      CANCELLED: {
+        primaryLabel: 'Browse EU Catalogue',
+        primaryUrl: `${STORE_DOMAIN}/shop`,
+        secondaryLabel: 'Contact EU Support',
+        secondaryUrl: `${STORE_DOMAIN}/contact`,
+      },
+      REFUNDED: {
+        primaryLabel: 'Browse EU Catalogue',
+        primaryUrl: `${STORE_DOMAIN}/shop`,
+        secondaryLabel: 'Contact EU Support',
+        secondaryUrl: `${STORE_DOMAIN}/contact`,
+      },
+    };
+    const statusCta = statusCtas[newStatus] || {
+      primaryLabel: 'View Your Order',
+      primaryUrl: orderUrl,
+      secondaryLabel: 'Browse EU Catalogue',
+      secondaryUrl: `${STORE_DOMAIN}/shop`,
+    };
+
     const html = wrapBrandedEmail({
       preheader: `${subjectMap[newStatus] || `Order #${order.order_number} updated`}`,
       eyebrow: `Order Update · ${order.status_label}`,
@@ -6891,8 +6968,10 @@ ${itemsXml}
       bodyHtml: `<p>Your Supreme Steroids EU order <strong>#${escapeEmailHtml(order.order_number)}</strong> is now <strong>${escapeEmailHtml(order.status_label)}</strong>.</p>
         ${extraInfo}
         ${renderOrderItemsTableHtml(order)}`,
-      ctaLabel: newStatus === 'SHIPPED' && order.tracking.tracking_url ? 'Track your package' : 'View your order',
-      ctaUrl: newStatus === 'SHIPPED' && order.tracking.tracking_url ? order.tracking.tracking_url : orderUrl,
+      ctaLabel: statusCta.primaryLabel,
+      ctaUrl: statusCta.primaryUrl,
+      secondaryCtaLabel: statusCta.secondaryLabel,
+      secondaryCtaUrl: statusCta.secondaryUrl,
     });
 
     // STRICT: customer-only send; never admin, never CC/BCC
@@ -6931,8 +7010,10 @@ ${itemsXml}
       bodyHtml: `<p>${p.buyerName ? `Hello ${escapeEmailHtml(p.buyerName)},` : 'Hello,'}</p>
         <p>Attached is your server-verified PDF Proforma Invoice for <strong>${p.totalUnits} units</strong> at the <strong>${escapeEmailHtml(p.tierLabel)}</strong> tier (total <strong>€${money(p.grandTotal)} EUR</strong>, valid until ${escapeEmailHtml(p.validUntil)}).</p>
         <p>This document is a price quote and order summary, not a receipt. You can restore your exact selection anytime using the button below.</p>`,
-      ctaLabel: 'Resume your wholesale order',
+      ctaLabel: 'Resume Your Wholesale Order',
       ctaUrl: p.resumeUrl,
+      secondaryCtaLabel: 'Explore Wholesale Tiers',
+      secondaryCtaUrl: `${STORE_DOMAIN}/wholesale`,
     });
 
     await sendTransactionalEmail({
@@ -6954,8 +7035,10 @@ ${itemsXml}
         bodyHtml: `<p><strong>Buyer:</strong> ${escapeEmailHtml(p.buyerName || 'N/A')} (${escapeEmailHtml(p.to)})<br />
           <strong>Total:</strong> €${money(p.grandTotal)} (${p.totalUnits} units · ${escapeEmailHtml(p.tierLabel)})<br />
           <strong>Notes:</strong> ${escapeEmailHtml(p.note || 'None')}</p>`,
-        ctaLabel: 'Open selection',
+        ctaLabel: 'Open Selection',
         ctaUrl: p.resumeUrl,
+        secondaryCtaLabel: 'Open Admin Dashboard',
+        secondaryCtaUrl: `${STORE_DOMAIN}/admin`,
       });
       for (const adminEmail of ADMIN_ORDER_EMAILS) {
         await sendTransactionalEmail({
@@ -6989,6 +7072,8 @@ ${itemsXml}
         <p>Thank you for contacting the Supreme Steroids EU trade desk. Our team will review your request (${escapeEmailHtml(q.estimatedQuantity || 'bulk')} units) and reply within 1 business day.</p>`,
       ctaLabel: 'Return to Wholesale Builder',
       ctaUrl: `${STORE_DOMAIN}/wholesale`,
+      secondaryCtaLabel: 'Chat on WhatsApp',
+      secondaryCtaUrl: `${STORE_DOMAIN}/contact/whatsapp?ctx=wholesale`,
     });
 
     await sendTransactionalEmail({
@@ -7011,6 +7096,10 @@ ${itemsXml}
         <strong>Estimated Qty:</strong> ${escapeEmailHtml(q.estimatedQuantity || 'N/A')}<br />
         <strong>Products:</strong> ${escapeEmailHtml(q.productInterest || 'N/A')}</p>
         <p>${escapeEmailHtml(q.message)}</p>`,
+      ctaLabel: 'Reply to Buyer',
+      ctaUrl: `mailto:${q.email}?subject=${encodeURIComponent(`Re: Wholesale inquiry — Supreme Steroids EU`)}`,
+      secondaryCtaLabel: 'Open Admin Dashboard',
+      secondaryCtaUrl: `${STORE_DOMAIN}/admin`,
     });
 
     for (const adminEmail of ADMIN_ORDER_EMAILS) {
@@ -7060,6 +7149,192 @@ ${itemsXml}
       .reverse()
       .slice(0, 100);
     res.json({ logs });
+  });
+
+  // Admin Email Template Catalog & Live Branded HTML Preview
+  const EMAIL_TEMPLATE_CATALOG = [
+    { id: 'order_received', label: 'Order Confirmation (Customer)', audience: 'customer' },
+    { id: 'admin_new_order', label: 'New Order Alert (Admin)', audience: 'admin' },
+    { id: 'order_paid', label: 'Payment Confirmed', audience: 'customer' },
+    { id: 'order_processing', label: 'Order Preparing / Processing', audience: 'customer' },
+    { id: 'order_shipped', label: 'Order Shipped + Tracking', audience: 'customer' },
+    { id: 'order_delivered', label: 'Order Delivered + Review CTA', audience: 'customer' },
+    { id: 'order_cancelled', label: 'Order Cancelled', audience: 'customer' },
+    { id: 'order_refunded', label: 'Refund Issued', audience: 'customer' },
+    { id: 'wholesale_proforma_invoice', label: 'Wholesale Proforma Invoice (PDF)', audience: 'customer' },
+    { id: 'wholesale_inquiry_autoreply', label: 'Wholesale Inquiry Auto-Reply', audience: 'customer' },
+    { id: 'newsletter_welcome', label: 'Newsletter Welcome', audience: 'customer' },
+    { id: 'stock_alert', label: 'Back-in-Stock Alert', audience: 'customer' },
+  ] as const;
+
+  app.get('/api/admin/email-templates', async (req, res) => {
+    const authCheck = await verifyAdminBearerToken(req);
+    if (!authCheck.ok) {
+      res.status(authCheck.status).json({ error: authCheck.error });
+      return;
+    }
+    res.json({
+      brand: emailBrandConfig,
+      templates: EMAIL_TEMPLATE_CATALOG.map((t) => ({
+        ...t,
+        previewUrl: `/api/admin/email-templates/${t.id}/preview`,
+      })),
+    });
+  });
+
+  app.get('/api/admin/email-templates/:template/preview', async (req, res) => {
+    const authCheck = await verifyAdminBearerToken(req);
+    if (!authCheck.ok) {
+      res.status(authCheck.status).json({ error: authCheck.error });
+      return;
+    }
+    const tpl = String(req.params.template || '').trim().toLowerCase();
+    const sampleOrderNumber = 'SS-EU-2026-8419';
+    const sampleOrderUrl = `${STORE_DOMAIN}/orders/sample-preview`;
+    const sampleItemsHtml = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:16px 0;border-collapse:collapse;">
+      <thead><tr style="background-color:#f8fafc;"><th align="left" style="padding:8px;border-bottom:1px solid #cbd5e1;font-size:11px;text-transform:uppercase;color:#64748b;">Item</th><th align="center" style="padding:8px;border-bottom:1px solid #cbd5e1;font-size:11px;text-transform:uppercase;color:#64748b;">Qty</th><th align="right" style="padding:8px;border-bottom:1px solid #cbd5e1;font-size:11px;text-transform:uppercase;color:#64748b;">Total</th></tr></thead>
+      <tbody>
+        <tr><td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;font-size:13px;color:#0f172a;"><strong>Testosterone-E 300 – Pharmaqo Labs</strong><br /><span style="font-size:11px;color:#64748b;">SKU: REF-0001</span></td><td align="center" style="padding:10px 8px;border-bottom:1px solid #e2e8f0;font-size:13px;color:#334155;">2</td><td align="right" style="padding:10px 8px;border-bottom:1px solid #e2e8f0;font-size:13px;font-weight:700;color:#0f172a;">€84.00</td></tr>
+        <tr><td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;font-size:13px;color:#0f172a;"><strong>Anavar 10mg – Proper Labs</strong><br /><span style="font-size:11px;color:#64748b;">SKU: REF-0112</span></td><td align="center" style="padding:10px 8px;border-bottom:1px solid #e2e8f0;font-size:13px;color:#334155;">1</td><td align="right" style="padding:10px 8px;border-bottom:1px solid #e2e8f0;font-size:13px;font-weight:700;color:#0f172a;">€52.50</td></tr>
+      </tbody>
+    </table>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:8px;font-size:13px;color:#334155;">
+      <tr><td style="padding:3px 0;">Subtotal</td><td align="right" style="padding:3px 0;">€136.50</td></tr>
+      <tr><td style="padding:3px 0;color:#059669;">Crypto 20% Savings</td><td align="right" style="padding:3px 0;color:#059669;font-weight:700;">−€27.30</td></tr>
+      <tr><td style="padding:3px 0;">Shipping (Tracked EU Express)</td><td align="right" style="padding:3px 0;">€14.95</td></tr>
+      <tr><td style="padding:8px 0 0 0;border-top:1px solid #cbd5e1;font-size:15px;font-weight:800;color:#0f172a;">Grand Total (EUR)</td><td align="right" style="padding:8px 0 0 0;border-top:1px solid #cbd5e1;font-size:15px;font-weight:800;color:#0f172a;">€124.15</td></tr>
+    </table>`;
+
+    const previews: Record<string, string> = {
+      order_received: wrapBrandedEmail({
+        preheader: `Order ${sampleOrderNumber} received — €124.15 EUR.`,
+        eyebrow: 'Order Received',
+        heading: `Order #${sampleOrderNumber} received`,
+        bodyHtml: `<p>Thank you for ordering from <strong>Supreme Steroids EU</strong>. Your order has been recorded and is awaiting payment verification.</p>${sampleItemsHtml}`,
+        ctaLabel: 'View Order & Payment Instructions',
+        ctaUrl: sampleOrderUrl,
+        secondaryCtaLabel: 'View Lab Test Reports',
+        secondaryCtaUrl: `${STORE_DOMAIN}/lab-tests`,
+      }),
+      admin_new_order: wrapBrandedEmail({
+        preheader: `New order #${sampleOrderNumber} — €124.15 EUR`,
+        eyebrow: 'Admin Alert · New Order',
+        heading: `New order #${sampleOrderNumber} — €124.15`,
+        bodyHtml: `<p><strong>Customer:</strong> Lukas Weber (lukas@example.eu)<br /><strong>Destination:</strong> Berlin, DE<br /><strong>Payment:</strong> Cryptocurrency (20% Off)</p>${sampleItemsHtml}`,
+        ctaLabel: 'Open Admin Dashboard',
+        ctaUrl: `${STORE_DOMAIN}/admin`,
+        secondaryCtaLabel: 'View Customer Order',
+        secondaryCtaUrl: sampleOrderUrl,
+      }),
+      order_paid: wrapBrandedEmail({
+        preheader: `Payment confirmed for order #${sampleOrderNumber}`,
+        eyebrow: 'Order Update · Payment Confirmed',
+        heading: `Payment confirmed for order #${sampleOrderNumber}`,
+        bodyHtml: `<p>Your payment for order <strong>#${sampleOrderNumber}</strong> has been verified. Our Amsterdam hub is preparing your discreet parcel.</p>${sampleItemsHtml}`,
+        ctaLabel: 'View Order Status',
+        ctaUrl: sampleOrderUrl,
+        secondaryCtaLabel: 'Track EU Delivery',
+        secondaryCtaUrl: `${STORE_DOMAIN}/track-order`,
+      }),
+      order_processing: wrapBrandedEmail({
+        preheader: `Order #${sampleOrderNumber} is being prepared`,
+        eyebrow: 'Order Update · Preparing',
+        heading: `Your order #${sampleOrderNumber} is being prepared`,
+        bodyHtml: `<p>Your order is currently being packed in discreet, unbranded European packaging for dispatch.</p>${sampleItemsHtml}`,
+        ctaLabel: 'View Order Details',
+        ctaUrl: sampleOrderUrl,
+        secondaryCtaLabel: 'EU Discreet Packaging Info',
+        secondaryCtaUrl: `${STORE_DOMAIN}/delivery-info`,
+      }),
+      order_shipped: wrapBrandedEmail({
+        preheader: `Your order #${sampleOrderNumber} has shipped`,
+        eyebrow: 'Order Update · Dispatched Across EU',
+        heading: `Your order #${sampleOrderNumber} has shipped`,
+        bodyHtml: `<p>Your parcel has left our EU distribution hub.</p><p><strong>Carrier:</strong> DHL Express EU<br /><strong>Tracking Number:</strong> <span style="font-family:monospace;color:#1e6fd9;font-weight:700;">JJD000390008419221</span></p>${sampleItemsHtml}`,
+        ctaLabel: 'Track Your Package',
+        ctaUrl: `${STORE_DOMAIN}/track-order`,
+        secondaryCtaLabel: 'View Order Summary',
+        secondaryCtaUrl: sampleOrderUrl,
+      }),
+      order_delivered: wrapBrandedEmail({
+        preheader: `Your order #${sampleOrderNumber} was delivered`,
+        eyebrow: 'Order Update · Delivered',
+        heading: `Your order #${sampleOrderNumber} was delivered`,
+        bodyHtml: `<p>Your Supreme Steroids EU parcel has been marked as delivered. We hope everything arrived discreetly and intact.</p>${sampleItemsHtml}`,
+        ctaLabel: 'Leave a Verified Review',
+        ctaUrl: `${STORE_DOMAIN}/reviews`,
+        secondaryCtaLabel: 'Shop Weekly EU Deals',
+        secondaryCtaUrl: `${STORE_DOMAIN}/deals`,
+      }),
+      order_cancelled: wrapBrandedEmail({
+        preheader: `Your order #${sampleOrderNumber} was cancelled`,
+        eyebrow: 'Order Update · Cancelled',
+        heading: `Your order #${sampleOrderNumber} was cancelled`,
+        bodyHtml: `<p>Your order <strong>#${sampleOrderNumber}</strong> has been cancelled. If this was unexpected, our EU support team is available 24/7.</p>`,
+        ctaLabel: 'Browse EU Catalogue',
+        ctaUrl: `${STORE_DOMAIN}/shop`,
+        secondaryCtaLabel: 'Contact EU Support',
+        secondaryCtaUrl: `${STORE_DOMAIN}/contact`,
+      }),
+      order_refunded: wrapBrandedEmail({
+        preheader: `Refund issued for order #${sampleOrderNumber}`,
+        eyebrow: 'Order Update · Refunded',
+        heading: `Refund issued for order #${sampleOrderNumber}`,
+        bodyHtml: `<p>A refund of <strong>€124.15 EUR</strong> has been processed for order <strong>#${sampleOrderNumber}</strong>.</p>`,
+        ctaLabel: 'Browse EU Catalogue',
+        ctaUrl: `${STORE_DOMAIN}/shop`,
+        secondaryCtaLabel: 'Contact EU Support',
+        secondaryCtaUrl: `${STORE_DOMAIN}/contact`,
+      }),
+      wholesale_proforma_invoice: wrapBrandedEmail({
+        preheader: 'Proforma Invoice PRO-2026-0412 — €1,480.00 EUR (40 units).',
+        eyebrow: 'Wholesale Proforma Invoice',
+        heading: 'Proforma Invoice PRO-2026-0412',
+        bodyHtml: `<p>Hello Trade Partner,</p><p>Attached is your server-verified PDF Proforma Invoice for <strong>40 units</strong> at the <strong>20% Wholesale Tier</strong> (total <strong>€1,480.00 EUR</strong>).</p>`,
+        ctaLabel: 'Resume Your Wholesale Order',
+        ctaUrl: `${STORE_DOMAIN}/wholesale`,
+        secondaryCtaLabel: 'Explore Wholesale Tiers',
+        secondaryCtaUrl: `${STORE_DOMAIN}/wholesale`,
+      }),
+      wholesale_inquiry_autoreply: wrapBrandedEmail({
+        preheader: 'We received your Supreme Steroids EU wholesale inquiry.',
+        eyebrow: 'Wholesale Trade Desk',
+        heading: 'We received your wholesale inquiry',
+        bodyHtml: `<p>Thank you for contacting the Supreme Steroids EU trade desk. Our team will review your bulk request and respond within 1 business day.</p>`,
+        ctaLabel: 'Return to Wholesale Builder',
+        ctaUrl: `${STORE_DOMAIN}/wholesale`,
+        secondaryCtaLabel: 'Chat on WhatsApp',
+        secondaryCtaUrl: `${STORE_DOMAIN}/contact/whatsapp?ctx=wholesale`,
+      }),
+      newsletter_welcome: wrapBrandedEmail({
+        preheader: 'Welcome to Supreme Steroids EU catalogue updates.',
+        eyebrow: 'Catalogue Updates',
+        heading: 'Welcome to Supreme Steroids EU',
+        bodyHtml: `<p>Thank you for subscribing. You will receive updates on newly stocked lab-tested batches, discreet EU dispatch notices, and exclusive seasonal offers.</p>`,
+        ctaLabel: 'Browse EU Catalogue',
+        ctaUrl: `${STORE_DOMAIN}/shop`,
+        secondaryCtaLabel: 'Explore Weekly Deals',
+        secondaryCtaUrl: `${STORE_DOMAIN}/deals`,
+      }),
+      stock_alert: wrapBrandedEmail({
+        preheader: 'Back in stock at Supreme Steroids EU',
+        eyebrow: 'Restock Alert',
+        heading: 'Your Requested Item Is Back in Stock',
+        bodyHtml: `<p>Good news — fresh lab-verified stock has arrived at our Amsterdam Distribution Hub and is ready for immediate discreet EU dispatch.</p>`,
+        ctaLabel: 'Order Now Before Stock Runs Out',
+        ctaUrl: `${STORE_DOMAIN}/shop`,
+        secondaryCtaLabel: 'Explore Weekly Deals',
+        secondaryCtaUrl: `${STORE_DOMAIN}/deals`,
+      }),
+    };
+
+    const html = previews[tpl];
+    if (!html) {
+      res.status(404).json({ error: 'Unknown email template', available: EMAIL_TEMPLATE_CATALOG.map((t) => t.id) });
+      return;
+    }
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.send(html);
   });
 
   // -------------------------------------------------------------------------
@@ -7391,6 +7666,14 @@ ${itemsXml}
     }
     bodyHtml += renderOrderItemsTableHtml(order);
 
+    const secondaryByType: Record<string, { label: string; url: string }> = {
+      payment: { label: 'Official EU Payment Methods', url: `${STORE_DOMAIN}/payment-methods` },
+      tracking: { label: 'View Order Summary', url: orderUrl },
+      request: { label: 'Chat on WhatsApp', url: `${STORE_DOMAIN}/contact/whatsapp?ctx=order` },
+      custom: { label: 'Shop Weekly EU Deals', url: `${STORE_DOMAIN}/deals` },
+    };
+    const secCta = secondaryByType[type] || { label: 'Browse EU Catalogue', url: `${STORE_DOMAIN}/shop` };
+
     const html = wrapBrandedEmail({
       preheader: subject,
       eyebrow: `Order #${order.order_number} Update`,
@@ -7398,6 +7681,8 @@ ${itemsXml}
       bodyHtml,
       ctaLabel,
       ctaUrl,
+      secondaryCtaLabel: secCta.label,
+      secondaryCtaUrl: secCta.url,
     });
     const text = `${subject}\n\nOrder #${order.order_number} (EUR ${order.total_amount})\n${note ? `\nNote: ${note}\n` : ''}\nView order: ${orderUrl}`;
     const renderedHtmlHash = crypto.createHash('sha256').update(html).digest('hex');
@@ -7681,6 +7966,8 @@ ${itemsXml}
             '<p>Thank you for subscribing. You will receive occasional updates on newly stocked batches, EU dispatch announcements, and seasonal offers.</p>',
           ctaLabel: 'Browse EU Catalogue',
           ctaUrl: `${STORE_DOMAIN}/shop`,
+          secondaryCtaLabel: 'Explore Weekly Deals',
+          secondaryCtaUrl: `${STORE_DOMAIN}/deals`,
         }),
         text: `Thank you for subscribing to Supreme Steroids EU updates. Browse the catalogue: ${STORE_DOMAIN}/shop`,
       });
