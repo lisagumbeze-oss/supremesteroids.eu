@@ -3693,11 +3693,124 @@ ${itemsXml}
       res.status(authCheck.status).json({ error: authCheck.error });
       return;
     }
+    let config = readJsonSafe<Record<string, unknown>>(path.join(__dirname, 'seo/blog.config.json'), {});
+    let calendar = readJsonSafe<{
+      updatedAt?: string;
+      postsPerWeek?: number;
+      schedule?: string;
+      totalTopics?: number;
+      entries?: Array<Record<string, unknown>>;
+    }>(path.join(__dirname, 'seo/content-calendar.json'), { entries: [] });
+    const autoPosts = readJsonSafe<Array<Record<string, unknown>>>(autoBlogPostsPath, []);
+
+    if (neonPool) {
+      try {
+        const dbRes = await neonPool.query(
+          `SELECT key, value FROM site_configs WHERE key IN ('seo/blog.config.json', 'seo/content-calendar.json')`,
+        );
+        for (const row of dbRes.rows) {
+          if (row.key === 'seo/blog.config.json' && row.value) config = row.value;
+          if (row.key === 'seo/content-calendar.json' && row.value) calendar = row.value;
+        }
+      } catch {
+        // Fallback to filesystem JSON
+      }
+    }
+
     res.set('X-Robots-Tag', 'noindex, nofollow').json({
-      config: readJsonSafe(path.join(__dirname, 'seo/blog.config.json'), {}),
-      calendar: readJsonSafe(path.join(__dirname, 'seo/content-calendar.json'), { entries: [] }),
-      publishedAutoPosts: readJsonSafe(autoBlogPostsPath, []).length,
+      config,
+      calendar,
+      autoPosts,
+      publishedAutoPosts: autoPosts.length,
     });
+  });
+
+  app.post('/api/admin/blog/action', async (req, res) => {
+    const authCheck = await verifyAdminBearerToken(req);
+    if (!authCheck.ok) {
+      res.status(authCheck.status).json({ error: authCheck.error });
+      return;
+    }
+    const action = String(req.body?.action ?? '').trim();
+    const configPath = path.join(__dirname, 'seo/blog.config.json');
+    const calendarPath = path.join(__dirname, 'seo/content-calendar.json');
+
+    let config = readJsonSafe<Record<string, unknown>>(configPath, {});
+    let calendar = readJsonSafe<{
+      updatedAt?: string;
+      postsPerWeek?: number;
+      schedule?: string;
+      totalTopics?: number;
+      entries?: Array<Record<string, unknown>>;
+    }>(calendarPath, { entries: [] });
+
+    if (neonPool) {
+      try {
+        const dbRes = await neonPool.query(
+          `SELECT key, value FROM site_configs WHERE key IN ('seo/blog.config.json', 'seo/content-calendar.json')`,
+        );
+        for (const row of dbRes.rows) {
+          if (row.key === 'seo/blog.config.json' && row.value) config = row.value;
+          if (row.key === 'seo/content-calendar.json' && row.value) calendar = row.value;
+        }
+      } catch {
+        // Ignore
+      }
+    }
+
+    if (action === 'toggle_approval') {
+      const nextVal = typeof req.body?.requireApproval === 'boolean' ? req.body.requireApproval : !Boolean(config.requireApproval);
+      config = { ...config, requireApproval: nextVal };
+      try {
+        fs.writeFileSync(configPath, JSON.stringify(config, null, 2), 'utf8');
+      } catch {
+        // Read-only FS on Vercel serverless — Neon persists it
+      }
+      if (neonPool) {
+        await neonPool
+          .query(
+            `INSERT INTO site_configs (key, category, value, updated_at)
+             VALUES ('seo/blog.config.json', 'seo', $1::jsonb, NOW())
+             ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`,
+            [JSON.stringify(config)],
+          )
+          .catch(() => {});
+      }
+      res.json({ ok: true, requireApproval: nextVal, message: nextVal ? 'Admin approval required before publishing.' : 'Auto-publish enabled (Mon/Wed/Fri).' });
+      return;
+    }
+
+    if (action === 'approve_entry' || action === 'skip_entry' || action === 'schedule_entry') {
+      const entryId = String(req.body?.id ?? '').trim();
+      const entries = Array.isArray(calendar.entries) ? calendar.entries : [];
+      const target = entries.find((e) => String(e.id || '') === entryId);
+      if (!target) {
+        res.status(404).json({ error: 'Calendar topic not found.' });
+        return;
+      }
+      const nextStatus = action === 'approve_entry' ? 'approved' : action === 'skip_entry' ? 'skipped' : 'scheduled';
+      target.status = nextStatus;
+      calendar.updatedAt = new Date().toISOString();
+      try {
+        fs.writeFileSync(calendarPath, JSON.stringify(calendar, null, 2), 'utf8');
+      } catch {
+        // Read-only FS on Vercel serverless — Neon persists it
+      }
+      if (neonPool) {
+        await neonPool
+          .query(
+            `INSERT INTO site_configs (key, category, value, updated_at)
+             VALUES ('seo/content-calendar.json', 'seo', $1::jsonb, NOW())
+             ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`,
+            [JSON.stringify(calendar)],
+          )
+          .catch(() => {});
+      }
+      res.json({ ok: true, id: entryId, status: nextStatus, message: `Topic "${String(target.workingTitle || entryId)}" marked ${nextStatus}.` });
+      return;
+    }
+
+    res.status(400).json({ error: 'Unsupported blog action.' });
   });
 
   app.get('/sitemap.xml', (_req, res) => {

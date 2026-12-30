@@ -3,6 +3,7 @@ import {
   AlertCircle,
   BarChart3,
   Bell,
+  BookOpen,
   CheckCircle2,
   ClipboardCheck,
   DollarSign,
@@ -59,7 +60,20 @@ type CatalogRow = {
   stock_qty: number;
 };
 
-type TabKey = 'analytics' | 'orders' | 'proofs' | 'reviews' | 'pricing' | 'subscribers';
+type TabKey = 'analytics' | 'orders' | 'proofs' | 'reviews' | 'pricing' | 'subscribers' | 'blog';
+
+type BlogCalendarEntry = {
+  id: string;
+  week?: number;
+  publishAt?: string;
+  keyword?: string;
+  contentType?: string;
+  workingTitle?: string;
+  slug?: string;
+  angle?: string;
+  status?: string;
+  url?: string | null;
+};
 
 function formatTimestamp(ts?: { seconds: number } | string | null): string {
   if (!ts) return '—';
@@ -95,6 +109,9 @@ export default function AdminDashboard({
   const [alerts, setAlerts] = useState<PersistedStockAlert[]>([]);
   const [reviews, setReviews] = useState<PersistedProductReview[]>([]);
   const [overridesMap, setOverridesMap] = useState<Record<string, PersistedProductOverride>>({});
+  const [blogConfig, setBlogConfig] = useState<{ requireApproval?: boolean; schedule?: string }>({});
+  const [blogEntries, setBlogEntries] = useState<BlogCalendarEntry[]>([]);
+  const [blogPostsCount, setBlogPostsCount] = useState(0);
 
   const [loadingData, setLoadingData] = useState(false);
   const [banner, setBanner] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
@@ -177,6 +194,28 @@ export default function AdminDashboard({
         map[item.productId] = item;
       }
       setOverridesMap(map);
+
+      // Load Auto-Blog calendar & approval settings
+      const blogRes = await fetch('/api/admin/blog-calendar', {
+        credentials: 'same-origin',
+        headers: {
+          Accept: 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      }).catch(() => null);
+      if (blogRes && blogRes.ok) {
+        const blogData = (await blogRes.json()) as {
+          config?: { requireApproval?: boolean; schedule?: string };
+          calendar?: { schedule?: string; entries?: BlogCalendarEntry[] };
+          publishedAutoPosts?: number;
+        };
+        setBlogConfig({
+          requireApproval: Boolean(blogData.config?.requireApproval),
+          schedule: blogData.calendar?.schedule || 'Monday, Wednesday, Friday · 09:00 CET',
+        });
+        setBlogEntries(blogData.calendar?.entries ?? []);
+        setBlogPostsCount(blogData.publishedAutoPosts ?? 0);
+      }
     } catch (err) {
       setBanner({
         type: 'error',
@@ -443,6 +482,34 @@ export default function AdminDashboard({
     }
   };
 
+  const handleBlogAction = async (payload: Record<string, unknown>, busyKey: string) => {
+    setBusyId(busyKey);
+    setBanner(null);
+    try {
+      const token = await getAdminToken();
+      const res = await fetch('/api/admin/blog/action', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
+      if (!res.ok) {
+        throw new Error(data.error || `Blog action failed (${res.status}).`);
+      }
+      setBanner({ type: 'success', message: data.message || 'Auto-blog updated.' });
+      await loadAll();
+    } catch (err) {
+      setBanner({ type: 'error', message: err instanceof Error ? err.message : 'Unable to update auto-blog.' });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const filteredOrders = useMemo(() => {
     const q = orderSearch.trim().toLowerCase();
     return orders.filter((order) => {
@@ -654,6 +721,7 @@ export default function AdminDashboard({
                   { key: 'reviews' as const, label: `Reviews (${pendingReviewsCount} pending)`, icon: MessageSquare },
                   { key: 'pricing' as const, label: `EUR Pricing (${Object.keys(overridesMap).length} edited)`, icon: DollarSign },
                   { key: 'subscribers' as const, label: `Signups & Alerts (${signups.length + alerts.length})`, icon: Mail },
+                  { key: 'blog' as const, label: `Auto Blog (${blogEntries.length})`, icon: BookOpen },
                 ].map((tab) => {
                   const Icon = tab.icon;
                   const active = activeTab === tab.key;
@@ -1222,6 +1290,130 @@ export default function AdminDashboard({
                         ))}
                       </ul>
                     )}
+                  </div>
+                </section>
+              ) : null}
+
+              {activeTab === 'blog' ? (
+                <section className="space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5">
+                    <div>
+                      <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
+                        <BookOpen className="h-4 w-4 text-brand" aria-hidden="true" />
+                        Auto Blog Engine · 12-Week EU Content Calendar
+                      </h2>
+                      <p className="mt-1 text-xs text-slate-500">
+                        {blogConfig.schedule || 'Monday, Wednesday, Friday · 09:00 CET'} · {blogEntries.length} queued topics · {blogPostsCount} auto-published
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span
+                        className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                          blogConfig.requireApproval
+                            ? 'bg-amber-100 text-amber-800'
+                            : 'bg-emerald-100 text-emerald-800'
+                        }`}
+                      >
+                        {blogConfig.requireApproval ? 'Manual Approval Required' : 'Auto-Publish Active'}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={busyId === 'blog-toggle'}
+                        onClick={() =>
+                          void handleBlogAction(
+                            { action: 'toggle_approval', requireApproval: !blogConfig.requireApproval },
+                            'blog-toggle',
+                          )
+                        }
+                        className="rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-brand disabled:opacity-60"
+                      >
+                        {blogConfig.requireApproval ? 'Switch to Auto-Publish' : 'Require Admin Approval'}
+                      </button>
+                      <a
+                        href="/rss.xml"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      >
+                        RSS Feed
+                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      </a>
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+                    <div className="border-b border-slate-200 bg-slate-50/70 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                      Scheduled Topics ({blogEntries.length})
+                    </div>
+                    <div className="divide-y divide-slate-100">
+                      {blogEntries.map((entry) => {
+                        const status = (entry.status || 'scheduled').toLowerCase();
+                        return (
+                          <div key={entry.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                                <span className="font-mono font-semibold text-slate-500">
+                                  Week {entry.week ?? '—'} · {entry.publishAt ?? 'TBD'}
+                                </span>
+                                <span className="rounded bg-slate-100 px-2 py-0.5 font-semibold uppercase text-slate-600">
+                                  {entry.contentType || 'guide'}
+                                </span>
+                                <span
+                                  className={`rounded-full px-2 py-0.5 font-semibold uppercase ${
+                                    status === 'approved' || status === 'published'
+                                      ? 'bg-emerald-100 text-emerald-800'
+                                      : status === 'skipped'
+                                        ? 'bg-rose-100 text-rose-700'
+                                        : 'bg-blue-50 text-blue-700'
+                                  }`}
+                                >
+                                  {status}
+                                </span>
+                              </div>
+                              <p className="mt-1 text-sm font-bold text-slate-900">{entry.workingTitle || entry.slug}</p>
+                              <p className="mt-0.5 text-xs text-slate-500">
+                                Keyword: <strong className="text-slate-700">{entry.keyword}</strong>
+                                {entry.angle ? ` · ${entry.angle}` : ''}
+                              </p>
+                            </div>
+                            <div className="flex shrink-0 items-center gap-2">
+                              {status !== 'approved' && status !== 'published' ? (
+                                <button
+                                  type="button"
+                                  disabled={busyId === entry.id}
+                                  onClick={() => void handleBlogAction({ action: 'approve_entry', id: entry.id }, entry.id)}
+                                  className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                                >
+                                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                  Approve
+                                </button>
+                              ) : null}
+                              {status !== 'skipped' && status !== 'published' ? (
+                                <button
+                                  type="button"
+                                  disabled={busyId === entry.id}
+                                  onClick={() => void handleBlogAction({ action: 'skip_entry', id: entry.id }, entry.id)}
+                                  className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-60"
+                                >
+                                  <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                                  Skip
+                                </button>
+                              ) : null}
+                              {status === 'skipped' ? (
+                                <button
+                                  type="button"
+                                  disabled={busyId === entry.id}
+                                  onClick={() => void handleBlogAction({ action: 'schedule_entry', id: entry.id }, entry.id)}
+                                  className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                                >
+                                  Re-queue
+                                </button>
+                              ) : null}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
                 </section>
               ) : null}
