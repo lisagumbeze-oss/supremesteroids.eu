@@ -3,6 +3,7 @@ import { Bell, Eye, GitCompare } from 'lucide-react';
 import { useEffect, useState, type MouseEvent } from 'react';
 import { BackInStockAlert } from '@/components/catalogue/BackInStockAlert';
 import { QuickView } from '@/components/catalogue/QuickView';
+import { ContactChannelButtons } from '@/components/ContactChannelIcons';
 import { useCart } from '@/hooks/useCart';
 import { addCartItem, getCartOverride, optimisticAddToCart } from '@/lib/cartApi';
 import { formatMoney } from '@/lib/money';
@@ -263,7 +264,7 @@ export function ProductCard({ product }: { product: ProductCardType }) {
         </p>
         {error ? <p className="mt-1 text-xs text-rose-600">{error}</p> : null}
 
-        <div className="mt-auto pt-3.5">
+        <div className="mt-auto space-y-2 pt-3.5">
           {product.is_purchasable ? (
             <button
               type="button"
@@ -291,6 +292,16 @@ export function ProductCard({ product }: { product: ProductCardType }) {
               {alertOpen ? 'Close alert form' : 'Notify me'}
             </button>
           )}
+          <div className="flex items-center justify-between pt-0.5">
+            <span className="text-[11px] font-medium text-slate-400">Quick enquiry</span>
+            <ContactChannelButtons
+              productId={product.id}
+              productName={product.name}
+              context="product"
+              location="shop_card"
+              size="sm"
+            />
+          </div>
         </div>
       </div>
 

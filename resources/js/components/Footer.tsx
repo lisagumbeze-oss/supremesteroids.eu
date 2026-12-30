@@ -1,4 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
+import { ContactChannelButtons } from '@/components/ContactChannelIcons';
 import { useI18n } from '@/lib/i18n';
 
 type Policy = { title: string; slug: string; url: string };
@@ -62,6 +63,9 @@ export function Footer() {
               </a>
             </p>
             <p className="mt-1 text-xs text-slate-500">{t('footer.paymentsNote')}</p>
+            <div className="mt-3">
+              <ContactChannelButtons context="general" location="footer" size="sm" />
+            </div>
           </div>
 
           <div>

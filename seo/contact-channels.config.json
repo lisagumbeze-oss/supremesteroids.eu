@@ -1,0 +1,15 @@
+{
+  "enabled": true,
+  "linkMode": "server",
+  "whatsapp": { "enabled": true },
+  "telegram": { "enabled": true },
+  "dock": {
+    "side": "left",
+    "backToTop": true,
+    "showAfterScrollPx": 300
+  },
+  "iconStyle": "brand",
+  "showPriceInMessage": true,
+  "excludePages": [],
+  "telegramClipboardFallback": false
+}

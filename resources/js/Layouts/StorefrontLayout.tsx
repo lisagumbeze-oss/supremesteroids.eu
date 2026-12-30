@@ -1,8 +1,8 @@
 import { usePage } from '@inertiajs/react';
 import type { PropsWithChildren } from 'react';
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { BackToTop } from '@/components/BackToTop';
 import { CartDrawer } from '@/components/CartDrawer';
+import { ContactIconsSprite, FloatingContactDock } from '@/components/ContactChannelIcons';
 import { Footer } from '@/components/Footer';
 import { AnnouncementBar } from '@/components/home/AnnouncementBar';
 import { Header } from '@/components/Header';
@@ -62,6 +62,8 @@ export default function StorefrontLayout({
         Skip to content
       </a>
       <div data-header-sentinel aria-hidden="true" className="pointer-events-none h-px w-full" />
+      <div data-backtotop-sentinel aria-hidden="true" className="pointer-events-none absolute top-[320px] h-px w-px" />
+      <ContactIconsSprite />
       <div className="sticky top-0 z-40 print:hidden">
         {checkout ? null : <AnnouncementBar />}
         <Header cartCount={cartCount} wishlistCount={page.props.wishlistCount ?? 0} onOpenCart={openCart} compact={checkout} />
@@ -79,7 +81,7 @@ export default function StorefrontLayout({
         )}
       </div>
       <div className="print:hidden">
-        <BackToTop />
+        <FloatingContactDock />
         {checkout ? null : (
           <Suspense fallback={null}>
             <LiveSocialProof />

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { ProductCard } from '@/components/ProductCard';
 import { BackInStockAlert } from '@/components/catalogue/BackInStockAlert';
 import { Breadcrumbs } from '@/components/catalogue/Breadcrumbs';
+import { ContactChannelButtons } from '@/components/ContactChannelIcons';
 import { StarRating } from '@/components/catalogue/LabVerificationBadge';
 import { PriceDisplay } from '@/components/catalogue/PriceDisplay';
 import { ProductGallery } from '@/components/catalogue/ProductGallery';
@@ -469,6 +470,16 @@ export default function CatalogueShow({
                 ) : null}
               </div>
               {cartError ? <p className="text-sm text-rose-600">{cartError}</p> : null}
+              <div className="flex items-center gap-3 pt-1">
+                <span className="text-xs font-medium text-slate-500">Ask about this product:</span>
+                <ContactChannelButtons
+                  productId={product.id}
+                  productName={product.name}
+                  quantity={quantity}
+                  context="product"
+                  location="product_page"
+                />
+              </div>
             </div>
           ) : (
             <div className="mt-6 space-y-3">

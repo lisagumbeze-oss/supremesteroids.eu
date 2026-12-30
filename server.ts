@@ -2427,6 +2427,29 @@ function getAnnouncement() {
   };
 }
 
+const contactChannelsConfigPath = path.join(__dirname, 'seo/contact-channels.config.json');
+const contactChannelsConfig = readJsonSafe<{
+  enabled: boolean;
+  linkMode: string;
+  whatsapp: { enabled: boolean };
+  telegram: { enabled: boolean };
+  showPriceInMessage: boolean;
+}>(contactChannelsConfigPath, {
+  enabled: true,
+  linkMode: 'server',
+  whatsapp: { enabled: true },
+  telegram: { enabled: true },
+  showPriceInMessage: true,
+});
+
+const NORMALIZED_WHATSAPP_NUMBER = String(process.env.WHATSAPP_NUMBER || '')
+  .replace(/[^\d]/g, '')
+  .replace(/^0+/, '');
+const NORMALIZED_TELEGRAM_USERNAME = String(process.env.TELEGRAM_USERNAME || '')
+  .replace(/^https?:\/\/(www\.)?t\.me\//i, '')
+  .replace(/^@+/, '')
+  .replace(/[^a-zA-Z0-9_]/g, '');
+
 function buildSharedProps(session: SessionState) {
   const user = getCurrentUser(session);
   const fullCart = buildCartPayload(session.cart, session.id);
@@ -2448,6 +2471,11 @@ function buildSharedProps(session: SessionState) {
         : null,
     },
     active_promo: getActiveSeasonalPromo(),
+    contact_channels: {
+      enabled: contactChannelsConfig.enabled && process.env.CONTACT_CHANNELS_ENABLED !== 'false',
+      whatsapp: contactChannelsConfig.whatsapp.enabled && Boolean(NORMALIZED_WHATSAPP_NUMBER),
+      telegram: contactChannelsConfig.telegram.enabled && Boolean(NORMALIZED_TELEGRAM_USERNAME),
+    },
     store: {
       name: STORE_NAME,
       legal_name: 'Supreme Steroids EU',
@@ -2753,6 +2781,96 @@ async function createServer() {
     html = html.replace('<!--INERTIA_HEAD-->', headTags);
     res.status(statusCode).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(html);
   }
+
+  // -------------------------------------------------------------------------
+  // Server-Side Contact Channel Redirects (/contact/whatsapp & /contact/telegram)
+  // Keeps phone number and Telegram username completely out of HTML/JS source.
+  // -------------------------------------------------------------------------
+  const contactRedirectHits = new Map<string, { count: number; resetAt: number }>();
+
+  app.get('/contact/:channel', (req, res) => {
+    res.set('X-Robots-Tag', 'noindex, nofollow');
+    res.set('Cache-Control', 'no-store');
+
+    const channel = String(req.params.channel || '').toLowerCase();
+    if (channel !== 'whatsapp' && channel !== 'telegram') {
+      res.status(404).send('Not found');
+      return;
+    }
+
+    if (!contactChannelsConfig.enabled || process.env.CONTACT_CHANNELS_ENABLED === 'false') {
+      res.redirect(302, '/contact-us');
+      return;
+    }
+
+    const ip = String(req.ip || req.socket.remoteAddress || 'unknown');
+    const now = Date.now();
+    const hit = contactRedirectHits.get(ip);
+    if (!hit || now > hit.resetAt) {
+      contactRedirectHits.set(ip, { count: 1, resetAt: now + 60_000 });
+    } else if (hit.count >= 60) {
+      res.status(429).send('Too many requests');
+      return;
+    } else {
+      hit.count += 1;
+    }
+
+    const productKey = typeof req.query.p === 'string' ? req.query.p.trim().slice(0, 120) : '';
+    const qty = Math.max(1, Math.min(999, Math.floor(Number(req.query.q ?? 1) || 1)));
+    const ctx = typeof req.query.ctx === 'string' ? req.query.ctx.trim().toLowerCase() : '';
+    const pagePath = typeof req.query.page === 'string' && req.query.page.startsWith('/') ? req.query.page.slice(0, 120) : '/';
+
+    let message = `Hello ${STORE_NAME} EU, I have a question about ${STORE_DOMAIN}${pagePath}`;
+
+    const prod = productKey ? (productById.get(productKey) ?? productBySlug.get(productKey)) : undefined;
+    if (prod) {
+      const utmUrl = `${STORE_DOMAIN}/product/${prod.slug}?utm_source=${channel}&utm_medium=chat&utm_campaign=product_enquiry`;
+      const lines = [
+        `Hello ${STORE_NAME} EU, I'm interested in this product:`,
+        prod.name,
+        qty > 1 ? `Quantity: ${qty}` : null,
+        contactChannelsConfig.showPriceInMessage ? `Price: €${money(prod.price)} EUR` : null,
+        prod.sku ? `SKU: ${prod.sku}` : null,
+        utmUrl,
+        'Is it available?',
+      ].filter(Boolean);
+      message = lines.join('\n');
+    } else if (ctx === 'cart') {
+      const session = getSession(req, res);
+      const cartPayload = buildCartPayload(session.cart, session.id);
+      if (cartPayload.items.length > 0) {
+        const itemLines = cartPayload.items
+          .slice(0, 10)
+          .map((item) => `- ${item.product_name} x${item.quantity}`);
+        message = [
+          `Hello ${STORE_NAME} EU, I need help with my cart:`,
+          ...itemLines,
+          `Total: €${cartPayload.totals.subtotal} EUR`,
+        ].join('\n');
+      } else {
+        message = `Hello ${STORE_NAME} EU, I have a question about my basket on ${STORE_DOMAIN}/cart`;
+      }
+    } else if (ctx === 'wholesale') {
+      message = `Hello ${STORE_NAME} EU, I'm interested in wholesale / bulk EU pricing (${STORE_DOMAIN}/wholesale).`;
+    }
+
+    const encoded = encodeURIComponent(message.slice(0, 900));
+
+    if (channel === 'whatsapp') {
+      if (!contactChannelsConfig.whatsapp.enabled || !NORMALIZED_WHATSAPP_NUMBER) {
+        res.redirect(302, '/contact-us');
+        return;
+      }
+      res.redirect(302, `https://wa.me/${NORMALIZED_WHATSAPP_NUMBER}?text=${encoded}`);
+      return;
+    }
+
+    if (!contactChannelsConfig.telegram.enabled || !NORMALIZED_TELEGRAM_USERNAME) {
+      res.redirect(302, '/contact-us');
+      return;
+    }
+    res.redirect(302, `https://t.me/${NORMALIZED_TELEGRAM_USERNAME}?text=${encoded}`);
+  });
 
   // Operational & SEO Endpoints
   app.get('/api/health', (_req, res) => {
@@ -3091,6 +3209,8 @@ async function createServer() {
       'Disallow: /compare',
       'Disallow: /orders',
       'Disallow: /design-system',
+      'Disallow: /contact/whatsapp',
+      'Disallow: /contact/telegram',
       '',
       `Host: supremesteroids.eu`,
       `Sitemap: ${STORE_DOMAIN}/sitemap.xml`,
@@ -5955,6 +6075,8 @@ async function createServer() {
             <td style="background-color:#f8fafc;border-top:1px solid #e2e8f0;padding:18px 28px;font-size:12px;line-height:1.5;color:#64748b;">
               <strong style="color:#0f172a;">Supreme Steroids EU</strong> · Amsterdam Distribution Hub, European Union<br />
               Support: <a href="mailto:${SUPPORT_EMAIL}" style="color:#1e6fd9;text-decoration:none;">${SUPPORT_EMAIL}</a> ·
+              <a href="${STORE_DOMAIN}/contact/whatsapp?ctx=general" style="color:#059669;text-decoration:none;font-weight:600;">WhatsApp</a> ·
+              <a href="${STORE_DOMAIN}/contact/telegram?ctx=general" style="color:#1e6fd9;text-decoration:none;font-weight:600;">Telegram</a> ·
               <a href="${STORE_DOMAIN}/track-order" style="color:#1e6fd9;text-decoration:none;">Track Order</a> ·
               <a href="${STORE_DOMAIN}/delivery-info" style="color:#1e6fd9;text-decoration:none;">EU Shipping</a> ·
               <a href="${STORE_DOMAIN}/returns-refunds" style="color:#1e6fd9;text-decoration:none;">Returns</a>

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useState, type FormEvent } from 'react';
 import { Breadcrumbs } from '@/components/catalogue/Breadcrumbs';
+import { ContactChannelButtons } from '@/components/ContactChannelIcons';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { publishCart } from '@/lib/cartApi';
@@ -752,6 +753,11 @@ export default function WholesalePage({
                     Select at least {WHOLESALE_MOQ} units to create a proforma invoice.
                   </p>
                 )}
+
+                <div className="flex items-center justify-between border-t border-slate-100 pt-3">
+                  <span className="text-xs font-medium text-slate-500">Chat with trade desk</span>
+                  <ContactChannelButtons context="wholesale" location="wholesale" size="sm" />
+                </div>
               </div>
             </div>
           </aside>

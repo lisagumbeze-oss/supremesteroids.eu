@@ -348,7 +348,7 @@ export function LiveSocialProof() {
       onBlur={handleResume}
       className={`fixed z-40 transition-[opacity,transform] duration-200 ease-out print:hidden ${
         visible ? 'pointer-events-auto translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'
-      } inset-x-3 mx-auto max-w-[340px] lg:inset-x-auto lg:left-4 lg:mx-0 ${
+      } inset-x-3 mx-auto max-w-[340px] lg:inset-x-auto lg:left-20 lg:mx-0 ${
         compareOpen
           ? 'bottom-[calc(6.5rem+env(safe-area-inset-bottom))] lg:bottom-24'
           : 'bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:bottom-5'
