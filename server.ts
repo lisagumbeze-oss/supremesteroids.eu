@@ -4,6 +4,18 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import pg from 'pg';
+
+const NEON_DATABASE_URL = process.env.DATABASE_URL || process.env.DATABASE_URL_UNPOOLED || '';
+const neonPool = NEON_DATABASE_URL
+  ? new pg.Pool({
+      connectionString: NEON_DATABASE_URL,
+      ssl: { rejectUnauthorized: false },
+      max: 5,
+      idleTimeoutMillis: 30000,
+      connectionTimeoutMillis: 10000,
+    })
+  : null;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -3067,6 +3079,7 @@ function resolveLinkMeshForPath(cleanPath: string) {
     res.json({
       status: 'ok',
       runtime: 'node',
+      database: neonPool ? 'neon-postgresql' : 'in-memory',
       currency: CURRENCY,
       rate_gbp_to_eur: GBP_TO_EUR_RATE,
       products_loaded: products.length,
@@ -3075,6 +3088,69 @@ function resolveLinkMeshForPath(cleanPath: string) {
       pages_loaded: contentPages.size,
       articles_loaded: blogPosts.length,
     });
+  });
+
+  app.get('/api/db/health', async (_req, res) => {
+    if (!neonPool) {
+      res.status(503).json({ status: 'unconfigured', message: 'DATABASE_URL is not configured' });
+      return;
+    }
+    try {
+      const countsRes = await neonPool.query(`
+        SELECT 'categories' AS tbl, COUNT(*)::int AS cnt FROM categories
+        UNION ALL SELECT 'brands', COUNT(*)::int FROM brands
+        UNION ALL SELECT 'products', COUNT(*)::int FROM products
+        UNION ALL SELECT 'media_assets', COUNT(*)::int FROM media_assets
+        UNION ALL SELECT 'product_images', COUNT(*)::int FROM product_images
+        UNION ALL SELECT 'pages', COUNT(*)::int FROM pages
+        UNION ALL SELECT 'blog_posts', COUNT(*)::int FROM blog_posts
+        UNION ALL SELECT 'site_configs', COUNT(*)::int FROM site_configs
+        UNION ALL SELECT 'orders', COUNT(*)::int FROM orders
+      `);
+      const tables: Record<string, number> = {};
+      for (const row of countsRes.rows) {
+        tables[String(row.tbl)] = Number(row.cnt || 0);
+      }
+      res.json({ status: 'connected', provider: 'neon-postgresql', tables });
+    } catch (err) {
+      res.status(500).json({ status: 'error', error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  // Serve binary images directly from Neon PostgreSQL media_assets (BYTEA)
+  app.get('/api/media/:id', async (req, res) => {
+    if (!neonPool) {
+      res.status(503).json({ error: 'Neon database not configured' });
+      return;
+    }
+    const id = String(req.params.id || '').trim();
+    if (!id || id.length > 128) {
+      res.status(400).json({ error: 'Invalid media id' });
+      return;
+    }
+    try {
+      const result = await neonPool.query(
+        'SELECT mime_type, size_bytes, sha256, data, filename FROM media_assets WHERE id = $1 LIMIT 1',
+        [id]
+      );
+      if (result.rows.length === 0) {
+        res.status(404).json({ error: 'Media asset not found' });
+        return;
+      }
+      const asset = result.rows[0];
+      const etag = `"${asset.sha256}"`;
+      if (req.headers['if-none-match'] === etag) {
+        res.status(304).end();
+        return;
+      }
+      res.setHeader('Content-Type', asset.mime_type || 'application/octet-stream');
+      res.setHeader('Content-Length', String(asset.size_bytes));
+      res.setHeader('ETag', etag);
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      res.send(asset.data);
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+    }
   });
 
   app.get('/internal/readiness', (_req, res) => {

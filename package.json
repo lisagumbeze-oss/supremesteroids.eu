@@ -18,7 +18,8 @@
     "blog:plan": "node scripts/auto-blog.mjs plan",
     "blog:generate": "node scripts/auto-blog.mjs generate",
     "blog:check": "node scripts/auto-blog.mjs check",
-    "blog:unpublish": "node scripts/auto-blog.mjs unpublish"
+    "blog:unpublish": "node scripts/auto-blog.mjs unpublish",
+    "db:migrate-neon": "node scripts/migrate-to-neon.mjs"
   },
   "dependencies": {
     "@firebase/eslint-plugin-security-rules": "^0.0.2",
@@ -27,6 +28,7 @@
     "@types/cookie-parser": "^1.4.10",
     "@types/d3": "^7.4.3",
     "@types/express": "^5.0.6",
+    "@types/pg": "^8.23.1",
     "@vitejs/plugin-react": "^5.0.4",
     "clsx": "^2.1.1",
     "cookie-parser": "^1.4.7",
@@ -35,6 +37,7 @@
     "express": "^5.3.0",
     "firebase": "^13.5.1",
     "lucide-react": "^0.546.0",
+    "pg": "^8.23.1",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
     "tsx": "^4.23.16",
@@ -48,5 +51,7 @@
     "tailwindcss": "^4.1.14",
     "typescript": "~5.8.2"
   },
-  "workspaces": ["."]
+  "workspaces": [
+    "."
+  ]
 }
