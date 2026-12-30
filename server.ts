@@ -2729,6 +2729,43 @@ function buildFaqSchemaFromPairs(faqs: Array<{ question: string; answer: string 
   };
 }
 
+const quickAnswerManifestPath = path.join(__dirname, 'seo/quick-answer-manifest.json');
+const loadedQuickAnswers = readJsonSafe<{
+  entries?: Array<{
+    url: string;
+    status: string;
+    question: string | null;
+    answer: string | null;
+    linkHref?: string | null;
+    linkLabel?: string | null;
+  }>;
+}>(quickAnswerManifestPath, {});
+
+const quickAnswerByUrl = new Map<
+  string,
+  { question: string; answer: string; linkHref?: string | null; linkLabel?: string | null }
+>();
+for (const e of loadedQuickAnswers.entries ?? []) {
+  if (e.status === 'done' && e.question && e.answer) {
+    quickAnswerByUrl.set(e.url, {
+      question: e.question,
+      answer: e.answer,
+      linkHref: e.linkHref ?? null,
+      linkLabel: e.linkLabel ?? null,
+    });
+  }
+}
+
+const EXCLUDED_QA_PATHS = new Set(['/privacy-policy', '/terms-conditions', '/cookies']);
+
+function resolveQuickAnswerForPath(cleanPath: string) {
+  if (EXCLUDED_QA_PATHS.has(cleanPath)) return null;
+  if (NOINDEX_PATH_PREFIXES.some((prefix) => cleanPath === prefix || cleanPath.startsWith(`${prefix}/`))) {
+    return null;
+  }
+  return quickAnswerByUrl.get(cleanPath) ?? null;
+}
+
 function resolveLinkMeshForPath(cleanPath: string) {
   const templates = loadedLinkPlan.templates;
   if (!templates) return null;
@@ -2771,9 +2808,11 @@ function resolveLinkMeshForPath(cleanPath: string) {
     const session = getSession(req, res);
     const shared = buildSharedProps(session);
     const cleanPathForMesh = (req.originalUrl || req.url || '/').split('?')[0];
+    const quickAnswer = statusCode < 400 ? resolveQuickAnswerForPath(cleanPathForMesh) : null;
     const mergedProps: Record<string, unknown> = {
       ...shared,
       link_mesh: statusCode < 400 ? resolveLinkMeshForPath(cleanPathForMesh) : null,
+      quick_answer: quickAnswer,
       ...pageProps,
     };
 
@@ -2840,6 +2879,35 @@ function resolveLinkMeshForPath(cleanPath: string) {
     if (pageSchemas.length === 0 && Array.isArray(productProp?.structured_data)) {
       for (const s of productProp.structured_data) {
         if (s && typeof s === 'object') pageSchemas.push(s);
+      }
+    }
+
+    // Merge Quick Answer into the single page FAQPage schema (never create a second FAQPage)
+    if (quickAnswer) {
+      const qaNode = {
+        '@type': 'Question',
+        name: quickAnswer.question,
+        acceptedAnswer: { '@type': 'Answer', text: quickAnswer.answer },
+      };
+      const existingFaqIdx = pageSchemas.findIndex((s) => s['@type'] === 'FAQPage');
+      if (existingFaqIdx !== -1) {
+        const existingFaq = pageSchemas[existingFaqIdx];
+        const entities = Array.isArray(existingFaq.mainEntity) ? existingFaq.mainEntity : [];
+        const alreadyHas = entities.some(
+          (ent) => ent && typeof ent === 'object' && (ent as { name?: string }).name === quickAnswer.question,
+        );
+        if (!alreadyHas) {
+          pageSchemas[existingFaqIdx] = {
+            ...existingFaq,
+            mainEntity: [qaNode, ...entities],
+          };
+        }
+      } else {
+        pageSchemas.push({
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: [qaNode],
+        });
       }
     }
 

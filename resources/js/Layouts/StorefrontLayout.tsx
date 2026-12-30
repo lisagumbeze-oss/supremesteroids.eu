@@ -9,6 +9,7 @@ import { Header } from '@/components/Header';
 import { MobileBottomNav } from '@/components/navigation/MobileBottomNav';
 import SeoHead from '@/components/SeoHead';
 import { InternalLinkMesh } from '@/components/seo/InternalLinkMesh';
+import { QuickAnswerBlock } from '@/components/seo/QuickAnswerBlock';
 import { ToastStack } from '@/components/ToastStack';
 import { useCart } from '@/hooks/useCart';
 import { hydrateLocaleFromServer } from '@/lib/i18n';
@@ -72,7 +73,13 @@ export default function StorefrontLayout({
       <ToastStack />
       <div className="flex min-h-0 flex-1 flex-col overflow-x-clip">
         <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 md:py-10 lg:px-8">
+          {checkout || (page.url || '/').split('?')[0] === '/' ? null : <QuickAnswerBlock />}
           {children}
+          {checkout || (page.url || '/').split('?')[0] !== '/' ? null : (
+            <div className="mt-10">
+              <QuickAnswerBlock />
+            </div>
+          )}
           {checkout ? null : <InternalLinkMesh />}
         </main>
         {checkout ? null : <Footer />}
