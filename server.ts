@@ -791,21 +791,21 @@ const SHIPPING_METHODS = [
 
 const PAYMENT_INSTRUCTIONS = {
   bank_transfer: {
-    account_name: process.env.BANK_ACCOUNT_NAME || 'Supreme Steroids EU (Configure BANK_ACCOUNT_NAME)',
-    iban: process.env.BANK_IBAN || 'Configure SEPA IBAN in server env',
-    bic: process.env.BANK_BIC || 'Configure BIC / SWIFT in server env',
-    bank_name: process.env.BANK_NAME || 'SEPA Euro Bank Transfer',
+    account_name: process.env.BANK_ACCOUNT_NAME || '',
+    iban: process.env.BANK_IBAN || '',
+    bic: process.env.BANK_BIC || '',
+    bank_name: process.env.BANK_NAME || '',
     reference_hint: process.env.BANK_REFERENCE_HINT || 'Use your order number as the SEPA payment reference.',
   },
   crypto: {
     networks: [
-      { code: 'BTC', label: 'Bitcoin (BTC)', address: process.env.CRYPTO_BTC_ADDRESS || 'Provided upon deployment configuration' },
-      { code: 'ETH', label: 'Ethereum (ETH)', address: process.env.CRYPTO_ETH_ADDRESS || 'Provided upon deployment configuration' },
-      { code: 'USDT_TRC20', label: 'Tether USDT (TRC-20)', address: process.env.CRYPTO_USDT_TRC20_ADDRESS || 'Provided upon deployment configuration' },
+      { code: 'BTC', label: 'Bitcoin (BTC)', address: process.env.CRYPTO_BTC_ADDRESS || '' },
+      { code: 'ETH', label: 'Ethereum (ETH)', address: process.env.CRYPTO_ETH_ADDRESS || '' },
+      { code: 'USDT_TRC20', label: 'Tether USDT (TRC-20)', address: process.env.CRYPTO_USDT_TRC20_ADDRESS || '' },
     ],
     reference_hint:
       process.env.CRYPTO_REFERENCE_HINT ||
-      'An automatic 20% crypto discount is applied to your product subtotal. Submit the transaction hash after sending the exact discounted EUR equivalent total.',
+      'An automatic 20% crypto discount is applied to your product subtotal. Wallet payment instructions are sent to your email once your order is placed.',
   },
 };
 

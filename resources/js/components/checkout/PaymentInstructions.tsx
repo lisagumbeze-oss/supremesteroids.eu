@@ -54,7 +54,12 @@ export function PaymentInstructions({
   }
 
   if (method === 'CRYPTOCURRENCY') {
-    const networks = crypto?.networks ?? [];
+    const networks = (crypto?.networks ?? []).filter(
+      (n) => Boolean(n.address?.trim()) && !/provided upon deployment/i.test(n.address),
+    );
+    if (networks.length === 0) {
+      return null;
+    }
     return (
       <section className="rounded-2xl border border-slate-200 p-5">
         <h2 className="text-lg font-semibold text-slate-900">Cryptocurrency</h2>
@@ -87,7 +92,6 @@ export function PaymentInstructions({
             );
           })}
         </ul>
-        {networks.length === 0 ? <p className="mt-4 text-sm text-slate-500">Wallet details will appear here once the store has configured them.</p> : null}
       </section>
     );
   }
