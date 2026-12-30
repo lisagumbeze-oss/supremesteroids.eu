@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { AdminAnalyticsCharts } from '@/components/admin/AdminAnalyticsCharts';
+import { OrderUpdateComposer } from '@/components/admin/OrderUpdateComposer';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { ADMIN_EMAIL, auth, signInWithGoogle, signOutFirebase } from '@/lib/firebase';
 import {
@@ -99,6 +100,7 @@ export default function AdminDashboard({
   const [orderSearch, setOrderSearch] = useState('');
   const [orderStatusFilter, setOrderStatusFilter] = useState<'ALL' | 'PENDING_PAYMENT' | 'PAID' | 'DISPATCHED'>('ALL');
   const [trackingOrderId, setTrackingOrderId] = useState<string | null>(null);
+  const [updateComposerOrder, setUpdateComposerOrder] = useState<PersistedOrder | null>(null);
   const [trackingForm, setTrackingForm] = useState({
     carrier: 'DHL Express EU',
     trackingNumber: '',
@@ -718,6 +720,14 @@ export default function AdminDashboard({
                                 <Truck className="h-3.5 w-3.5" aria-hidden="true" />
                                 {order.trackingNumber ? 'Update tracking' : 'Post tracking'}
                               </button>
+                              <button
+                                type="button"
+                                onClick={() => setUpdateComposerOrder(order)}
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50/70 px-3 py-1.5 text-xs font-semibold text-brand hover:bg-blue-100"
+                              >
+                                <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                                Send update to customer
+                              </button>
                             </div>
 
                             {isEditingTracking ? (
@@ -1125,6 +1135,13 @@ export default function AdminDashboard({
             </>
           )}
         </div>
+        <OrderUpdateComposer
+          order={updateComposerOrder}
+          open={Boolean(updateComposerOrder)}
+          onClose={() => setUpdateComposerOrder(null)}
+          getToken={() => user?.getIdToken() ?? Promise.resolve(undefined)}
+          onSent={(msg) => setBanner({ type: 'success', message: msg })}
+        />
       </ErrorBoundary>
     </StorefrontLayout>
   );

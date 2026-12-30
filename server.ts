@@ -6299,7 +6299,15 @@ async function createServer() {
   async function updateOrderStatus(
     orderId: string,
     newStatusRaw: string,
-    meta: { actor?: string; reason?: string; carrier?: string; trackingNumber?: string; trackingUrl?: string; refundAmount?: string } = {},
+    meta: {
+      actor?: string;
+      reason?: string;
+      carrier?: string;
+      trackingNumber?: string;
+      trackingUrl?: string;
+      refundAmount?: string;
+      emailMode?: 'auto' | 'linked-update';
+    } = {},
   ): Promise<{ ok: boolean; error?: string; order?: OrderRecord }> {
     const order = orders.get(orderId);
     if (!order) return { ok: false, error: 'Order not found.' };
@@ -6334,6 +6342,12 @@ async function createServer() {
         tracking_number: meta.trackingNumber || null,
         tracking_url: meta.trackingUrl || null,
       };
+    }
+
+    // When triggered via a linked manual admin update, suppress the automatic email
+    // so the customer receives exactly ONE email (never two).
+    if (meta.emailMode === 'linked-update') {
+      return { ok: true, order };
     }
 
     const orderUrl = `${STORE_DOMAIN}/orders/${order.id}`;
@@ -6533,6 +6547,570 @@ async function createServer() {
       .reverse()
       .slice(0, 100);
     res.json({ logs });
+  });
+
+  // -------------------------------------------------------------------------
+  // Admin Manual Order Update Emails (Preview-to-Send Integrity + Audit Trail)
+  // -------------------------------------------------------------------------
+  interface OrderUpdateRecord {
+    id: string;
+    orderId: string;
+    orderNumber: string;
+    adminEmail: string;
+    type: 'payment' | 'tracking' | 'message' | 'request';
+    subtype: string;
+    subject: string;
+    recipientMasked: string;
+    linkedStatusChange: string | null;
+    copyToAdmin: boolean;
+    attachments: Array<{ filename: string; mimeType: string; sizeBytes: number }>;
+    renderedHtml: string;
+    renderedHtmlHash: string;
+    status: EmailLogEntry['status'];
+    resendEmailId: string | null;
+    lastError: string | null;
+    createdAt: string;
+  }
+
+  interface StoredUpdatePreview {
+    previewId: string;
+    expiresAt: number;
+    orderId: string;
+    orderNumber: string;
+    recipient: string;
+    customerName: string;
+    type: 'payment' | 'tracking' | 'message' | 'request';
+    subtype: string;
+    subject: string;
+    html: string;
+    text: string;
+    renderedHtmlHash: string;
+    linkedStatusChange: string | null;
+    copyToAdmin: boolean;
+    structuredFields: Record<string, string>;
+    attachments: Array<{ filename: string; mimeType: string; sizeBytes: number; contentBase64: string }>;
+  }
+
+  const orderUpdates: OrderUpdateRecord[] = [];
+  const orderUpdatePreviews = new Map<string, StoredUpdatePreview>();
+  const adminUpdateOrderRate = new Map<string, { count: number; resetAt: number }>();
+  const adminUpdateUserRate = new Map<string, { count: number; resetAt: number }>();
+
+  const CARRIER_TRACKING_PATTERNS: Record<string, string> = {
+    'DHL Express EU': 'https://www.dhl.com/en/express/tracking.html?AWB={code}',
+    'PostNL Tracked': 'https://postnl.post/details/?barcodes={code}',
+    'DPD Europe': 'https://tracking.dpd.de/status/en_US/parcel/{code}',
+    'GLS Europe': 'https://gls-group.com/EU/en/parcel-tracking?match={code}',
+    'UPS Europe': 'https://www.ups.com/track?tracknum={code}',
+  };
+
+  function validateAttachmentMagicBytes(base64: string): { valid: boolean; mimeType: string; sizeBytes: number } {
+    try {
+      const buf = Buffer.from(base64, 'base64');
+      if (buf.length === 0 || buf.length > 5 * 1024 * 1024) {
+        return { valid: false, mimeType: '', sizeBytes: buf.length };
+      }
+      // PDF: %PDF
+      if (buf.subarray(0, 4).toString('ascii') === '%PDF') {
+        return { valid: true, mimeType: 'application/pdf', sizeBytes: buf.length };
+      }
+      // PNG: 89 50 4E 47
+      if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) {
+        return { valid: true, mimeType: 'image/png', sizeBytes: buf.length };
+      }
+      // JPEG: FF D8 FF
+      if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
+        return { valid: true, mimeType: 'image/jpeg', sizeBytes: buf.length };
+      }
+      return { valid: false, mimeType: '', sizeBytes: buf.length };
+    } catch {
+      return { valid: false, mimeType: '', sizeBytes: 0 };
+    }
+  }
+
+  function sanitizePlainOrRichBody(raw: string): string {
+    return escapeEmailHtml(raw.slice(0, 2000))
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\n/g, '<br />');
+  }
+
+  function resolveAdminOrderSnapshot(orderId: string, fallbackSnapshot?: Record<string, unknown>): OrderRecord | null {
+    const existing = orders.get(orderId);
+    if (existing) return existing;
+    if (!fallbackSnapshot || typeof fallbackSnapshot !== 'object') return null;
+    const email = String(fallbackSnapshot.email ?? '').trim().toLowerCase();
+    const orderNumber = String(fallbackSnapshot.orderNumber ?? fallbackSnapshot.order_number ?? orderId).trim();
+    if (!email.includes('@')) return null;
+
+    const rawItems = Array.isArray(fallbackSnapshot.items) ? fallbackSnapshot.items : [];
+    const hydrated: OrderRecord = {
+      id: orderId,
+      order_number: orderNumber,
+      user_id: null,
+      email,
+      placed_at: new Date().toISOString(),
+      status: String(fallbackSnapshot.status ?? 'PENDING_PAYMENT'),
+      status_label: String(fallbackSnapshot.statusLabel ?? 'Pending'),
+      payment_status_label: String(fallbackSnapshot.paymentStatus ?? 'PENDING'),
+      subtotal_amount: String(fallbackSnapshot.totalAmount ?? '0.00'),
+      discount_amount: '0.00',
+      shipping_amount: '0.00',
+      tax_amount: '0.00',
+      total_amount: String(fallbackSnapshot.totalAmount ?? '0.00'),
+      currency: String(fallbackSnapshot.currency ?? CURRENCY),
+      shipping_method: String(fallbackSnapshot.shippingMethod ?? 'EU Tracked Delivery'),
+      shipping_method_code: 'EU_STANDARD',
+      shipping_address: {
+        id: 'dest-fb',
+        full_name: String(fallbackSnapshot.customerName ?? 'Customer'),
+        address_line_1: String(fallbackSnapshot.shippingAddress ?? ''),
+        city: String(fallbackSnapshot.shippingCity ?? ''),
+        postal_code: '',
+        country_code: String(fallbackSnapshot.shippingCountry ?? 'EU'),
+      },
+      items: rawItems.map((it: Record<string, unknown>) => ({
+        product_name_snapshot: String(it.name ?? it.product_name_snapshot ?? 'Item'),
+        sku_snapshot: String(it.sku ?? it.sku_snapshot ?? ''),
+        variant_name: null,
+        quantity: Number(it.quantity ?? 1) || 1,
+        unit_price: String(it.unit_price ?? '0.00'),
+        line_total: String(it.line_total ?? '0.00'),
+        image_url: null,
+      })),
+      payments: [],
+      timeline: [],
+      tracking: { available: false, message: '' },
+    };
+    orders.set(orderId, hydrated);
+    return hydrated;
+  }
+
+  app.post('/api/admin/orders/:id/updates/preview', async (req, res) => {
+    const authCheck = await verifyAdminBearerToken(req);
+    if (!authCheck.ok) {
+      res.status(authCheck.status).json({ error: authCheck.error });
+      return;
+    }
+
+    const order = resolveAdminOrderSnapshot(req.params.id, req.body?.order_snapshot);
+    if (!order) {
+      res.status(404).json({ error: 'Order not found.' });
+      return;
+    }
+
+    const type = String(req.body?.type ?? 'message') as StoredUpdatePreview['type'];
+    if (!['payment', 'tracking', 'message', 'request'].includes(type)) {
+      res.status(422).json({ error: 'Invalid update type.' });
+      return;
+    }
+
+    const subtype = String(req.body?.subtype ?? type).slice(0, 60);
+    const note = String(req.body?.note ?? '').trim().slice(0, 1000);
+    const fields = (req.body?.fields ?? {}) as Record<string, string>;
+    const copyToAdmin = Boolean(req.body?.copy_to_admin);
+    const linkedStatusChange = req.body?.linked_status ? String(req.body.linked_status).trim().toUpperCase() : null;
+
+    // Validate optional attachments (magic bytes + 5MB per file, 10MB total)
+    const rawAttachments = Array.isArray(req.body?.attachments) ? req.body.attachments.slice(0, 3) : [];
+    const validatedAttachments: StoredUpdatePreview['attachments'] = [];
+    let totalAttachBytes = 0;
+    for (const att of rawAttachments) {
+      if (!att || typeof att !== 'object') continue;
+      const fname = String((att as { filename?: string }).filename ?? 'attachment.pdf')
+        .replace(/[^a-zA-Z0-9 ._-]/g, '')
+        .slice(0, 80);
+      const contentBase64 = String((att as { content_base64?: string }).content_base64 ?? '');
+      const check = validateAttachmentMagicBytes(contentBase64);
+      if (!check.valid) {
+        res.status(422).json({ error: `Attachment "${fname}" must be a valid PDF, PNG, or JPG under 5 MB.` });
+        return;
+      }
+      totalAttachBytes += check.sizeBytes;
+      if (totalAttachBytes > 10 * 1024 * 1024) {
+        res.status(422).json({ error: 'Total attachment size exceeds 10 MB.' });
+        return;
+      }
+      validatedAttachments.push({
+        filename: fname || 'attachment.pdf',
+        mimeType: check.mimeType,
+        sizeBytes: check.sizeBytes,
+        contentBase64,
+      });
+    }
+
+    const warnings: string[] = [];
+    let bankDetailsMismatch = false;
+
+    const currentStatus = String(order.status || '').toUpperCase();
+    if (type === 'payment' && (currentStatus === 'PAID' || currentStatus === 'SHIPPED' || currentStatus === 'DELIVERED')) {
+      warnings.push(`Order #${order.order_number} is already marked ${currentStatus}. Confirm before sending payment instructions.`);
+    }
+    if (type === 'tracking' && (currentStatus === 'CANCELLED' || currentStatus === 'REFUNDED' || currentStatus === 'PENDING_PAYMENT')) {
+      warnings.push(`Order #${order.order_number} is currently ${currentStatus}. Verify before sending tracking details.`);
+    }
+
+    // Duplicate send check within 10 minutes
+    const recentDup = orderUpdates.find(
+      (u) => u.orderId === order.id && u.type === type && Date.now() - Date.parse(u.createdAt) < 10 * 60_000,
+    );
+    if (recentDup) {
+      warnings.push(`You already sent a ${type} update for this order within the last 10 minutes.`);
+    }
+
+    // Hard-bounce block check
+    const bounced = Array.from(emailLog.values()).some(
+      (l) => l.orderId === order.id && l.recipientRole === 'customer' && l.status === 'bounced',
+    );
+    if (bounced) {
+      res.status(422).json({
+        error: 'This customer email previously hard-bounced. Please contact the customer via WhatsApp or Telegram instead.',
+      });
+      return;
+    }
+
+    // Build subject & body from locked server order fields + validated admin fields
+    const defaultSubjects: Record<StoredUpdatePreview['type'], string> = {
+      payment: `Payment details for your order #${order.order_number}`,
+      tracking: `Your order #${order.order_number} has shipped: tracking inside`,
+      message: `An update on your order #${order.order_number}`,
+      request: `Action needed: please confirm your details for order #${order.order_number}`,
+    };
+    const subject = String(req.body?.subject ?? '').trim().slice(0, 140) || defaultSubjects[type];
+    const orderUrl = `${STORE_DOMAIN}/orders/${order.id}`;
+
+    let bodyHtml = '';
+    let ctaLabel = 'View your order';
+    let ctaUrl = orderUrl;
+    const storedFields: Record<string, string> = {};
+
+    if (type === 'payment') {
+      const configuredIban = String(process.env.BANK_IBAN || '').trim();
+      const method = String(fields.payment_method || 'SEPA Bank Transfer (EUR)').slice(0, 80);
+      const bankName = String(fields.bank_name || process.env.BANK_NAME || '').slice(0, 100);
+      const accountName = String(fields.account_name || process.env.BANK_ACCOUNT_NAME || '').slice(0, 100);
+      const accountRef = String(fields.account_number || configuredIban || '').slice(0, 120);
+      const reference = String(fields.reference || order.order_number).slice(0, 80);
+      const dueDate = String(fields.due_date || '').slice(0, 40);
+
+      if (configuredIban && accountRef && accountRef.replace(/\s+/g, '') !== configuredIban.replace(/\s+/g, '')) {
+        bankDetailsMismatch = true;
+        warnings.push('Details differ from your usual configured store bank details. Verify carefully before sending.');
+      }
+
+      storedFields.payment_method = method;
+      storedFields.bank_name = bankName;
+      storedFields.account_name = accountName;
+      storedFields.account_number = accountRef;
+      storedFields.reference = reference;
+      storedFields.due_date = dueDate;
+
+      bodyHtml = `<p>Hello ${escapeEmailHtml(order.shipping_address.full_name)},</p>
+        <p>Here are the payment details for your order <strong>#${escapeEmailHtml(order.order_number)}</strong> (amount due: <strong>€${escapeEmailHtml(order.total_amount)} ${escapeEmailHtml(order.currency)}</strong>):</p>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:14px 0;background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px 16px;font-size:13px;">
+          <tr><td style="padding:4px 0;color:#64748b;">Payment Method</td><td style="padding:4px 0;font-weight:700;color:#0f172a;">${escapeEmailHtml(method)}</td></tr>
+          ${bankName ? `<tr><td style="padding:4px 0;color:#64748b;">Bank / Network</td><td style="padding:4px 0;font-weight:700;color:#0f172a;">${escapeEmailHtml(bankName)}</td></tr>` : ''}
+          ${accountName ? `<tr><td style="padding:4px 0;color:#64748b;">Account Name</td><td style="padding:4px 0;font-weight:700;color:#0f172a;">${escapeEmailHtml(accountName)}</td></tr>` : ''}
+          ${accountRef ? `<tr><td style="padding:4px 0;color:#64748b;">Account / IBAN / Wallet</td><td style="padding:4px 0;font-family:monospace;font-weight:700;color:#0f172a;">${escapeEmailHtml(accountRef)}</td></tr>` : ''}
+          <tr><td style="padding:4px 0;color:#64748b;">Payment Reference</td><td style="padding:4px 0;font-family:monospace;font-weight:700;color:#1e6fd9;">${escapeEmailHtml(reference)}</td></tr>
+          ${dueDate ? `<tr><td style="padding:4px 0;color:#64748b;">Due Date</td><td style="padding:4px 0;color:#0f172a;">${escapeEmailHtml(dueDate)}</td></tr>` : ''}
+        </table>
+        <p style="font-size:12px;color:#64748b;">Our official payment information is also published at <a href="${STORE_DOMAIN}/payment-methods" style="color:#1e6fd9;">${STORE_DOMAIN}/payment-methods</a>. Reply to this email or upload proof on your order page once sent.</p>`;
+    } else if (type === 'tracking') {
+      const carrier = String(fields.carrier || 'DHL Express EU').slice(0, 80);
+      const trackingNumber = String(fields.tracking_number || '').trim().slice(0, 80);
+      let trackingUrl = String(fields.tracking_url || '').trim().slice(0, 300);
+      if (!trackingUrl && trackingNumber && CARRIER_TRACKING_PATTERNS[carrier]) {
+        trackingUrl = CARRIER_TRACKING_PATTERNS[carrier].replace('{code}', encodeURIComponent(trackingNumber));
+      }
+      if (trackingUrl && !/^https:\/\//i.test(trackingUrl)) {
+        res.status(422).json({ error: 'Tracking URL must start with https://' });
+        return;
+      }
+      const eta = String(fields.estimated_delivery || '2–4 business days').slice(0, 80);
+      storedFields.carrier = carrier;
+      storedFields.tracking_number = trackingNumber;
+      storedFields.tracking_url = trackingUrl;
+      storedFields.estimated_delivery = eta;
+
+      bodyHtml = `<p>Hello ${escapeEmailHtml(order.shipping_address.full_name)},</p>
+        <p>Your European dispatch update for order <strong>#${escapeEmailHtml(order.order_number)}</strong>:</p>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:14px 0;background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px 16px;font-size:13px;">
+          <tr><td style="padding:4px 0;color:#64748b;">Carrier</td><td style="padding:4px 0;font-weight:700;color:#0f172a;">${escapeEmailHtml(carrier)}</td></tr>
+          ${trackingNumber ? `<tr><td style="padding:4px 0;color:#64748b;">Tracking Number</td><td style="padding:4px 0;font-family:monospace;font-weight:700;color:#1e6fd9;">${escapeEmailHtml(trackingNumber)}</td></tr>` : ''}
+          <tr><td style="padding:4px 0;color:#64748b;">Estimated Delivery</td><td style="padding:4px 0;color:#0f172a;">${escapeEmailHtml(eta)}</td></tr>
+          <tr><td style="padding:4px 0;color:#64748b;">Destination</td><td style="padding:4px 0;color:#0f172a;">${escapeEmailHtml(order.shipping_address.city || order.shipping_address.country_code)}</td></tr>
+        </table>`;
+      if (trackingUrl) {
+        ctaLabel = 'Track your package';
+        ctaUrl = trackingUrl;
+      }
+    } else if (type === 'request') {
+      const topic = String(fields.request_topic || 'Order detail confirmation').slice(0, 120);
+      const question = String(fields.question || '').trim().slice(0, 1500);
+      const deadline = String(fields.deadline || '').slice(0, 60);
+      storedFields.request_topic = topic;
+      storedFields.question = question;
+      storedFields.deadline = deadline;
+
+      bodyHtml = `<p>Hello ${escapeEmailHtml(order.shipping_address.full_name)},</p>
+        <p>Before we proceed with order <strong>#${escapeEmailHtml(order.order_number)}</strong>, we need a quick confirmation regarding <strong>${escapeEmailHtml(topic)}</strong>:</p>
+        <div style="margin:14px 0;padding:14px 16px;background-color:#eff6ff;border-left:3px solid #1e6fd9;border-radius:6px;font-size:14px;color:#0f172a;">
+          ${sanitizePlainOrRichBody(question || 'Please reply directly to this email with your confirmation.')}
+        </div>
+        ${deadline ? `<p><strong>Please reply by:</strong> ${escapeEmailHtml(deadline)}</p>` : ''}
+        <p style="font-size:12px;color:#64748b;">Simply reply to this email to respond. For your security, Supreme Steroids EU will never ask for your password or full payment card number.</p>`;
+    } else {
+      const headline = String(fields.headline || `Update on order #${order.order_number}`).slice(0, 120);
+      const body = String(fields.body || '').trim();
+      storedFields.headline = headline;
+      storedFields.body = body.slice(0, 2000);
+      bodyHtml = `<p>Hello ${escapeEmailHtml(order.shipping_address.full_name)},</p>
+        <p>${sanitizePlainOrRichBody(body || 'We are writing with an update regarding your order.')}</p>`;
+    }
+
+    if (note) {
+      bodyHtml += `<div style="margin:16px 0;padding:12px 14px;background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;color:#334155;">
+        <strong style="color:#0f172a;">Note from our team:</strong><br />${sanitizePlainOrRichBody(note)}
+      </div>`;
+    }
+    if (validatedAttachments.length > 0) {
+      bodyHtml += `<p style="font-size:12px;color:#475569;"><strong>Attached:</strong> ${validatedAttachments.map((a) => escapeEmailHtml(a.filename)).join(', ')}</p>`;
+    }
+    bodyHtml += renderOrderItemsTableHtml(order);
+
+    const html = wrapBrandedEmail({
+      preheader: subject,
+      eyebrow: `Order #${order.order_number} Update`,
+      heading: subject,
+      bodyHtml,
+      ctaLabel,
+      ctaUrl,
+    });
+    const text = `${subject}\n\nOrder #${order.order_number} (EUR ${order.total_amount})\n${note ? `\nNote: ${note}\n` : ''}\nView order: ${orderUrl}`;
+    const renderedHtmlHash = crypto.createHash('sha256').update(html).digest('hex');
+
+    const previewId = `prv-${crypto.randomBytes(8).toString('hex')}`;
+    orderUpdatePreviews.set(previewId, {
+      previewId,
+      expiresAt: Date.now() + 15 * 60_000,
+      orderId: order.id,
+      orderNumber: order.order_number,
+      recipient: order.email,
+      customerName: order.shipping_address.full_name,
+      type,
+      subtype,
+      subject,
+      html,
+      text,
+      renderedHtmlHash,
+      linkedStatusChange,
+      copyToAdmin,
+      structuredFields: storedFields,
+      attachments: validatedAttachments,
+    });
+
+    res.json({
+      previewId,
+      subject,
+      recipient: order.email,
+      recipientMasked: maskEmail(order.email),
+      customerName: order.shipping_address.full_name,
+      html,
+      text,
+      renderedHtmlHash,
+      warnings,
+      bankDetailsMismatch,
+      attachments: validatedAttachments.map(({ filename, mimeType, sizeBytes }) => ({ filename, mimeType, sizeBytes })),
+    });
+  });
+
+  app.post('/api/admin/orders/:id/updates/send', async (req, res) => {
+    const authCheck = await verifyAdminBearerToken(req);
+    if (!authCheck.ok) {
+      res.status(authCheck.status).json({ error: authCheck.error });
+      return;
+    }
+
+    const previewId = String(req.body?.preview_id ?? '');
+    const preview = orderUpdatePreviews.get(previewId);
+    if (!preview || preview.orderId !== req.params.id || Date.now() > preview.expiresAt) {
+      res.status(422).json({ error: 'Preview expired or invalid. Please preview the email again before sending.' });
+      return;
+    }
+
+    const sendTestToAdmin = Boolean(req.body?.send_test_to_admin);
+    const adminEmail = authCheck.email || ADMIN_ORDER_EMAILS[0] || SUPPORT_EMAIL;
+
+    if (sendTestToAdmin) {
+      const testEntry = await sendTransactionalEmail({
+        idempotencyKey: `test:${previewId}:${Date.now()}`,
+        orderId: preview.orderId,
+        template: `admin_update_${preview.type}_test`,
+        recipientRole: 'admin',
+        to: adminEmail,
+        subject: `[TEST] ${preview.subject}`,
+        html: preview.html,
+        text: `[TEST]\n\n${preview.text}`,
+        attachments: preview.attachments.map((a) => ({ filename: a.filename, content: a.contentBase64 })),
+      });
+      res.json({ ok: true, status: testEntry.status, message: `Test email sent to ${adminEmail}.` });
+      return;
+    }
+
+    // Rate limits: 10 sends/order/hr and 60 sends/admin/hr
+    const now = Date.now();
+    const orderKey = preview.orderId;
+    const oHit = adminUpdateOrderRate.get(orderKey);
+    if (!oHit || now > oHit.resetAt) adminUpdateOrderRate.set(orderKey, { count: 1, resetAt: now + 3_600_000 });
+    else if (oHit.count >= 10) {
+      res.status(429).json({ error: 'Order email rate limit reached (max 10 updates per order per hour).' });
+      return;
+    } else oHit.count += 1;
+
+    const uHit = adminUpdateUserRate.get(adminEmail);
+    if (!uHit || now > uHit.resetAt) adminUpdateUserRate.set(adminEmail, { count: 1, resetAt: now + 3_600_000 });
+    else if (uHit.count >= 60) {
+      res.status(429).json({ error: 'Admin email rate limit reached (max 60 updates per hour).' });
+      return;
+    } else uHit.count += 1;
+
+    if (preview.type === 'payment' && !req.body?.confirm_payment_checked) {
+      res.status(422).json({ error: 'Please confirm that you have checked the payment account details.' });
+      return;
+    }
+
+    const order = orders.get(preview.orderId);
+    // Write tracking details back to order record
+    if (order && preview.type === 'tracking' && preview.structuredFields.tracking_number) {
+      order.tracking = {
+        available: true,
+        message: 'Your parcel has been dispatched.',
+        carrier: preview.structuredFields.carrier || 'EU Tracked Courier',
+        tracking_number: preview.structuredFields.tracking_number,
+        tracking_url: preview.structuredFields.tracking_url || null,
+        estimated_delivery: preview.structuredFields.estimated_delivery || null,
+      };
+    }
+
+    // Optional linked status change (suppresses automatic status email to prevent double emails!)
+    if (preview.linkedStatusChange) {
+      const transition = await updateOrderStatus(preview.orderId, preview.linkedStatusChange, {
+        actor: adminEmail,
+        carrier: preview.structuredFields.carrier,
+        trackingNumber: preview.structuredFields.tracking_number,
+        trackingUrl: preview.structuredFields.tracking_url,
+        emailMode: 'linked-update',
+      });
+      if (!transition.ok) {
+        res.status(422).json({ error: transition.error || 'Invalid status transition.' });
+        return;
+      }
+    }
+
+    const updateId = String(req.body?.update_id ?? '').trim() || `upd-${crypto.randomBytes(6).toString('hex')}`;
+    const idempotencyKey = preview.linkedStatusChange
+      ? `${preview.orderId}:${preview.linkedStatusChange.toLowerCase()}:customer`
+      : `manual:${preview.orderId}:${updateId}:customer`;
+
+    const logEntry = await sendTransactionalEmail({
+      idempotencyKey,
+      orderId: preview.orderId,
+      template: `manual_${preview.type}`,
+      recipientRole: 'customer',
+      to: preview.recipient,
+      subject: preview.subject,
+      html: preview.html,
+      text: preview.text,
+      attachments: preview.attachments.map((a) => ({ filename: a.filename, content: a.contentBase64 })),
+    });
+
+    // Optional separate admin copy (never CC/BCC)
+    if (preview.copyToAdmin) {
+      void sendTransactionalEmail({
+        idempotencyKey: `copy:${updateId}:${adminEmail}`,
+        orderId: preview.orderId,
+        template: `manual_${preview.type}_copy`,
+        recipientRole: 'admin',
+        to: adminEmail,
+        subject: `[Copy] ${preview.subject}`,
+        html: preview.html,
+        text: `[Copy]\n\n${preview.text}`,
+      });
+    }
+
+    const record: OrderUpdateRecord = {
+      id: updateId,
+      orderId: preview.orderId,
+      orderNumber: preview.orderNumber,
+      adminEmail,
+      type: preview.type,
+      subtype: preview.subtype,
+      subject: preview.subject,
+      recipientMasked: maskEmail(preview.recipient),
+      linkedStatusChange: preview.linkedStatusChange,
+      copyToAdmin: preview.copyToAdmin,
+      attachments: preview.attachments.map(({ filename, mimeType, sizeBytes }) => ({ filename, mimeType, sizeBytes })),
+      renderedHtml: preview.html,
+      renderedHtmlHash: preview.renderedHtmlHash,
+      status: logEntry.status,
+      resendEmailId: logEntry.resendId,
+      lastError: logEntry.lastError,
+      createdAt: new Date().toISOString(),
+    };
+    orderUpdates.unshift(record);
+    orderUpdatePreviews.delete(previewId);
+
+    res.json({
+      ok: true,
+      update: { ...record, renderedHtml: undefined },
+      message:
+        logEntry.status === 'sent'
+          ? `Email sent to ${maskEmail(preview.recipient)}.`
+          : logEntry.status === 'skipped'
+            ? `Email recorded (skipped: ${logEntry.lastError || 'EMAIL_ENABLED=false'}).`
+            : `Send failed: ${logEntry.lastError || 'Unknown error'}`,
+    });
+  });
+
+  app.get('/api/admin/orders/:id/communications', async (req, res) => {
+    const authCheck = await verifyAdminBearerToken(req);
+    if (!authCheck.ok) {
+      res.status(authCheck.status).json({ error: authCheck.error });
+      return;
+    }
+
+    const manual = orderUpdates
+      .filter((u) => u.orderId === req.params.id)
+      .map((u) => ({
+        id: u.id,
+        source: 'manual' as const,
+        actor: u.adminEmail,
+        type: u.type,
+        subject: u.subject,
+        recipientMasked: u.recipientMasked,
+        status: u.status,
+        linkedStatusChange: u.linkedStatusChange,
+        createdAt: u.createdAt,
+        renderedHtml: u.renderedHtml,
+      }));
+
+    const automatic = Array.from(emailLog.values())
+      .filter((l) => l.orderId === req.params.id && !l.template.startsWith('manual_'))
+      .map((l) => ({
+        id: l.id,
+        source: 'automatic' as const,
+        actor: 'Automatic',
+        type: l.template,
+        subject: l.subject,
+        recipientMasked: l.recipientMasked,
+        status: l.status,
+        linkedStatusChange: null,
+        createdAt: l.createdAt,
+        renderedHtml: null,
+      }));
+
+    const timeline = [...manual, ...automatic].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+    res.json({ timeline });
   });
 
   app.post('/api/webhooks/resend', (req, res) => {
