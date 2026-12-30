@@ -4058,7 +4058,7 @@ ${itemsXml}
     }
 
     const basePath = req.path === '/' ? '/shop' : req.path;
-    const paginated = paginate(filtered.map(toProductCard), pageNum, 28, basePath, queryRecord);
+    const paginated = paginate(filtered.map(toProductCard), pageNum, 30, basePath, queryRecord);
 
     const visibleCatIds = new Set(products.map((p) => p.category_id).filter(Boolean));
     const visibleBrandIds = new Set(products.map((p) => p.brand_id).filter(Boolean));
