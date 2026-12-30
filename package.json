@@ -14,7 +14,11 @@
     "links:check": "node scripts/build-link-plan.mjs --check",
     "questions:build": "node scripts/build-question-plan.mjs",
     "quickanswers:build": "node scripts/build-quick-answers.mjs",
-    "quickanswers:check": "node scripts/build-quick-answers.mjs --check"
+    "quickanswers:check": "node scripts/build-quick-answers.mjs --check",
+    "blog:plan": "node scripts/auto-blog.mjs plan",
+    "blog:generate": "node scripts/auto-blog.mjs generate",
+    "blog:check": "node scripts/auto-blog.mjs check",
+    "blog:unpublish": "node scripts/auto-blog.mjs unpublish"
   },
   "dependencies": {
     "@firebase/eslint-plugin-security-rules": "^0.0.2",

@@ -1438,6 +1438,32 @@ Object.entries(rawScraped).forEach(([key, entry], idx) => {
   }
 });
 
+// Merge auto-published articles from seo/auto-blog-posts.json
+const autoBlogPostsPath = path.join(__dirname, 'seo/auto-blog-posts.json');
+const loadedAutoBlogPosts = readJsonSafe<Array<Partial<BlogPostRecord> & { slug?: string }>>(autoBlogPostsPath, []);
+for (const ap of loadedAutoBlogPosts) {
+  const slug = String(ap.slug || '').trim();
+  if (!slug || blogBySlug.has(slug)) continue;
+  const dateIso = ap.published_at_iso || new Date().toISOString();
+  const post: BlogPostRecord = {
+    id: ap.id || `auto-${slug}`,
+    slug,
+    title: ap.title || slug,
+    excerpt: ap.excerpt || '',
+    content: ap.content || '',
+    featured_image_url: ap.featured_image_url || '/assets/editorial/lab-quality.jpg',
+    published_at:
+      ap.published_at ||
+      new Date(dateIso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
+    published_at_iso: dateIso,
+    reading_time: ap.reading_time || '5 min read',
+    word_count: ap.word_count || 1000,
+    author: ap.author || 'Supreme Editorial Team',
+  };
+  blogPosts.unshift(post);
+  blogBySlug.set(slug, post);
+}
+
 // Populate all built-in EU policy pages so zero placeholder pages exist
 Object.entries(BUILTIN_EU_PAGES).forEach(([slug, pageData], idx) => {
   contentPages.set(slug, {
@@ -3450,6 +3476,50 @@ function resolveLinkMeshForPath(cleanPath: string) {
         { src: '/assets/branding/favicon.png', sizes: '192x192', type: 'image/png' },
         { src: '/assets/branding/favicon.png', sizes: '512x512', type: 'image/png' },
       ],
+    });
+  });
+
+  app.get('/rss.xml', (_req, res) => {
+    const itemsXml = blogPosts
+      .slice(0, 50)
+      .map((post) => {
+        const link = `${STORE_DOMAIN}/blog/${post.slug}`;
+        const pubDate = new Date(post.published_at_iso || Date.now()).toUTCString();
+        return `    <item>
+      <title>${escapeXml(post.title)}</title>
+      <link>${escapeXml(link)}</link>
+      <guid isPermaLink="true">${escapeXml(link)}</guid>
+      <pubDate>${escapeXml(pubDate)}</pubDate>
+      <description>${escapeXml(post.excerpt || post.title)}</description>
+    </item>`;
+      })
+      .join('\n');
+
+    const rss = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Supreme Steroids EU — Guides &amp; Reference Articles</title>
+    <link>${STORE_DOMAIN}/blog</link>
+    <atom:link href="${STORE_DOMAIN}/rss.xml" rel="self" type="application/rss+xml" />
+    <description>European catalogue guides, batch verification standards, and educational reference articles from Supreme Steroids EU.</description>
+    <language>en-eu</language>
+${itemsXml}
+  </channel>
+</rss>\n`;
+
+    res.set('Cache-Control', 'public, max-age=1800').type('application/rss+xml; charset=utf-8').send(rss);
+  });
+
+  app.get('/api/admin/blog-calendar', async (req, res) => {
+    const authCheck = await verifyAdminBearerToken(req);
+    if (!authCheck.ok) {
+      res.status(authCheck.status).json({ error: authCheck.error });
+      return;
+    }
+    res.set('X-Robots-Tag', 'noindex, nofollow').json({
+      config: readJsonSafe(path.join(__dirname, 'seo/blog.config.json'), {}),
+      calendar: readJsonSafe(path.join(__dirname, 'seo/content-calendar.json'), { entries: [] }),
+      publishedAutoPosts: readJsonSafe(autoBlogPostsPath, []).length,
     });
   });
 

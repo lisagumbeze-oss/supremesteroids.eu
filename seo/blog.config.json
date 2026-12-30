@@ -1,0 +1,22 @@
+{
+  "enabled": true,
+  "postsPerWeek": 3,
+  "publishDays": ["Monday", "Wednesday", "Friday"],
+  "publishTime": "09:00",
+  "timezone": "Europe/Amsterdam",
+  "generateLeadDays": 0,
+  "requireApproval": false,
+  "minWords": 900,
+  "maxWords": 2000,
+  "languages": ["en"],
+  "author": {
+    "name": "Supreme Editorial Team",
+    "role": "European Catalogue & Quality Research"
+  },
+  "llmProvider": "gemini",
+  "llmModel": "gemini-2.5-flash",
+  "imageProvider": "fallback-editorial",
+  "maxPostsPerRun": 1,
+  "weeklyTokenCap": 120000,
+  "discloseAiAssisted": false
+}

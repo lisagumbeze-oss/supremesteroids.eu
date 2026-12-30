@@ -1,0 +1,59 @@
+name: Auto Blog Engine (3x Weekly EU Publishing)
+
+on:
+  schedule:
+    # Monday, Wednesday, Friday at 08:00 UTC (09:00 CET Europe/Amsterdam)
+    - cron: '0 8 * * 1,3,5'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run only (do not commit or publish)'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: write
+
+jobs:
+  publish-blog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Refresh 12-week topic plan & run quality-gate self-test
+        run: |
+          node scripts/auto-blog.mjs plan
+          node scripts/auto-blog.mjs check
+
+      - name: Generate & publish scheduled post (if due & enabled)
+        env:
+          BLOG_AUTOMATION_ENABLED: ${{ secrets.BLOG_AUTOMATION_ENABLED }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            node scripts/auto-blog.mjs generate --dry-run
+          else
+            node scripts/auto-blog.mjs generate
+            node scripts/build-quick-answers.mjs
+            node scripts/build-link-plan.mjs
+          fi
+
+      - name: Commit & push published post and updated calendar
+        if: github.event.inputs.dry_run != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add seo/auto-blog-posts.json seo/topic-queue.json seo/content-calendar.json seo/keyword-changes.log seo/quick-answer-manifest.json seo/quick-answer-manifest.csv seo/link-plan.json CONTENT_CALENDAR.md || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(auto-blog): publish scheduled EU article and refresh SEO manifests"
+            git push
+          else
+            echo "No new post published in this run."
+          fi
