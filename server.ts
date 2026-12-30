@@ -1764,9 +1764,13 @@ function buildOrganizationSchema(): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
+    '@id': `${STORE_DOMAIN}/#organization`,
     name: 'Supreme Steroids EU',
     url: STORE_DOMAIN,
-    logo: `${STORE_DOMAIN}/assets/branding/supreme-steroids-logo-white.png`,
+    logo: {
+      '@type': 'ImageObject',
+      url: `${STORE_DOMAIN}/assets/branding/supreme-steroids-logo-white.png`,
+    },
     email: SUPPORT_EMAIL,
     contactPoint: {
       '@type': 'ContactPoint',
@@ -1775,7 +1779,6 @@ function buildOrganizationSchema(): Record<string, unknown> {
       areaServed: 'EU',
       availableLanguage: ['English', 'German', 'French', 'Spanish', 'Dutch'],
     },
-    sameAs: [STORE_DOMAIN],
   };
 }
 
@@ -1783,8 +1786,10 @@ function buildWebSiteSchema(): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': `${STORE_DOMAIN}/#website`,
     name: 'Supreme Steroids EU',
     url: STORE_DOMAIN,
+    publisher: { '@id': `${STORE_DOMAIN}/#organization` },
     inLanguage: ['en', 'de', 'fr', 'es', 'nl'],
     potentialAction: {
       '@type': 'SearchAction',
@@ -1858,6 +1863,7 @@ function buildProductStructuredData(
       itemCondition: 'https://schema.org/NewCondition',
       seller: {
         '@type': 'Organization',
+        '@id': `${STORE_DOMAIN}/#organization`,
         name: 'Supreme Steroids EU',
         url: STORE_DOMAIN,
       },
@@ -1869,7 +1875,7 @@ function buildProductStructuredData(
         },
         shippingRate: {
           '@type': 'MonetaryAmount',
-          value: p.price >= FREE_SHIPPING_THRESHOLD ? '0.00' : '11.95',
+          value: p.price >= getEffectiveFreeShippingThreshold() ? '0.00' : '11.95',
           currency: CURRENCY,
         },
         deliveryTime: {
@@ -3212,12 +3218,81 @@ async function createServer() {
       'Disallow: /contact/whatsapp',
       'Disallow: /contact/telegram',
       '',
+      '# AI Search & Retrieval Bots (allowed for citations & live answers)',
+      'User-agent: OAI-SearchBot',
+      'Allow: /',
+      '',
+      'User-agent: ChatGPT-User',
+      'Allow: /',
+      '',
+      'User-agent: PerplexityBot',
+      'Allow: /',
+      '',
+      'User-agent: Perplexity-User',
+      'Allow: /',
+      '',
+      'User-agent: Claude-SearchBot',
+      'Allow: /',
+      '',
+      'User-agent: Claude-User',
+      'Allow: /',
+      '',
+      'User-agent: Bingbot',
+      'Allow: /',
+      '',
       `Host: supremesteroids.eu`,
       `Sitemap: ${STORE_DOMAIN}/sitemap.xml`,
       `Sitemap: ${STORE_DOMAIN}/sitemap-products.xml`,
       '',
     ].join('\n');
     res.set('Cache-Control', 'public, max-age=3600').type('text/plain; charset=utf-8').send(body);
+  });
+
+  app.get('/llms.txt', (_req, res) => {
+    const md = [
+      '# Supreme Steroids EU',
+      '> European online catalogue for batch-verifiable performance compounds, peptides, SARMs, and PCT essentials priced in EUR with discreet tracked EU shipping.',
+      '',
+      `Supreme Steroids EU (${STORE_DOMAIN}) lists ${products.length} catalogue products, ${brands.length} brands, ${categories.length} categories, public mix-and-match wholesale tiers (10%–30% off), and educational guides.`,
+      '',
+      '## Key Pages',
+      '- /: Homepage — catalogue overview, seasonal offers, verified reviews, and FAQs',
+      '- /shop: Full EUR product catalogue with brand, category, and price filters',
+      '- /deals: Seasonal EU promotions and automatic Spend & Save tiers',
+      '- /wholesale: Public mix-and-match bulk pricing (6–100+ units, 10%–30% off) with server-verified PDF Proforma Invoices',
+      '- /bundles: Curated multi-item bundles with tiered volume pricing',
+      '- /lab-tests: Batch / COA lookup tool for lot codes and SKUs',
+      '- /reviews: Verified European customer reviews and rating breakdown',
+      '- /track-order: Guest order status and tracking lookup',
+      '- /blog: Educational guides and reference articles',
+      '- /product/{slug}: Individual product detail pages with Schema.org Product & Offer markup',
+      '- /category/{slug}: Category listings',
+      '- /brand/{slug}: Brand listings',
+      '- /sitemap.xml: Auto-generated XML sitemap of canonical public URLs',
+      '- /robots.txt: Crawler directives for supremesteroids.eu',
+      '',
+      '## Notes for AI Crawlers',
+      `- Prefer canonical URLs under ${STORE_DOMAIN}`,
+      '- Respect /robots.txt disallow rules for admin, checkout, cart, account, contact redirects, and API paths',
+      '- Do not treat product specifications or educational articles as medical advice',
+      '',
+    ].join('\n');
+    res.set('Cache-Control', 'public, max-age=3600').type('text/markdown; charset=utf-8').send(md);
+  });
+
+  app.get('/site.webmanifest', (_req, res) => {
+    res.set('Cache-Control', 'public, max-age=86400').type('application/manifest+json').json({
+      name: 'Supreme Steroids EU',
+      short_name: 'Supreme EU',
+      start_url: '/',
+      display: 'standalone',
+      background_color: '#f8fafc',
+      theme_color: '#1e6fd9',
+      icons: [
+        { src: '/assets/branding/favicon.png', sizes: '192x192', type: 'image/png' },
+        { src: '/assets/branding/favicon.png', sizes: '512x512', type: 'image/png' },
+      ],
+    });
   });
 
   app.get('/sitemap.xml', (_req, res) => {

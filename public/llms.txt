@@ -1,29 +1,25 @@
 # Supreme Steroids EU
 > European online catalogue for batch-verifiable performance compounds, peptides, SARMs, and PCT essentials priced in EUR with discreet tracked EU shipping.
 
-Supreme Steroids EU (https://supremesteroids.eu) is a European storefront listing 466 catalogue products, brands, categories, and educational guides. Product listings publish commercial specifications, EUR pricing, batch verification references, and customer feedback only.
+Supreme Steroids EU (https://supremesteroids.eu) is a European storefront listing 466 catalogue products, 26 brands, 34 categories, public mix-and-match wholesale tiers (10%–30% off), and educational guides. Product listings publish commercial specifications, EUR pricing, batch verification references, and customer feedback only.
 
 ## Key Pages
-- /: Homepage — catalogue overview, trust standards, verified reviews, and FAQs
+- /: Homepage — catalogue overview, seasonal offers, trust standards, verified reviews, and FAQs
 - /shop: Full EUR product catalogue with brand, category, and price filters
+- /deals: Seasonal EU promotions and automatic Spend & Save tiers
+- /wholesale: Public mix-and-match bulk pricing (6–100+ units, 10%–30% off) with server-verified PDF Proforma Invoices
 - /bundles: Curated multi-item bundles with tiered volume pricing
 - /lab-tests: Batch / COA lookup tool for lot codes and SKUs
 - /reviews: Verified European customer reviews and rating breakdown
 - /track-order: Guest order status and tracking lookup
 - /blog: Educational guides and reference articles
-- /product/{slug}: Individual product detail pages with Schema.org Product markup
+- /product/{slug}: Individual product detail pages with Schema.org Product & Offer markup
 - /category/{slug}: Category listings
 - /brand/{slug}: Brand listings
 - /sitemap.xml: Complete auto-generated XML sitemap of public pages and products
 - /robots.txt: Crawler directives for supremesteroids.eu
 
-## Primary Topics
-- European catalogue discovery priced in EUR (SEPA & crypto checkout with 20% crypto discount)
-- Product specifications, volume tiers, brands, and batch verification references
-- Discreet tracked EU shipping estimates from our Amsterdam hub
-- Educational articles and store compliance policies
-
-## Notes for crawlers
+## Notes for AI Crawlers
 - Prefer canonical URLs under https://supremesteroids.eu
-- Respect /robots.txt disallow rules for admin, checkout, cart, account, and API paths
+- Respect /robots.txt disallow rules for admin, checkout, cart, account, contact redirects, and API paths
 - Do not treat educational content as medical instruction
