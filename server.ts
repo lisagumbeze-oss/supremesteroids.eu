@@ -5355,8 +5355,9 @@ ${itemsXml}
       res.status(422).json({ message: 'Product unavailable.' });
       return;
     }
-    const lineTotal = Number(prod.price) * qty;
-    if (lineTotal < MINIMUM_ORDER_AMOUNT) {
+    const unitEur = Number(prod.pricing?.effective_price ?? prod.pricing?.base_price ?? 0);
+    const lineTotal = unitEur * qty;
+    if (unitEur > 0 && lineTotal < MINIMUM_ORDER_AMOUNT) {
       const remaining = Math.max(0, Math.round((MINIMUM_ORDER_AMOUNT - lineTotal) * 100) / 100);
       const existing = session.cart.find((c) => c.product_id === productId && !c.variant_id);
       if (existing) existing.quantity += qty;
@@ -6206,7 +6207,10 @@ ${itemsXml}
       res.redirect(303, '/shop');
       return;
     }
-    const subtotalNum = Number(preview.items_subtotal);
+    const subtotalNum = Math.max(
+      Number(preview.base_items_subtotal ?? 0),
+      Number(preview.items_subtotal ?? 0),
+    );
     if (subtotalNum < MINIMUM_ORDER_AMOUNT) {
       const remaining = Math.max(0, Math.round((MINIMUM_ORDER_AMOUNT - subtotalNum) * 100) / 100);
       session.flash = {
@@ -6236,8 +6240,12 @@ ${itemsXml}
     const session = getSession(req, res);
     const user = getCurrentUser(session);
     const { preview: detailsPreview } = buildCheckoutPreview(session);
-    if (Number(detailsPreview.items_subtotal) < MINIMUM_ORDER_AMOUNT) {
-      const remaining = Math.max(0, Math.round((MINIMUM_ORDER_AMOUNT - Number(detailsPreview.items_subtotal)) * 100) / 100);
+    const detailsQualifying = Math.max(
+      Number(detailsPreview.base_items_subtotal ?? 0),
+      Number(detailsPreview.items_subtotal ?? 0),
+    );
+    if (detailsQualifying < MINIMUM_ORDER_AMOUNT) {
+      const remaining = Math.max(0, Math.round((MINIMUM_ORDER_AMOUNT - detailsQualifying) * 100) / 100);
       session.flash = {
         warning: `Minimum order amount is €${money(MINIMUM_ORDER_AMOUNT)}. Please add €${money(remaining)} more to your basket to proceed to checkout.`,
       };
@@ -6284,8 +6292,12 @@ ${itemsXml}
       res.redirect(303, '/shop');
       return;
     }
-    if (Number(preview.items_subtotal) < MINIMUM_ORDER_AMOUNT) {
-      const remaining = Math.max(0, Math.round((MINIMUM_ORDER_AMOUNT - Number(preview.items_subtotal)) * 100) / 100);
+    const deliveryQualifying = Math.max(
+      Number(preview.base_items_subtotal ?? 0),
+      Number(preview.items_subtotal ?? 0),
+    );
+    if (deliveryQualifying < MINIMUM_ORDER_AMOUNT) {
+      const remaining = Math.max(0, Math.round((MINIMUM_ORDER_AMOUNT - deliveryQualifying) * 100) / 100);
       session.flash = {
         warning: `Minimum order amount is €${money(MINIMUM_ORDER_AMOUNT)}. Please add €${money(remaining)} more to your basket to proceed to checkout.`,
       };
@@ -6324,8 +6336,9 @@ ${itemsXml}
     }
     const baseGrandTotal = initial.baseGrandTotal;
     const subtotalNum = Number(initial.preview.items_subtotal);
-    if (subtotalNum < MINIMUM_ORDER_AMOUNT) {
-      const remaining = Math.max(0, Math.round((MINIMUM_ORDER_AMOUNT - subtotalNum) * 100) / 100);
+    const paymentQualifying = Math.max(Number(initial.preview.base_items_subtotal ?? 0), subtotalNum);
+    if (paymentQualifying < MINIMUM_ORDER_AMOUNT) {
+      const remaining = Math.max(0, Math.round((MINIMUM_ORDER_AMOUNT - paymentQualifying) * 100) / 100);
       session.flash = {
         warning: `Minimum order amount is €${money(MINIMUM_ORDER_AMOUNT)}. Please add €${money(remaining)} more to your basket to proceed to checkout.`,
       };
@@ -6438,7 +6451,10 @@ ${itemsXml}
       res.redirect(303, '/shop');
       return;
     }
-    const baseSubtotal = Number(baseCheck.preview.items_subtotal);
+    const baseSubtotal = Math.max(
+      Number(baseCheck.preview.base_items_subtotal ?? 0),
+      Number(baseCheck.preview.items_subtotal ?? 0),
+    );
     if (baseSubtotal < MINIMUM_ORDER_AMOUNT) {
       const remaining = Math.max(0, Math.round((MINIMUM_ORDER_AMOUNT - baseSubtotal) * 100) / 100);
       session.flash = {

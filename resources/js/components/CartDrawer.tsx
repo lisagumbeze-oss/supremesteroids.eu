@@ -304,6 +304,11 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
 
           {(cart?.items?.length ?? 0) > 0 ? (() => {
             const subtotalNum = Number(cart.totals.subtotal_amount ?? 0);
+            const qualifyingSubtotal = Math.max(
+              Number((cart.totals as { base_subtotal_amount?: string | number }).base_subtotal_amount ?? 0),
+              subtotalNum,
+            );
+            const belowMinimum = qualifyingSubtotal < 100;
             const activeCoin = getCryptoCoinMeta(selectedCoin);
             const { discountedSubtotal } = calculateCryptoDiscount(subtotalNum);
             return (
@@ -341,10 +346,10 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                   </span>
                 </div>
               )}
-              {subtotalNum < 100 ? (
+              {belowMinimum ? (
                 <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900">
                   Minimum order is <strong>{formatMoney(100, currency)}</strong> — add{' '}
-                  <strong className="font-mono">{formatMoney(Math.max(0, 100 - subtotalNum), currency)}</strong> more to checkout.
+                  <strong className="font-mono">{formatMoney(Math.max(0, 100 - qualifyingSubtotal), currency)}</strong> more to checkout.
                 </div>
               ) : null}
               {checkoutError ? (
@@ -352,7 +357,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
               ) : null}
               <button
                 type="button"
-                disabled={!canCheckout || subtotalNum < 100 || checkingOut}
+                disabled={!canCheckout || belowMinimum || checkingOut}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 via-blue-500 to-blue-700 px-4 py-3 text-sm font-bold uppercase tracking-wide text-white transition-colors disabled:cursor-not-allowed disabled:opacity-60"
                 onClick={() => {
                   if (checkingOut) {

@@ -21,6 +21,11 @@ export default function CartIndex({ cart: initialCart }: { cart: CartPayload }) 
   const [selectedCoin, setSelectedCoin] = useCryptoPreference();
   const currency = cart.totals?.currency ?? 'EUR';
   const subtotalNum = Number(cart.totals?.subtotal_amount ?? 0);
+  const qualifyingSubtotal = Math.max(
+    Number((cart.totals as { base_subtotal_amount?: string | number } | undefined)?.base_subtotal_amount ?? 0),
+    subtotalNum,
+  );
+  const belowMinimum = qualifyingSubtotal < 100;
   const activeCoin = getCryptoCoinMeta(selectedCoin);
   const { discountedSubtotal } = calculateCryptoDiscount(subtotalNum);
   const eligibility = cart.shipping_eligibility;
@@ -108,15 +113,15 @@ export default function CartIndex({ cart: initialCart }: { cart: CartPayload }) 
           </p>
         </div>
       </div>
-      {subtotalNum > 0 && subtotalNum < 100 ? (
+      {qualifyingSubtotal > 0 && belowMinimum ? (
         <div className="mt-4 max-w-xl rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           Minimum order amount is <strong>{formatMoney(100, currency)}</strong>. Please add{' '}
-          <strong className="font-mono">{formatMoney(Math.max(0, 100 - subtotalNum), currency)}</strong> more to your basket to continue to checkout.
+          <strong className="font-mono">{formatMoney(Math.max(0, 100 - qualifyingSubtotal), currency)}</strong> more to your basket to continue to checkout.
         </div>
       ) : null}
       <Button
         className="mt-4"
-        disabled={!canCheckout || subtotalNum < 100 || syncing || checkingOut || pending !== null}
+        disabled={!canCheckout || belowMinimum || syncing || checkingOut || pending !== null}
         isLoading={syncing || checkingOut}
         onClick={() => {
           if (checkingOut || syncing) {
