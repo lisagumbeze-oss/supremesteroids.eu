@@ -115,12 +115,6 @@ export function Header({ cartCount, wishlistCount = 0, onOpenCart, compact = fal
             <Link href="/blog" prefetch="hover" cacheFor="2m" className={navLinkClass}>
               {t('nav.guides')}
             </Link>
-            <Link
-              href="/how-to-pay-with-crypto"
-              className={navLinkClass}
-            >
-              {t('nav.cryptoGuide')}
-            </Link>
           </nav>
         )}
 
