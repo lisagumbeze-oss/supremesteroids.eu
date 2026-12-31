@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { X } from 'lucide-react';
 import { useEffect, useId, useRef } from 'react';
 import { Portal } from '@/components/ui/Portal';
+import { useI18n } from '@/lib/i18n';
 import type { CatalogueNav } from '@/types';
 
 type Policy = { title: string; slug: string; url: string };
@@ -16,6 +17,7 @@ export function MobileDrawer({
   nav?: CatalogueNav;
 }) {
   const titleId = useId();
+  const { t } = useI18n();
   const panelRef = useRef<HTMLDivElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
   const policies = usePage<{ chrome?: { policies?: Policy[] } }>().props.chrome?.policies ?? [];
@@ -143,6 +145,13 @@ export function MobileDrawer({
             </Link>
             <Link href="/contact-us" className="block min-h-11 rounded-lg px-3 py-2 text-slate-900 transition-colors hover:bg-slate-50" onClick={onClose}>
               Contact Us
+            </Link>
+            <Link
+              href="/how-to-pay-with-crypto"
+              className="block min-h-11 rounded-lg px-3 py-2 font-medium text-emerald-700 transition-colors hover:bg-emerald-50"
+              onClick={onClose}
+            >
+              {t('footer.howToPayCrypto')}
             </Link>
             {policies.length > 0 ? (
               <details>

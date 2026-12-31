@@ -234,6 +234,7 @@ const EN_DICT = {
   'nav.categories': 'Categories',
   'nav.brands': 'Brands',
   'nav.guides': 'Guides',
+  'nav.cryptoGuide': 'Crypto −20%',
   'nav.search': 'Search catalogue',
   'nav.returnToBasket': 'Return to basket',
   'nav.secureCheckout': 'Secure EU checkout · EUR',
@@ -275,6 +276,7 @@ const EN_DICT = {
   'footer.colSupport': 'Customer Support',
   'footer.colGuides': 'Guides & Standards',
   'footer.colLegal': 'Legal & Policies',
+  'footer.howToPayCrypto': 'How to Pay with Crypto (20% Off)',
 
   // Cart drawer & page
   'cart.title': 'Your basket',
@@ -367,6 +369,7 @@ const EN_DICT = {
   'checkout.tax': 'Tax',
   'checkout.total': 'Total',
   'checkout.paymentRefNote': 'Use your order number as the payment reference unless the store provides another reference.',
+  'checkout.howToPayCryptoLink': 'New to crypto? Read our step-by-step guide (MoonPay, Bitcoin.com, Coinbase) →',
 } as const;
 
 export type TranslationKey = keyof typeof EN_DICT;
@@ -379,6 +382,7 @@ const DE_DICT: Dict = {
   'nav.categories': 'Kategorien',
   'nav.brands': 'Marken',
   'nav.guides': 'Ratgeber',
+  'nav.cryptoGuide': 'Krypto −20%',
   'nav.search': 'Katalog durchsuchen',
   'nav.returnToBasket': 'Zurück zum Warenkorb',
   'nav.secureCheckout': 'Sicherer EU-Checkout · EUR',
@@ -416,6 +420,7 @@ const DE_DICT: Dict = {
   'footer.colSupport': 'Kundenservice',
   'footer.colGuides': 'Ratgeber & Standards',
   'footer.colLegal': 'Rechtliches',
+  'footer.howToPayCrypto': 'Mit Krypto bezahlen (20 % Rabatt)',
 
   'cart.title': 'Ihr Warenkorb',
   'cart.empty': 'Ihr Warenkorb ist leer',
@@ -503,6 +508,7 @@ const DE_DICT: Dict = {
   'checkout.tax': 'Steuer',
   'checkout.total': 'Gesamtbetrag',
   'checkout.paymentRefNote': 'Verwenden Sie Ihre Bestellnummer als Verwendungszweck, sofern nichts anderes angegeben ist.',
+  'checkout.howToPayCryptoLink': 'Neu bei Krypto? Schritt-für-Schritt-Anleitung lesen (MoonPay, Bitcoin.com, Coinbase) →',
 };
 
 const FR_DICT: Dict = {
@@ -512,6 +518,7 @@ const FR_DICT: Dict = {
   'nav.categories': 'Catégories',
   'nav.brands': 'Marques',
   'nav.guides': 'Guides',
+  'nav.cryptoGuide': 'Crypto −20 %',
   'nav.search': 'Rechercher au catalogue',
   'nav.returnToBasket': 'Retour au panier',
   'nav.secureCheckout': 'Paiement sécurisé UE · EUR',
@@ -549,6 +556,7 @@ const FR_DICT: Dict = {
   'footer.colSupport': 'Service client',
   'footer.colGuides': 'Guides & Normes',
   'footer.colLegal': 'Mentions légales',
+  'footer.howToPayCrypto': 'Comment payer en crypto (−20 %)',
 
   'cart.title': 'Votre panier',
   'cart.empty': 'Votre panier est vide',
@@ -636,6 +644,7 @@ const FR_DICT: Dict = {
   'checkout.tax': 'TVA',
   'checkout.total': 'Total',
   'checkout.paymentRefNote': 'Indiquez votre numéro de commande comme référence de paiement.',
+  'checkout.howToPayCryptoLink': 'Nouveau en crypto ? Lire le guide étape par étape (MoonPay, Bitcoin.com, Coinbase) →',
 };
 
 const ES_DICT: Dict = {
@@ -645,6 +654,7 @@ const ES_DICT: Dict = {
   'nav.categories': 'Categorías',
   'nav.brands': 'Marcas',
   'nav.guides': 'Guías',
+  'nav.cryptoGuide': 'Cripto −20%',
   'nav.search': 'Buscar en el catálogo',
   'nav.returnToBasket': 'Volver a la cesta',
   'nav.secureCheckout': 'Pago seguro UE · EUR',
@@ -682,6 +692,7 @@ const ES_DICT: Dict = {
   'footer.colSupport': 'Atención al cliente',
   'footer.colGuides': 'Guías y Normas',
   'footer.colLegal': 'Legal',
+  'footer.howToPayCrypto': 'Cómo pagar con cripto (20 % dto.)',
 
   'cart.title': 'Tu cesta',
   'cart.empty': 'Tu cesta está vacía',
@@ -769,6 +780,7 @@ const ES_DICT: Dict = {
   'checkout.tax': 'Impuestos',
   'checkout.total': 'Total',
   'checkout.paymentRefNote': 'Usa tu número de pedido como referencia de pago salvo que se indique otra.',
+  'checkout.howToPayCryptoLink': '¿Nuevo en cripto? Lee nuestra guía paso a paso (MoonPay, Bitcoin.com, Coinbase) →',
 };
 
 const NL_DICT: Dict = {
@@ -778,6 +790,7 @@ const NL_DICT: Dict = {
   'nav.categories': 'Categorieën',
   'nav.brands': 'Merken',
   'nav.guides': 'Gidsen',
+  'nav.cryptoGuide': 'Crypto −20%',
   'nav.search': 'Zoek in catalogus',
   'nav.returnToBasket': 'Terug naar winkelmand',
   'nav.secureCheckout': 'Veilige EU-checkout · EUR',
@@ -815,6 +828,7 @@ const NL_DICT: Dict = {
   'footer.colSupport': 'Klantenservice',
   'footer.colGuides': 'Gidsen & Normen',
   'footer.colLegal': 'Juridisch',
+  'footer.howToPayCrypto': 'Betalen met crypto (20% korting)',
 
   'cart.title': 'Uw winkelmand',
   'cart.empty': 'Uw winkelmand is leeg',
@@ -902,6 +916,7 @@ const NL_DICT: Dict = {
   'checkout.tax': 'BTW',
   'checkout.total': 'Totaal',
   'checkout.paymentRefNote': 'Gebruik uw bestelnummer als betalingskenmerk tenzij anders vermeld.',
+  'checkout.howToPayCryptoLink': 'Nieuw met crypto? Lees ons stappenplan (MoonPay, Bitcoin.com, Coinbase) →',
 };
 
 const DICTS: Record<LocaleCode, Dict> = {

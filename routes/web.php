@@ -120,6 +120,17 @@ use App\Http\Controllers\Customer\BlogController;
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
 
+Route::get('/how-to-pay-with-crypto', function () {
+    return Inertia::render('Content/HowToPayCrypto', [
+        'support_email' => config('store.support_email', 'info@supremesteroids.eu'),
+        'seo' => [
+            'title' => 'How to Buy & Pay with Crypto (Save 20%) | Supreme Steroids EU',
+            'description' => 'Step-by-step guide to buying and paying with Bitcoin (BTC), Ethereum (ETH), or Tether USDT (TRC-20) on Supreme Steroids EU using MoonPay, buy.bitcoin.com, or Coinbase and saving 20% automatically.',
+            'canonical' => url('/how-to-pay-with-crypto'),
+        ],
+    ]);
+})->name('content.how-to-pay-crypto');
+
 Route::get('/{slug}', function (\Illuminate\Http\Request $request, string $slug) {
     // If it's a blog post accessed at root URL (as per reference site structure), redirect/forward to /blog/{slug}
     if (\App\Models\BlogPost::where('slug', $slug)->where('is_published', true)->exists()) {

@@ -90,6 +90,7 @@ export function Footer() {
               <li><Link href="/delivery-info" prefetch="hover" cacheFor="2m" className="hover:text-brand">EU Delivery &amp; Shipping</Link></li>
               <li><Link href="/returns-refunds" prefetch="hover" cacheFor="2m" className="hover:text-brand">Returns &amp; Refunds</Link></li>
               <li><Link href="/payment-methods" prefetch="hover" cacheFor="2m" className="hover:text-brand">Payment Methods</Link></li>
+              <li><Link href="/how-to-pay-with-crypto" className="font-semibold text-emerald-700 hover:underline">{t('footer.howToPayCrypto')}</Link></li>
               <li><Link href="/faq" prefetch="hover" cacheFor="2m" className="hover:text-brand">FAQ</Link></li>
             </ul>
           </div>

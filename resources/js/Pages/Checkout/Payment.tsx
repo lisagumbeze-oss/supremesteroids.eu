@@ -245,6 +245,17 @@ export default function CheckoutPayment({
             disabled={updatingMethod || submitting}
           />
 
+          <p className="text-xs">
+            <a
+              href="/how-to-pay-with-crypto"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-brand hover:underline"
+            >
+              {t('checkout.howToPayCryptoLink')}
+            </a>
+          </p>
+
           <PaymentInstructions
             method={method}
             bank={paymentInstructions?.bank_transfer}

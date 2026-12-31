@@ -22,6 +22,7 @@ class SitemapController extends Controller
         $urls[] = $this->entry(route('home'), now(), 'daily', '1.0');
         $urls[] = $this->entry(route('shop.index'), now(), 'daily', '0.9');
         $urls[] = $this->entry(route('blog.index'), now(), 'weekly', '0.7');
+        $urls[] = $this->entry(route('content.how-to-pay-crypto'), now(), 'monthly', '0.7');
 
         Product::query()
             ->purchasable()

@@ -3155,6 +3155,8 @@ function resolveLinkMeshForPath(cleanPath: string) {
       }
     } else if (ctx === 'wholesale') {
       message = `Hello ${STORE_NAME} EU, I'm interested in wholesale / bulk EU pricing (${STORE_DOMAIN}/wholesale).`;
+    } else if (ctx === 'crypto') {
+      message = `Hello ${STORE_NAME} EU, I need help with a crypto payment or want to share my completed payment screenshot (${STORE_DOMAIN}/how-to-pay-with-crypto).`;
     }
 
     const encoded = encodeURIComponent(message.slice(0, 900));
@@ -3830,6 +3832,7 @@ ${itemsXml}
       { loc: `${STORE_DOMAIN}/reviews`, lastmod: today, changefreq: 'daily', priority: '0.8' },
       { loc: `${STORE_DOMAIN}/lab-tests`, lastmod: today, changefreq: 'weekly', priority: '0.8' },
       { loc: `${STORE_DOMAIN}/blog`, lastmod: today, changefreq: 'weekly', priority: '0.8' },
+      { loc: `${STORE_DOMAIN}/how-to-pay-with-crypto`, lastmod: today, changefreq: 'monthly', priority: '0.7' },
       { loc: `${STORE_DOMAIN}/track-order`, lastmod: today, changefreq: 'monthly', priority: '0.4' },
     ];
 
@@ -5707,6 +5710,20 @@ ${itemsXml}
     }
     return null;
   };
+
+  app.get('/how-to-pay-with-crypto', async (req, res) => {
+    await renderInertia(req, res, 'Content/HowToPayCrypto', {
+      support_email: SUPPORT_EMAIL,
+      answer_capsule:
+        'Pay with Bitcoin (BTC), Ethereum (ETH), or Tether USDT (TRC-20) on Supreme Steroids EU for an automatic 20% discount at checkout using MoonPay, buy.bitcoin.com, or Coinbase.',
+      seo: {
+        title: 'How to Buy & Pay with Crypto (Save 20%) | Supreme Steroids EU',
+        description:
+          'Step-by-step guide to buying and paying with Bitcoin (BTC), Ethereum (ETH), or Tether USDT (TRC-20) on Supreme Steroids EU using MoonPay, buy.bitcoin.com, or Coinbase and saving 20% automatically.',
+        canonical: `${STORE_DOMAIN}/how-to-pay-with-crypto`,
+      },
+    });
+  });
 
   app.get('/track-order', async (req, res) => {
     const initialOrderNumber = String(req.query.order ?? '').trim().slice(0, 40);

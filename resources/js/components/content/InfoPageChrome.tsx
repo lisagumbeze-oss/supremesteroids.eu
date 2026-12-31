@@ -18,6 +18,7 @@ const DEFAULT_LINKS: InfoNavLink[] = [
   { href: '/delivery-info', label: 'EU Shipping & Delivery', slug: 'delivery-info' },
   { href: '/returns-refunds', label: 'Returns & Refunds', slug: 'returns-refunds' },
   { href: '/payment-methods', label: 'Payment Methods', slug: 'payment-methods' },
+  { href: '/how-to-pay-with-crypto', label: 'How to Pay with Crypto (20% Off)' },
   { href: '/lab-tests', label: 'Lab Tests', slug: 'lab-tests' },
   { href: '/reviews', label: 'Customer Reviews', slug: 'reviews' },
   { href: '/faq', label: 'FAQ', slug: 'faq' },
