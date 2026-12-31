@@ -10,6 +10,13 @@
   },
   "iconStyle": "brand",
   "showPriceInMessage": true,
+  "messageTemplates": {
+    "product": {},
+    "cart": {},
+    "wholesale": {},
+    "general": {},
+    "order": {}
+  },
   "excludePages": [],
   "telegramClipboardFallback": false
 }

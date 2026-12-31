@@ -31,6 +31,8 @@ class RobotsController extends Controller
             'Disallow: /login',
             'Disallow: /register',
             'Disallow: /design-system',
+            'Disallow: /contact/whatsapp',
+            'Disallow: /contact/telegram',
             '',
             'User-agent: GPTBot',
             'Allow: /',

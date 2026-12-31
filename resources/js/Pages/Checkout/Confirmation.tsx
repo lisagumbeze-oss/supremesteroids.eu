@@ -2,6 +2,7 @@ import StorefrontLayout from '../../Layouts/StorefrontLayout';
 import { Link } from '@inertiajs/react';
 import { useEffect } from 'react';
 import { CheckoutProgress, type CheckoutStep } from '@/components/checkout/CheckoutProgress';
+import { ContactChannelButtons } from '@/components/ContactChannelIcons';
 import { OrderSummary } from '@/components/checkout/OrderSummary';
 import { PaymentInstructions } from '@/components/checkout/PaymentInstructions';
 import { PaymentProofForm } from '@/components/checkout/PaymentProofForm';
@@ -41,11 +42,13 @@ type Order = {
 
 export default function CheckoutConfirmation({
   order,
+  contact_order_token,
   paymentInstructions,
   checkout_step = 'confirmation',
   checkout_steps = [],
 }: {
   order: Order;
+  contact_order_token?: string;
   paymentInstructions?: {
     bank_transfer?: Record<string, string>;
     crypto?: { networks?: Array<{ code: string; label: string; address: string }>; reference_hint?: string };
@@ -182,7 +185,7 @@ export default function CheckoutConfirmation({
           paymentInstructions={paymentInstructions}
         />
 
-        <div className="mt-8 flex flex-wrap gap-3 print:hidden">
+        <div className="mt-8 flex flex-wrap items-center gap-3 print:hidden">
           <Link href={`/account/orders/${order.id}`}>
             <Button type="button" variant="gold">
               View order
@@ -201,6 +204,15 @@ export default function CheckoutConfirmation({
           <Button type="button" variant="ghost" onClick={() => window.print()}>
             Print summary
           </Button>
+          <div className="ml-auto inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-1.5">
+            <span className="text-xs font-medium text-slate-600">Questions about this order?</span>
+            <ContactChannelButtons
+              context="order"
+              orderToken={contact_order_token}
+              location="order"
+              size="sm"
+            />
+          </div>
         </div>
       </div>
     </StorefrontLayout>

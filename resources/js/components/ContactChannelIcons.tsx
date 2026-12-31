@@ -7,6 +7,29 @@ interface ContactChannelsShared {
   enabled?: boolean;
   whatsapp?: boolean;
   telegram?: boolean;
+  dock?: {
+    side?: 'left' | 'right';
+    backToTop?: boolean;
+    showAfterScrollPx?: number;
+  };
+  iconStyle?: 'brand' | 'mono' | 'themed';
+  excludePages?: string[];
+}
+
+export interface ProductSelectionState {
+  productId?: string;
+  variantId?: string;
+  quantity?: number;
+}
+
+export function emitProductSelection(selection: ProductSelectionState) {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent('ss:product-selection', { detail: selection }));
+}
+
+function isExcludedPath(currentPath: string, excludePages?: string[]): boolean {
+  if (!excludePages || excludePages.length === 0) return false;
+  return excludePages.some((prefix) => currentPath === prefix || currentPath.startsWith(`${prefix}/`));
 }
 
 function trackContactClick(channel: 'whatsapp' | 'telegram', location: string, productId?: string) {
@@ -24,15 +47,47 @@ function trackContactClick(channel: 'whatsapp' | 'telegram', location: string, p
 
 function buildRedirectUrl(
   channel: 'whatsapp' | 'telegram',
-  opts: { productId?: string; quantity?: number; context?: string; pagePath?: string },
+  opts: {
+    productId?: string;
+    variantId?: string;
+    quantity?: number;
+    context?: string;
+    pagePath?: string;
+    orderToken?: string;
+    wholesaleItems?: Array<{ id: string; quantity: number }>;
+    invoiceNumber?: string;
+  },
 ): string {
   const params = new URLSearchParams();
   if (opts.productId) params.set('p', opts.productId);
+  if (opts.variantId) params.set('v', opts.variantId);
   if (opts.quantity && opts.quantity > 1) params.set('q', String(opts.quantity));
   if (opts.context) params.set('ctx', opts.context);
+  if (opts.orderToken) params.set('t', opts.orderToken);
+  if (opts.invoiceNumber) params.set('inv', opts.invoiceNumber);
+  if (opts.wholesaleItems && opts.wholesaleItems.length > 0) {
+    const encoded = opts.wholesaleItems
+      .slice(0, 10)
+      .filter((i) => i.id && i.quantity > 0)
+      .map((i) => `${i.id}:${i.quantity}`)
+      .join(',');
+    if (encoded) params.set('items', encoded);
+  }
   if (opts.pagePath && !opts.productId) params.set('page', opts.pagePath);
   const qs = params.toString();
   return `/contact/${channel}${qs ? `?${qs}` : ''}`;
+}
+
+function channelStyleClasses(channel: 'whatsapp' | 'telegram', iconStyle: 'brand' | 'mono' | 'themed' = 'brand'): string {
+  if (iconStyle === 'mono') {
+    return 'bg-slate-800 text-white hover:bg-slate-900 focus-visible:ring-slate-700';
+  }
+  if (iconStyle === 'themed') {
+    return 'bg-brand text-white hover:bg-brand-dark focus-visible:ring-brand';
+  }
+  return channel === 'whatsapp'
+    ? 'bg-[#25D366] text-white hover:bg-[#1ebe5d] focus-visible:ring-[#25D366]'
+    : 'bg-[#229ED9] text-white hover:bg-[#1c8cc2] focus-visible:ring-[#229ED9]';
 }
 
 /**
@@ -58,45 +113,123 @@ export function ContactIconsSprite() {
 }
 
 /**
- * Icon-only WhatsApp + Telegram contact buttons (zero number/username in DOM).
+ * Icon-only (or contact-page text-labelled) WhatsApp + Telegram contact buttons.
+ * Zero phone number or username ever appears in DOM, attributes, or bundles.
  */
 export function ContactChannelButtons({
   productId,
   productName,
+  variantId,
   quantity,
+  orderToken,
+  wholesaleItems,
+  invoiceNumber,
   context,
   location,
   size = 'md',
+  labelStyle = 'icon',
   className = '',
 }: {
   productId?: string;
   productName?: string;
+  variantId?: string;
   quantity?: number;
-  context?: 'product' | 'cart' | 'wholesale' | 'general';
+  orderToken?: string;
+  wholesaleItems?: Array<{ id: string; quantity: number }>;
+  invoiceNumber?: string;
+  context?: 'product' | 'cart' | 'wholesale' | 'order' | 'general';
   location: string;
   size?: 'sm' | 'md';
+  labelStyle?: 'icon' | 'labeled';
   className?: string;
 }) {
   const page = usePage<{ contact_channels?: ContactChannelsShared }>();
   const channels = page.props.contact_channels;
-  if (channels?.enabled === false) return null;
+  const pagePath = (page.url || '/').split('?')[0];
+  if (channels?.enabled === false || isExcludedPath(pagePath, channels?.excludePages)) return null;
 
   const showWa = channels?.whatsapp !== false;
   const showTg = channels?.telegram !== false;
   if (!showWa && !showTg) return null;
 
-  const pagePath = (page.url || '/').split('?')[0];
-  const waHref = buildRedirectUrl('whatsapp', { productId, quantity, context, pagePath });
-  const tgHref = buildRedirectUrl('telegram', { productId, quantity, context, pagePath });
+  const iconStyle = channels?.iconStyle ?? 'brand';
+  const waHref = buildRedirectUrl('whatsapp', {
+    productId,
+    variantId,
+    quantity,
+    context,
+    pagePath,
+    orderToken,
+    wholesaleItems,
+    invoiceNumber,
+  });
+  const tgHref = buildRedirectUrl('telegram', {
+    productId,
+    variantId,
+    quantity,
+    context,
+    pagePath,
+    orderToken,
+    wholesaleItems,
+    invoiceNumber,
+  });
 
   const waLabel = productName ? `Chat on WhatsApp about ${productName}` : 'Chat on WhatsApp';
   const tgLabel = productName ? `Message us on Telegram about ${productName}` : 'Message us on Telegram';
 
-  const btnSize = size === 'sm' ? 'h-9 w-9' : 'h-11 w-11';
-  const iconSize = size === 'sm' ? 'h-4 w-4' : 'h-5 w-5';
+  if (labelStyle === 'labeled') {
+    return (
+      <div className={`inline-flex flex-wrap items-center gap-3 ${className}`}>
+        {showWa ? (
+          <a
+            href={waHref}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            aria-label={waLabel}
+            title={waLabel}
+            onClick={(e) => {
+              e.stopPropagation();
+              trackContactClick('whatsapp', location, productId);
+            }}
+            className={`motion-press inline-flex min-h-11 items-center gap-2.5 rounded-full px-5 py-2.5 text-sm font-semibold shadow-xs transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${channelStyleClasses('whatsapp', iconStyle)}`}
+          >
+            <svg className="h-5 w-5 shrink-0" aria-hidden="true">
+              <use href="#ss-icon-whatsapp" />
+            </svg>
+            <span>Chat on WhatsApp</span>
+          </a>
+        ) : null}
+
+        {showTg ? (
+          <a
+            href={tgHref}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            aria-label={tgLabel}
+            title={tgLabel}
+            onClick={(e) => {
+              e.stopPropagation();
+              trackContactClick('telegram', location, productId);
+            }}
+            className={`motion-press inline-flex min-h-11 items-center gap-2.5 rounded-full px-5 py-2.5 text-sm font-semibold shadow-xs transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${channelStyleClasses('telegram', iconStyle)}`}
+          >
+            <svg className="h-5 w-5 shrink-0" aria-hidden="true">
+              <use href="#ss-icon-telegram" />
+            </svg>
+            <span>Message on Telegram</span>
+          </a>
+        ) : null}
+      </div>
+    );
+  }
+
+  // On cards (size="sm"), keep 36px visual button inside a 44px minimum touch area.
+  const isSm = size === 'sm';
+  const visualSize = isSm ? 'h-9 w-9' : 'h-11 w-11';
+  const iconSize = isSm ? 'h-4 w-4' : 'h-5 w-5';
 
   return (
-    <div className={`inline-flex items-center gap-2 ${className}`}>
+    <div className={`inline-flex items-center ${isSm ? 'gap-0.5' : 'gap-2'} ${className}`}>
       {showWa ? (
         <a
           href={waHref}
@@ -108,11 +241,15 @@ export function ContactChannelButtons({
             e.stopPropagation();
             trackContactClick('whatsapp', location, productId);
           }}
-          className={`motion-press inline-flex ${btnSize} items-center justify-center rounded-full bg-[#25D366] text-white shadow-xs transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[#1ebe5d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2`}
+          className="group inline-flex min-h-11 min-w-11 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-1"
         >
-          <svg className={iconSize} aria-hidden="true">
-            <use href="#ss-icon-whatsapp" />
-          </svg>
+          <span
+            className={`motion-press inline-flex ${visualSize} items-center justify-center rounded-full shadow-xs transition-transform duration-150 group-hover:-translate-y-0.5 ${channelStyleClasses('whatsapp', iconStyle)}`}
+          >
+            <svg className={iconSize} aria-hidden="true">
+              <use href="#ss-icon-whatsapp" />
+            </svg>
+          </span>
         </a>
       ) : null}
 
@@ -127,11 +264,15 @@ export function ContactChannelButtons({
             e.stopPropagation();
             trackContactClick('telegram', location, productId);
           }}
-          className={`motion-press inline-flex ${btnSize} items-center justify-center rounded-full bg-[#229ED9] text-white shadow-xs transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[#1c8cc2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#229ED9] focus-visible:ring-offset-2`}
+          className="group inline-flex min-h-11 min-w-11 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#229ED9] focus-visible:ring-offset-1"
         >
-          <svg className={iconSize} aria-hidden="true">
-            <use href="#ss-icon-telegram" />
-          </svg>
+          <span
+            className={`motion-press inline-flex ${visualSize} items-center justify-center rounded-full shadow-xs transition-transform duration-150 group-hover:-translate-y-0.5 ${channelStyleClasses('telegram', iconStyle)}`}
+          >
+            <svg className={iconSize} aria-hidden="true">
+              <use href="#ss-icon-telegram" />
+            </svg>
+          </span>
         </a>
       ) : null}
     </div>
@@ -140,30 +281,58 @@ export function ContactChannelButtons({
 
 /**
  * Left-side floating dock: WhatsApp + Telegram + consolidated Back-to-Top button.
- * Uses IntersectionObserver sentinel (no scroll event listener).
+ * Uses IntersectionObserver sentinel (no scroll event listener), honors --floating-bottom-offset,
+ * hides behind modals/drawers/mobile menus, and stays synced with live product variant/quantity.
  */
 export function FloatingContactDock() {
   const page = usePage<{
     contact_channels?: ContactChannelsShared;
     product?: { id?: string; name?: string };
+    contact_order_token?: string;
   }>();
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [overlayOpen, setOverlayOpen] = useState(false);
+  const [liveSelection, setLiveSelection] = useState<ProductSelectionState>({});
 
   const channels = page.props.contact_channels;
-  const showWa = channels?.enabled !== false && channels?.whatsapp !== false;
-  const showTg = channels?.enabled !== false && channels?.telegram !== false;
-
   const currentPath = (page.url || '/').split('?')[0];
+  const excluded = isExcludedPath(currentPath, channels?.excludePages);
+  const showWa = !excluded && channels?.enabled !== false && channels?.whatsapp !== false;
+  const showTg = !excluded && channels?.enabled !== false && channels?.telegram !== false;
+  const showBttEnabled = channels?.dock?.backToTop !== false;
+  const dockSide = channels?.dock?.side === 'right' ? 'right' : 'left';
+  const iconStyle = channels?.iconStyle ?? 'brand';
+
   const productId = page.props.product?.id;
   const productName = page.props.product?.name;
+  const orderToken = page.props.contact_order_token;
+  const activeVariantId = productId && liveSelection.productId === productId ? liveSelection.variantId : undefined;
+  const activeQuantity = productId && liveSelection.productId === productId ? liveSelection.quantity : undefined;
+
   const context = productId
     ? 'product'
-    : currentPath.startsWith('/wholesale')
-      ? 'wholesale'
-      : currentPath.startsWith('/cart')
-        ? 'cart'
-        : 'general';
+    : orderToken || currentPath.startsWith('/orders') || currentPath.startsWith('/checkout/confirmation')
+      ? 'order'
+      : currentPath.startsWith('/wholesale')
+        ? 'wholesale'
+        : currentPath.startsWith('/cart')
+          ? 'cart'
+          : 'general';
+
+  useEffect(() => {
+    setLiveSelection({});
+  }, [productId, page.url]);
+
+  useEffect(() => {
+    const onSelection = (event: Event) => {
+      if (event instanceof CustomEvent && event.detail) {
+        setLiveSelection(event.detail as ProductSelectionState);
+      }
+    };
+    window.addEventListener('ss:product-selection', onSelection);
+    return () => window.removeEventListener('ss:product-selection', onSelection);
+  }, []);
 
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return;
@@ -192,6 +361,27 @@ export function FloatingContactDock() {
     return () => window.removeEventListener('ss:compare', sync);
   }, []);
 
+  // Hide dock while any modal, drawer, or mobile menu is open
+  useEffect(() => {
+    if (typeof MutationObserver === 'undefined') return;
+    const checkOverlay = () => {
+      const hasDialog = Boolean(document.querySelector('[role="dialog"], [aria-modal="true"]'));
+      const bodyLocked = document.body.style.overflow === 'hidden';
+      setOverlayOpen(hasDialog || bodyLocked);
+    };
+    checkOverlay();
+    const obs = new MutationObserver(checkOverlay);
+    obs.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['style', 'role', 'aria-modal'],
+    });
+    return () => obs.disconnect();
+  }, []);
+
+  if (!showWa && !showTg && !showBttEnabled) return null;
+
   const scrollToTop = () => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
@@ -202,18 +392,36 @@ export function FloatingContactDock() {
     }
   };
 
-  const waHref = buildRedirectUrl('whatsapp', { productId, context, pagePath: currentPath });
-  const tgHref = buildRedirectUrl('telegram', { productId, context, pagePath: currentPath });
+  const waHref = buildRedirectUrl('whatsapp', {
+    productId,
+    variantId: activeVariantId,
+    quantity: activeQuantity,
+    context,
+    orderToken,
+    pagePath: currentPath,
+  });
+  const tgHref = buildRedirectUrl('telegram', {
+    productId,
+    variantId: activeVariantId,
+    quantity: activeQuantity,
+    context,
+    orderToken,
+    pagePath: currentPath,
+  });
   const waLabel = productName ? `Chat on WhatsApp about ${productName}` : 'Chat on WhatsApp';
   const tgLabel = productName ? `Message us on Telegram about ${productName}` : 'Message us on Telegram';
+
+  const sideClass = dockSide === 'right' ? 'right-3 sm:right-4' : 'left-3 sm:left-4';
+  const bottomClass = compareOpen
+    ? 'bottom-[calc(var(--floating-bottom-offset,4.5rem)+2.5rem+env(safe-area-inset-bottom))] lg:bottom-[calc(var(--floating-bottom-offset,1.25rem)+4.75rem+env(safe-area-inset-bottom))]'
+    : 'bottom-[calc(var(--floating-bottom-offset,4.5rem)+env(safe-area-inset-bottom))]';
 
   return (
     <aside
       aria-label="Chat with us and back to top"
-      className={`fixed left-3 z-40 flex flex-col items-center gap-2.5 print:hidden sm:left-4 ${
-        compareOpen
-          ? 'bottom-[calc(6.5rem+env(safe-area-inset-bottom))] lg:bottom-24'
-          : 'bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:bottom-5'
+      aria-hidden={overlayOpen || undefined}
+      className={`fixed ${sideClass} z-30 flex flex-col items-center gap-2.5 transition-opacity duration-150 print:hidden ${bottomClass} ${
+        overlayOpen ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
     >
       {showWa ? (
@@ -223,8 +431,9 @@ export function FloatingContactDock() {
           rel="noopener noreferrer nofollow"
           aria-label={waLabel}
           title={waLabel}
+          tabIndex={overlayOpen ? -1 : 0}
           onClick={() => trackContactClick('whatsapp', 'dock', productId)}
-          className="motion-press flex h-11 w-11 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-emerald-900/20 transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[#1ebe5d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 sm:h-12 sm:w-12"
+          className={`motion-press flex h-11 w-11 items-center justify-center rounded-full shadow-lg shadow-emerald-900/20 transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:h-12 sm:w-12 ${channelStyleClasses('whatsapp', iconStyle)}`}
         >
           <svg className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true">
             <use href="#ss-icon-whatsapp" />
@@ -239,8 +448,9 @@ export function FloatingContactDock() {
           rel="noopener noreferrer nofollow"
           aria-label={tgLabel}
           title={tgLabel}
+          tabIndex={overlayOpen ? -1 : 0}
           onClick={() => trackContactClick('telegram', 'dock', productId)}
-          className="motion-press flex h-11 w-11 items-center justify-center rounded-full bg-[#229ED9] text-white shadow-lg shadow-sky-900/20 transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[#1c8cc2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#229ED9] focus-visible:ring-offset-2 sm:h-12 sm:w-12"
+          className={`motion-press flex h-11 w-11 items-center justify-center rounded-full shadow-lg shadow-sky-900/20 transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:h-12 sm:w-12 ${channelStyleClasses('telegram', iconStyle)}`}
         >
           <svg className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true">
             <use href="#ss-icon-telegram" />
@@ -248,17 +458,19 @@ export function FloatingContactDock() {
         </a>
       ) : null}
 
-      <button
-        type="button"
-        onClick={scrollToTop}
-        aria-label="Back to top"
-        aria-hidden={!showBackToTop}
-        tabIndex={showBackToTop ? 0 : -1}
-        data-visible={showBackToTop ? 'true' : 'false'}
-        className="motion-fab motion-press flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-lg shadow-slate-900/15 hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 sm:h-12 sm:w-12"
-      >
-        <ArrowUp className="h-5 w-5" aria-hidden="true" />
-      </button>
+      {showBttEnabled ? (
+        <button
+          type="button"
+          onClick={scrollToTop}
+          aria-label="Back to top"
+          aria-hidden={!showBackToTop || overlayOpen}
+          tabIndex={showBackToTop && !overlayOpen ? 0 : -1}
+          data-visible={showBackToTop ? 'true' : 'false'}
+          className="motion-fab motion-press flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-lg shadow-slate-900/15 hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 sm:h-12 sm:w-12"
+        >
+          <ArrowUp className="h-5 w-5" aria-hidden="true" />
+        </button>
+      ) : null}
     </aside>
   );
 }

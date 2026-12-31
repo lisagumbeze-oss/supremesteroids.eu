@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { InfoPageChrome } from '@/components/content/InfoPageChrome';
+import { ContactChannelButtons } from '@/components/ContactChannelIcons';
 import { lookupGuestTrackingInFirestore } from '@/lib/firestoreStore';
 import { csrfHeaders } from '@/lib/http';
 import { formatMoney } from '@/lib/money';
@@ -492,6 +493,10 @@ export default function OrdersTrack({
                 Sign in to your account
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
+              <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+                <span className="text-xs font-medium text-slate-500">Order tracking help</span>
+                <ContactChannelButtons context="order" location="order" size="sm" />
+              </div>
             </div>
           </div>
         )}

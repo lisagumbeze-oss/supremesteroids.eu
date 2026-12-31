@@ -1,4 +1,5 @@
 import { AccountLayout } from '@/Layouts/AccountLayout';
+import { ContactChannelButtons } from '@/components/ContactChannelIcons';
 import { OrderSummary } from '@/components/checkout/OrderSummary';
 import { PaymentInstructions } from '@/components/checkout/PaymentInstructions';
 import { PaymentProofForm } from '@/components/checkout/PaymentProofForm';
@@ -57,7 +58,15 @@ type Instructions = {
   crypto?: { networks?: Array<{ code: string; label: string; address: string }>; reference_hint?: string };
 };
 
-export default function OrdersShow({ order, paymentInstructions }: { order: Order; paymentInstructions?: Instructions }) {
+export default function OrdersShow({
+  order,
+  contact_order_token,
+  paymentInstructions,
+}: {
+  order: Order;
+  contact_order_token?: string;
+  paymentInstructions?: Instructions;
+}) {
   const payment = order.payments?.[0];
   const currency = order.currency ?? 'EUR';
   const address = order.shipping_address;
@@ -144,7 +153,7 @@ export default function OrdersShow({ order, paymentInstructions }: { order: Orde
         </div>
       </div>
 
-      <div className="mt-8 max-w-lg">
+      <div className="mt-8 max-w-lg space-y-6">
         <PaymentInstructions
           method={payment?.method}
           bank={paymentInstructions?.bank_transfer}
@@ -152,6 +161,15 @@ export default function OrdersShow({ order, paymentInstructions }: { order: Orde
           orderNumber={order.order_number}
         />
         <PaymentProofForm orderId={order.id} payment={payment} paymentInstructions={paymentInstructions} />
+        <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3">
+          <span className="text-xs font-medium text-slate-600">Need help with this order?</span>
+          <ContactChannelButtons
+            context="order"
+            orderToken={contact_order_token}
+            location="order"
+            size="sm"
+          />
+        </div>
       </div>
     </AccountLayout>
   );

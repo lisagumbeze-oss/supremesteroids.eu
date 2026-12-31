@@ -1325,6 +1325,8 @@ const BUILTIN_EU_PAGES: Record<string, { title: string; content: string; excerpt
       </ul>
       <h2>Your Rights Under GDPR</h2>
       <p>You may request access to, correction of, export of, or deletion of your personal records at any time by writing to <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.</p>
+      <h2>Messaging Apps (WhatsApp &amp; Telegram)</h2>
+      <p>If you contact us through WhatsApp or Telegram, your account name and number are visible to us and handled under those services&apos; terms.</p>
     `,
   },
   cookies: {
@@ -2572,13 +2574,21 @@ const contactChannelsConfig = readJsonSafe<{
   linkMode: string;
   whatsapp: { enabled: boolean };
   telegram: { enabled: boolean };
+  dock?: { side?: 'left' | 'right'; backToTop?: boolean; showAfterScrollPx?: number };
+  iconStyle?: 'brand' | 'mono' | 'themed';
   showPriceInMessage: boolean;
+  excludePages?: string[];
+  telegramClipboardFallback?: boolean;
 }>(contactChannelsConfigPath, {
   enabled: true,
   linkMode: 'server',
   whatsapp: { enabled: true },
   telegram: { enabled: true },
+  dock: { side: 'left', backToTop: true, showAfterScrollPx: 300 },
+  iconStyle: 'brand',
   showPriceInMessage: true,
+  excludePages: [],
+  telegramClipboardFallback: false,
 });
 
 const NORMALIZED_WHATSAPP_NUMBER = String(process.env.WHATSAPP_NUMBER || '')
@@ -2588,6 +2598,42 @@ const NORMALIZED_TELEGRAM_USERNAME = String(process.env.TELEGRAM_USERNAME || '')
   .replace(/^https?:\/\/(www\.)?t\.me\//i, '')
   .replace(/^@+/, '')
   .replace(/[^a-zA-Z0-9_]/g, '');
+
+const ORDER_CONTACT_TOKEN_SECRET =
+  process.env.APP_KEY || process.env.ADMIN_PASSWORD || 'ss-eu-contact-token-v1';
+
+function signOrderContactToken(orderNumber: string): string {
+  const exp = Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60; // 7 days
+  const payload = Buffer.from(`${orderNumber}|${exp}`, 'utf8').toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', ORDER_CONTACT_TOKEN_SECRET)
+    .update(payload)
+    .digest('base64url')
+    .slice(0, 24);
+  return `${payload}.${sig}`;
+}
+
+function verifyOrderContactToken(token: string): string | null {
+  if (!token || token.length > 200 || !token.includes('.')) return null;
+  const [payload, sig] = token.split('.');
+  if (!payload || !sig) return null;
+  const expected = crypto
+    .createHmac('sha256', ORDER_CONTACT_TOKEN_SECRET)
+    .update(payload)
+    .digest('base64url')
+    .slice(0, 24);
+  if (sig.length !== expected.length) return null;
+  try {
+    if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
+    const decoded = Buffer.from(payload, 'base64url').toString('utf8');
+    const [orderNumber, expStr] = decoded.split('|');
+    const exp = Number(expStr);
+    if (!orderNumber || !Number.isFinite(exp) || Math.floor(Date.now() / 1000) > exp) return null;
+    return orderNumber.replace(/[^a-zA-Z0-9\-_]/g, '').slice(0, 40) || null;
+  } catch {
+    return null;
+  }
+}
 
 function buildSharedProps(session: SessionState) {
   const user = getCurrentUser(session);
@@ -2614,6 +2660,13 @@ function buildSharedProps(session: SessionState) {
       enabled: contactChannelsConfig.enabled && process.env.CONTACT_CHANNELS_ENABLED !== 'false',
       whatsapp: contactChannelsConfig.whatsapp.enabled && Boolean(NORMALIZED_WHATSAPP_NUMBER),
       telegram: contactChannelsConfig.telegram.enabled && Boolean(NORMALIZED_TELEGRAM_USERNAME),
+      dock: {
+        side: contactChannelsConfig.dock?.side === 'right' ? 'right' : 'left',
+        backToTop: contactChannelsConfig.dock?.backToTop !== false,
+        showAfterScrollPx: contactChannelsConfig.dock?.showAfterScrollPx ?? 300,
+      },
+      iconStyle: contactChannelsConfig.iconStyle ?? 'brand',
+      excludePages: Array.isArray(contactChannelsConfig.excludePages) ? contactChannelsConfig.excludePages : [],
     },
     store: {
       name: STORE_NAME,
@@ -3119,18 +3172,35 @@ function resolveLinkMeshForPath(cleanPath: string) {
     }
 
     const productKey = typeof req.query.p === 'string' ? req.query.p.trim().slice(0, 120) : '';
+    const variantKey = typeof req.query.v === 'string' ? req.query.v.trim().slice(0, 120) : '';
     const qty = Math.max(1, Math.min(999, Math.floor(Number(req.query.q ?? 1) || 1)));
     const ctx = typeof req.query.ctx === 'string' ? req.query.ctx.trim().toLowerCase() : '';
     const pagePath = typeof req.query.page === 'string' && req.query.page.startsWith('/') ? req.query.page.slice(0, 120) : '/';
+    const orderToken = typeof req.query.t === 'string' ? req.query.t.trim() : '';
+    const rawWholesaleItems = typeof req.query.items === 'string' ? req.query.items.trim().slice(0, 600) : '';
+    const rawInvoice = typeof req.query.inv === 'string' ? req.query.inv.replace(/[^a-zA-Z0-9\-_]/g, '').slice(0, 40) : '';
 
     let message = `Hello ${STORE_NAME} EU, I have a question about ${STORE_DOMAIN}${pagePath}`;
 
     const prod = productKey ? (productById.get(productKey) ?? productBySlug.get(productKey)) : undefined;
     if (prod) {
+      const matchedAttr = variantKey
+        ? prod.attributes.find(
+            (a) =>
+              a.value.toLowerCase() === variantKey.toLowerCase() ||
+              `${a.name}:${a.value}`.toLowerCase() === variantKey.toLowerCase(),
+          )
+        : undefined;
+      const variantLabel = matchedAttr
+        ? `${matchedAttr.name}: ${matchedAttr.value}`
+        : variantKey && /^[a-zA-Z0-9\s\-_./()+]{1,60}$/.test(variantKey)
+          ? variantKey
+          : null;
       const utmUrl = `${STORE_DOMAIN}/product/${prod.slug}?utm_source=${channel}&utm_medium=chat&utm_campaign=product_enquiry`;
       const lines = [
         `Hello ${STORE_NAME} EU, I'm interested in this product:`,
         prod.name,
+        variantLabel ? `Variant: ${variantLabel}` : null,
         qty > 1 ? `Quantity: ${qty}` : null,
         contactChannelsConfig.showPriceInMessage ? `Price: €${money(prod.price)} EUR` : null,
         prod.sku ? `SKU: ${prod.sku}` : null,
@@ -3138,6 +3208,11 @@ function resolveLinkMeshForPath(cleanPath: string) {
         'Is it available?',
       ].filter(Boolean);
       message = lines.join('\n');
+    } else if (ctx === 'order') {
+      const verifiedOrderNumber = verifyOrderContactToken(orderToken);
+      message = verifiedOrderNumber
+        ? `Hello ${STORE_NAME} EU, I have a question about my order #${verifiedOrderNumber}.`
+        : `Hello ${STORE_NAME} EU, I have a question about my order (${STORE_DOMAIN}/track-order).`;
     } else if (ctx === 'cart') {
       const session = getSession(req, res);
       const cartPayload = buildCartPayload(session.cart, session.id);
@@ -3154,7 +3229,32 @@ function resolveLinkMeshForPath(cleanPath: string) {
         message = `Hello ${STORE_NAME} EU, I have a question about my basket on ${STORE_DOMAIN}/cart`;
       }
     } else if (ctx === 'wholesale') {
-      message = `Hello ${STORE_NAME} EU, I'm interested in wholesale / bulk EU pricing (${STORE_DOMAIN}/wholesale).`;
+      const parsedLines: Array<{ prod: ProductRecord; qty: number }> = [];
+      if (rawWholesaleItems) {
+        for (const pair of rawWholesaleItems.split(',').slice(0, 10)) {
+          const [pid, qStr] = pair.split(':');
+          const p = pid ? (productById.get(pid.trim()) ?? productBySlug.get(pid.trim())) : undefined;
+          const q = Math.max(1, Math.min(9999, Math.floor(Number(qStr) || 0)));
+          if (p && q > 0) parsedLines.push({ prod: p, qty: q });
+        }
+      }
+      if (rawInvoice) {
+        message = `Hello ${STORE_NAME} EU, I have a question about wholesale proforma invoice #${rawInvoice} (${STORE_DOMAIN}/wholesale).`;
+      } else if (parsedLines.length > 0) {
+        const totalUnits = parsedLines.reduce((sum, l) => sum + l.qty, 0);
+        const subtotal = parsedLines.reduce((sum, l) => sum + l.prod.price * l.qty, 0);
+        const itemLines = parsedLines.map((l) => `- ${l.prod.name} x${l.qty}`);
+        message = [
+          `Hello ${STORE_NAME} EU, I'm interested in a wholesale order (${totalUnits} units):`,
+          ...itemLines,
+          contactChannelsConfig.showPriceInMessage ? `Estimated base subtotal: €${money(subtotal)} EUR` : null,
+          `${STORE_DOMAIN}/wholesale`,
+        ]
+          .filter(Boolean)
+          .join('\n');
+      } else {
+        message = `Hello ${STORE_NAME} EU, I'm interested in wholesale / bulk EU pricing (${STORE_DOMAIN}/wholesale).`;
+      }
     } else if (ctx === 'crypto') {
       message = `Hello ${STORE_NAME} EU, I need help with a crypto payment or want to share my completed payment screenshot (${STORE_DOMAIN}/how-to-pay-with-crypto).`;
     }
@@ -6836,6 +6936,7 @@ ${itemsXml}
     }
     await renderInertia(req, res, 'Checkout/Confirmation', {
       order,
+      contact_order_token: signOrderContactToken(order.order_number),
       paymentInstructions: PAYMENT_INSTRUCTIONS,
       checkout_step: 'confirmation',
       checkout_steps: buildCheckoutSteps('confirmation'),
@@ -7015,7 +7116,11 @@ ${itemsXml}
       await renderInertia(req, res, 'Errors/NotFound', { seo: { title: 'Order not found', description: '' } }, 404);
       return;
     }
-    await renderInertia(req, res, 'Orders/Show', { order, paymentInstructions: PAYMENT_INSTRUCTIONS });
+    await renderInertia(req, res, 'Orders/Show', {
+      order,
+      contact_order_token: signOrderContactToken(order.order_number),
+      paymentInstructions: PAYMENT_INSTRUCTIONS,
+    });
   };
   app.get('/account/orders/:id', renderOrderDetail);
   app.get('/orders/:id', renderOrderDetail);

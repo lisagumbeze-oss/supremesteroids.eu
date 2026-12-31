@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { ProductCard } from '@/components/ProductCard';
 import { BackInStockAlert } from '@/components/catalogue/BackInStockAlert';
 import { Breadcrumbs } from '@/components/catalogue/Breadcrumbs';
-import { ContactChannelButtons } from '@/components/ContactChannelIcons';
+import { ContactChannelButtons, emitProductSelection } from '@/components/ContactChannelIcons';
 import { QuestionFaqBlock, type QuestionFaqItem } from '@/components/seo/QuestionFaqBlock';
 import { StarRating } from '@/components/catalogue/LabVerificationBadge';
 import { PriceDisplay } from '@/components/catalogue/PriceDisplay';
@@ -155,6 +155,15 @@ export default function CatalogueShow({
     email: '',
     product_variant_id: initialVariants[0]?.id ?? '',
   });
+
+  useEffect(() => {
+    if (!product?.id) return;
+    emitProductSelection({
+      productId: product.id,
+      variantId: variantId || undefined,
+      quantity,
+    });
+  }, [product?.id, variantId, quantity]);
 
   useEffect(() => {
     const nextVariants = asList<NonNullable<ProductDetail['variants']>[number]>(product?.variants);
@@ -478,6 +487,7 @@ export default function CatalogueShow({
                 <ContactChannelButtons
                   productId={product.id}
                   productName={product.name}
+                  variantId={variantId || undefined}
                   quantity={quantity}
                   context="product"
                   location="product_page"
@@ -491,6 +501,16 @@ export default function CatalogueShow({
               ) : (
                 <>
                   <p className="text-sm font-semibold text-rose-600">Currently out of stock</p>
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs font-medium text-slate-500">Ask about availability:</span>
+                    <ContactChannelButtons
+                      productId={product.id}
+                      productName={product.name}
+                      variantId={variantId || undefined}
+                      context="product"
+                      location="product_page"
+                    />
+                  </div>
                   {product.allow_stock_notification !== false ? (
                     <BackInStockAlert
                       slug={product.slug}

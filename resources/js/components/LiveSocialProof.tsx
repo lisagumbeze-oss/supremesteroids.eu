@@ -346,12 +346,12 @@ export function LiveSocialProof() {
       onMouseLeave={handleResume}
       onFocus={handlePause}
       onBlur={handleResume}
-      className={`fixed z-40 transition-[opacity,transform] duration-200 ease-out print:hidden ${
+      className={`fixed z-30 transition-[opacity,transform] duration-200 ease-out print:hidden ${
         visible ? 'pointer-events-auto translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'
-      } inset-x-3 mx-auto max-w-[340px] lg:inset-x-auto lg:left-20 lg:mx-0 ${
+      } inset-x-3 mx-auto max-w-[340px] sm:inset-x-auto sm:left-20 sm:mx-0 ${
         compareOpen
-          ? 'bottom-[calc(6.5rem+env(safe-area-inset-bottom))] lg:bottom-24'
-          : 'bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:bottom-5'
+          ? 'bottom-[calc(15.5rem+env(safe-area-inset-bottom))] sm:bottom-[calc(6.5rem+env(safe-area-inset-bottom))] lg:bottom-24'
+          : 'bottom-[calc(13.5rem+env(safe-area-inset-bottom))] sm:bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:bottom-5'
       }`}
     >
       <div className="relative flex items-center gap-3 rounded-xl border border-slate-200 bg-white/95 p-2.5 pr-9 shadow-lg shadow-slate-900/10 backdrop-blur-sm">

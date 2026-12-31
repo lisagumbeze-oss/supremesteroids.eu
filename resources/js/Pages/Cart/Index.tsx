@@ -2,6 +2,7 @@ import StorefrontLayout from '../../Layouts/StorefrontLayout';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { CryptoDiscountBanner } from '@/components/checkout/CryptoDiscountBanner';
+import { ContactChannelButtons } from '@/components/ContactChannelIcons';
 import { Button } from '@/components/ui/Button';
 import { useCart } from '@/hooks/useCart';
 import { checkoutWhenReady, isCartSyncing, removeCartItem, subscribeCartSync } from '@/lib/cartApi';
@@ -119,28 +120,33 @@ export default function CartIndex({ cart: initialCart }: { cart: CartPayload }) 
           <strong className="font-mono">{formatMoney(Math.max(0, 100 - qualifyingSubtotal), currency)}</strong> more to your basket to continue to checkout.
         </div>
       ) : null}
-      <Button
-        className="mt-4"
-        disabled={!canCheckout || belowMinimum || syncing || checkingOut || pending !== null}
-        isLoading={syncing || checkingOut}
-        onClick={() => {
-          if (checkingOut || syncing) {
-            return;
-          }
-          setCheckoutError(null);
-          setCheckingOut(true);
-          void checkoutWhenReady()
-            .then(() => router.visit('/checkout'))
-            .catch((error: unknown) => {
-              setCheckoutError(
-                error instanceof Error ? error.message : 'Basket could not be confirmed — try again.',
-              );
-            })
-            .finally(() => setCheckingOut(false));
-        }}
-      >
-        {syncing || checkingOut ? 'Preparing checkout…' : 'Continue to checkout'}
-      </Button>
+      <div className="mt-4 flex flex-wrap items-center gap-4">
+        <Button
+          disabled={!canCheckout || belowMinimum || syncing || checkingOut || pending !== null}
+          isLoading={syncing || checkingOut}
+          onClick={() => {
+            if (checkingOut || syncing) {
+              return;
+            }
+            setCheckoutError(null);
+            setCheckingOut(true);
+            void checkoutWhenReady()
+              .then(() => router.visit('/checkout'))
+              .catch((error: unknown) => {
+                setCheckoutError(
+                  error instanceof Error ? error.message : 'Basket could not be confirmed — try again.',
+                );
+              })
+              .finally(() => setCheckingOut(false));
+          }}
+        >
+          {syncing || checkingOut ? 'Preparing checkout…' : 'Continue to checkout'}
+        </Button>
+        <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-1.5">
+          <span className="text-xs font-medium text-slate-600">Need help with your order?</span>
+          <ContactChannelButtons context="cart" location="cart" size="sm" />
+        </div>
+      </div>
     </StorefrontLayout>
   );
 }

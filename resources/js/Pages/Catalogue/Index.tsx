@@ -3,6 +3,7 @@ import { Head, Link, router, useForm } from '@inertiajs/react';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { ProductCard } from '@/components/ProductCard';
+import { ContactChannelButtons } from '@/components/ContactChannelIcons';
 import { Pagination } from '@/components/Pagination';
 import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
@@ -371,6 +372,10 @@ export default function CatalogueIndex({
                 <Button variant="secondary" onClick={() => router.get('/search')}>
                   New search
                 </Button>
+              </div>
+              <div className="mt-6 flex flex-col items-center gap-2">
+                <p className="text-xs font-medium text-slate-500">Looking for a specific compound or brand? Ask us:</p>
+                <ContactChannelButtons context="general" location="empty_search" size="sm" />
               </div>
             </div>
           ) : (

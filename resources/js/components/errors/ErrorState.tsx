@@ -1,4 +1,5 @@
 import StorefrontLayout from '@/Layouts/StorefrontLayout';
+import { ContactChannelButtons } from '@/components/ContactChannelIcons';
 import { Link, usePage } from '@inertiajs/react';
 import type { SeoProps } from '@/types';
 
@@ -28,6 +29,10 @@ export function ErrorState({
           <Link href="/shop" className="inline-flex min-h-11 items-center rounded-full border border-slate-300 px-5 text-sm text-slate-900">
             Continue shopping
           </Link>
+        </div>
+        <div className="mt-6 flex flex-col items-center gap-2">
+          <p className="text-xs font-medium text-slate-500">Can&apos;t find what you&apos;re looking for? Message us directly:</p>
+          <ContactChannelButtons context="general" location="not_found" size="sm" />
         </div>
       </div>
     </StorefrontLayout>

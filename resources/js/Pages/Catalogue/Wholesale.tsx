@@ -756,7 +756,12 @@ export default function WholesalePage({
 
                 <div className="flex items-center justify-between border-t border-slate-100 pt-3">
                   <span className="text-xs font-medium text-slate-500">Chat with trade desk</span>
-                  <ContactChannelButtons context="wholesale" location="wholesale" size="sm" />
+                  <ContactChannelButtons
+                    context="wholesale"
+                    location="wholesale"
+                    wholesaleItems={selectedItems.map(({ product, qty }) => ({ id: product.id, quantity: qty }))}
+                    size="sm"
+                  />
                 </div>
               </div>
             </div>
@@ -797,10 +802,23 @@ export default function WholesalePage({
 
       {/* 6. Large-Order Inquiry Form */}
       <section id="large-orders" data-animate="fade-up" className="mt-14 scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-        <h2 className="text-xl font-bold text-slate-900">Need 500+ Units or Custom European Distribution?</h2>
-        <p className="mt-1 text-sm text-slate-600">
-          Submit your target SKUs and quantities below for custom pallet/multi-carton dispatch terms.
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h2 className="text-xl font-bold text-slate-900">Need 500+ Units or Custom European Distribution?</h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Submit your target SKUs and quantities below for custom pallet/multi-carton dispatch terms.
+            </p>
+          </div>
+          <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-1.5">
+            <span className="text-xs font-medium text-slate-600">Direct trade desk</span>
+            <ContactChannelButtons
+              context="wholesale"
+              location="wholesale"
+              wholesaleItems={selectedItems.map(({ product, qty }) => ({ id: product.id, quantity: qty }))}
+              size="sm"
+            />
+          </div>
+        </div>
 
         <form onSubmit={handleInquirySubmit} className="mt-6 grid gap-4 sm:grid-cols-2">
           <input
