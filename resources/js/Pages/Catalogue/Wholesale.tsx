@@ -174,8 +174,8 @@ export default function WholesalePage({
       .slice(0, 80);
   }, [products, search, selectedCategory, onlySelected, quantities]);
 
-  const setQty = (productId: string, raw: number, maxStock: number) => {
-    const safe = Math.max(0, Math.min(Math.max(maxStock, 500), Math.floor(Number.isFinite(raw) ? raw : 0)));
+  const setQty = (productId: string, raw: number, _maxStock?: number) => {
+    const safe = Math.max(0, Math.floor(Number.isFinite(raw) ? raw : 0));
     setQuantities((prev) => {
       if (safe <= 0) {
         const next = { ...prev };
@@ -577,7 +577,6 @@ export default function WholesalePage({
                             <input
                               type="number"
                               min={0}
-                              max={Math.max(prod.stock_qty, 500)}
                               step={1}
                               value={qty === 0 ? '' : qty}
                               placeholder="0"

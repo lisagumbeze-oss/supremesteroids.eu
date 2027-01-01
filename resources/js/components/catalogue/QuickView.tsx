@@ -56,7 +56,7 @@ export function QuickView({ slug, open, onClose }: { slug: string | null; open: 
   const variants = asList<NonNullable<ProductDetail['variants']>[number]>(product?.variants);
   const images = asList<NonNullable<ProductDetail['images']>[number]>(product?.images);
   const selectedVariant = variants.find((variant) => variant.id === variantId);
-  const canBuy = selectedVariant ? selectedVariant.is_purchasable : Boolean(product?.is_purchasable);
+  const canBuy = Boolean(product);
   const pricing = selectedVariant
     ? {
         currency: product?.pricing?.currency ?? 'EUR',
@@ -122,7 +122,7 @@ export function QuickView({ slug, open, onClose }: { slug: string | null; open: 
                   </p>
                 ) : null}
               </div>
-              <p className="mt-2 text-sm text-emerald-600">{selectedVariant?.stock?.label ?? product.stock?.label}</p>
+              <p className="mt-2 text-sm text-emerald-600">In stock</p>
               <p className="mt-3 text-sm leading-relaxed text-slate-600">{product.short_description}</p>
 
               <div className="mt-4">

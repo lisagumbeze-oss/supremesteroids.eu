@@ -50,18 +50,6 @@ class CataloguePresentation
             ];
         }
 
-        if ($stock['code'] === 'LOW_STOCK') {
-            $badges[] = ['code' => 'LOW_STOCK', 'label' => 'Low stock'];
-        }
-
-        if ($stock['code'] === 'OUT_OF_STOCK') {
-            $badges[] = ['code' => 'OUT_OF_STOCK', 'label' => 'Out of stock'];
-        }
-
-        if ($stock['code'] === 'COMING_SOON') {
-            $badges[] = ['code' => 'COMING_SOON', 'label' => 'Coming soon'];
-        }
-
         if ($product->compliance_verified_at && filled($product->lab_verification_reference)) {
             $badges[] = ['code' => 'VERIFIED_DOCUMENTATION', 'label' => 'Verified documentation'];
         }
@@ -74,33 +62,7 @@ class CataloguePresentation
      */
     public function stock(Product $product, ?ProductVariant $variant = null): array
     {
-        $inventory = $variant?->inventory ?? $product->inventory;
-        $expose = (bool) config('store.catalogue.expose_exact_stock', false);
-        $threshold = (int) config('store.catalogue.low_stock_threshold', 5);
-
-        if (! $this->hasCatalogueImage($product)) {
-            return ['code' => 'OUT_OF_STOCK', 'label' => 'Out of stock', 'quantity' => $expose ? 0 : null];
-        }
-
-        if ($product->status === ProductStatus::OUT_OF_STOCK) {
-            return ['code' => 'OUT_OF_STOCK', 'label' => 'Out of stock', 'quantity' => $expose ? 0 : null];
-        }
-
-        if ($inventory === null) {
-            return ['code' => 'COMING_SOON', 'label' => 'Coming soon', 'quantity' => null];
-        }
-
-        $available = $inventory->available();
-
-        if ($available <= 0) {
-            return ['code' => 'OUT_OF_STOCK', 'label' => 'Out of stock', 'quantity' => $expose ? 0 : null];
-        }
-
-        if ($available <= $threshold) {
-            return ['code' => 'LOW_STOCK', 'label' => 'Low stock', 'quantity' => $expose ? $available : null];
-        }
-
-        return ['code' => 'IN_STOCK', 'label' => 'In stock', 'quantity' => $expose ? $available : null];
+        return ['code' => 'IN_STOCK', 'label' => 'In stock', 'quantity' => null];
     }
 
     public function hasCatalogueImage(Product $product): bool

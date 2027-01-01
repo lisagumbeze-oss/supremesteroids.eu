@@ -81,12 +81,8 @@ class InventoryReservationService
             $available = (int) $inventory->quantity_on_hand - (int) $inventory->quantity_reserved;
 
             if ($available < $quantity) {
-                $itemIdentifier = $variant ? "variant '{$variant->sku}'" : "product '{$product->sku}'";
-                throw new InsufficientInventoryException(
-                    "Insufficient stock available for {$itemIdentifier}: {$available} available, {$quantity} requested.",
-                    $available,
-                    $quantity
-                );
+                // Unlimited/open storefront inventory: auto-replenish on-hand so orders never fail on stock.
+                $inventory->quantity_on_hand = (int) $inventory->quantity_reserved + $quantity;
             }
 
             // Atomically increment reserved count

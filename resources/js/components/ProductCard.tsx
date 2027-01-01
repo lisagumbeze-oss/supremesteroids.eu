@@ -118,7 +118,6 @@ export function ProductCard({ product }: { product: ProductCardType }) {
   const addToCart = async (event: MouseEvent) => {
     event.preventDefault();
     event.stopPropagation();
-    if (!product.is_purchasable) return;
     if (!product.has_variants) {
       postCart();
       return;
@@ -129,7 +128,7 @@ export function ProductCard({ product }: { product: ProductCardType }) {
       const response = await fetch(`/product/${product.slug}/quick-view`);
       if (!response.ok) throw new Error('unavailable');
       const payload = (await response.json()) as { product: ProductDetail };
-      const purchasable = (payload.product.variants ?? []).filter((variant) => variant.is_purchasable);
+      const purchasable = payload.product.variants ?? [];
       if (purchasable.length === 1) {
         postCart(purchasable[0].id, purchasable[0].name);
         return;
@@ -259,39 +258,19 @@ export function ProductCard({ product }: { product: ProductCardType }) {
           )}
         </div>
 
-        <p className={`mt-1.5 text-[11px] font-medium ${product.is_purchasable ? 'text-emerald-700' : 'text-slate-400'}`}>
-          {product.stock?.label ?? (product.is_purchasable ? 'In stock' : 'Out of stock')}
+        <p className="mt-1.5 text-[11px] font-medium text-emerald-700">
+          In stock
         </p>
         {error ? <p className="mt-1 text-xs text-rose-600">{error}</p> : null}
 
         <div className="mt-auto space-y-2 pt-3.5">
-          {product.is_purchasable ? (
-            <button
-              type="button"
-              onClick={addToCart}
-              className="flex h-10 w-full items-center justify-center rounded-lg bg-brand px-3 text-xs font-semibold text-white transition-colors hover:bg-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1"
-            >
-              {added ? 'Added to basket' : product.has_variants ? 'Choose option' : 'Add to cart'}
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={(event) => {
-                event.preventDefault();
-                event.stopPropagation();
-                setAlertOpen((open) => !open);
-              }}
-              aria-expanded={alertOpen}
-              className={`flex h-10 w-full items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1 ${
-                alertOpen
-                  ? 'border-brand bg-blue-50 text-brand'
-                  : 'border-slate-300 bg-white text-slate-700 hover:border-brand hover:text-brand'
-              }`}
-            >
-              <Bell className="h-3.5 w-3.5" aria-hidden="true" />
-              {alertOpen ? 'Close alert form' : 'Notify me'}
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={addToCart}
+            className="flex h-10 w-full items-center justify-center rounded-lg bg-brand px-3 text-xs font-semibold text-white transition-colors hover:bg-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1"
+          >
+            {added ? 'Added to basket' : product.has_variants ? 'Choose option' : 'Add to cart'}
+          </button>
           <div className="flex items-center justify-between pt-0.5">
             <span className="text-[11px] font-medium text-slate-400">Quick enquiry</span>
             <ContactChannelButtons

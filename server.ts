@@ -1183,7 +1183,7 @@ rawCatalogue.products.forEach((p, idx) => {
     classification: p.classification || 'OTHER_LAWFUL_PRODUCT',
     is_featured: idx < 12 && imgs.length > 0,
     is_new: idx >= 12 && idx < 24 && imgs.length > 0,
-    stock_qty: idx % 19 === 0 && idx > 0 ? 0 : 14 + (idx % 25),
+    stock_qty: 9999,
     sort_order: idx + 1,
     images: imgs,
     attributes: attrs,
@@ -1800,8 +1800,8 @@ function buildBatchRecord(p: ProductRecord) {
       price: money(p.price),
       currency: CURRENCY,
       image_url: primaryImg?.url ?? null,
-      in_stock: inStock,
-      stock_label: inStock ? (p.stock_qty <= 5 ? 'Low stock' : 'In stock') : 'Out of stock',
+      in_stock: true,
+      stock_label: 'In stock',
     },
   };
 }
@@ -2036,7 +2036,7 @@ function buildProductStructuredData(
       priceCurrency: CURRENCY,
       price: money(p.price),
       priceValidUntil,
-      availability: p.stock_qty > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      availability: 'https://schema.org/InStock',
       itemCondition: 'https://schema.org/NewCondition',
       seller: {
         '@type': 'Organization',
@@ -2209,14 +2209,14 @@ function toProductCard(p: ProductRecord) {
       is_on_sale: isOnSale,
       discount_percent: discountPercent,
     },
-    is_purchasable: inStock,
+    is_purchasable: true,
     is_featured: p.is_featured,
     variant_count: 0,
     has_variants: false,
     badges,
     stock: {
-      label: inStock ? (p.stock_qty <= 5 ? 'Low stock' : 'In stock') : 'Out of stock',
-      code: inStock ? (p.stock_qty <= 5 ? 'low_stock' : 'in_stock') : 'out_of_stock',
+      label: 'In stock',
+      code: 'in_stock',
       quantity: null,
     },
   };
@@ -2250,7 +2250,7 @@ function toProductDetail(p: ProductRecord) {
     variants: [],
     specifications: p.attributes,
     shipping_methods: computeShippingRates(0, 'DE'),
-    ineligibility_reasons: p.stock_qty > 0 ? [] : ['Currently out of stock.'],
+    ineligibility_reasons: [],
     highlights: [
       'Sealed manufacturer packaging',
       'Discreet tracked EU shipping',
@@ -2451,7 +2451,7 @@ function buildCartPayload(lines: CartLineRecord[], sessionId: string) {
     lines
       .filter((line) => {
         const p = productById.get(line.product_id);
-        return Boolean(p && p.stock_qty > 0 && line.quantity > 0);
+        return Boolean(p && line.quantity > 0);
       })
       .map((line) => line.product_id),
   );
@@ -2473,7 +2473,7 @@ function buildCartPayload(lines: CartLineRecord[], sessionId: string) {
 
   const totalCartUnits = lines.reduce((sum, line) => {
     const p = productById.get(line.product_id);
-    if (!p || p.stock_qty <= 0 || line.quantity <= 0) return sum;
+    if (!p || line.quantity <= 0) return sum;
     return sum + line.quantity;
   }, 0);
 
@@ -2543,8 +2543,8 @@ function buildCartPayload(lines: CartLineRecord[], sessionId: string) {
         discount_label: discountLabel,
         next_tier: getNextVolumeTierMeta(line.quantity),
         image_url: p.images[0]?.url ?? null,
-        is_eligible: p.stock_qty > 0,
-        ineligibility_reasons: p.stock_qty > 0 ? [] : ['Out of stock'],
+        is_eligible: true,
+        ineligibility_reasons: [],
       };
     })
     .filter((x): x is NonNullable<typeof x> => x !== null);
@@ -3729,7 +3729,7 @@ function resolveLinkMeshForPath(cleanPath: string) {
         }
       }
 
-      if (socialProofConfig.fallbackTypesEnabled.low_stock) {
+      if (false && socialProofConfig.fallbackTypesEnabled.low_stock) {
         const lowStock = products.filter((p) => p.stock_qty > 0 && p.stock_qty <= 5 && isEligibleProduct(p));
         for (const prod of lowStock.slice(0, 4)) {
           if (seenProdIds.has(prod.id)) continue;
@@ -4929,8 +4929,8 @@ ${itemsXml}
     const productId = String(req.body?.product_id ?? '');
     const qty = Math.max(1, Number(req.body?.quantity ?? 1) || 1);
     const prod = productById.get(productId);
-    if (!prod || prod.stock_qty <= 0) {
-      res.status(422).json({ message: 'That product is currently unavailable.' });
+    if (!prod) {
+      res.status(422).json({ message: 'That product was not found.' });
       return;
     }
     const existing = session.cart.find((item) => item.product_id === productId);
@@ -4956,7 +4956,7 @@ ${itemsXml}
     const promo = activePromo ?? seasonalPromoConfig;
 
     const dealProducts = products
-      .filter((p) => p.stock_qty > 0 && (p.is_featured || (p.compare_at_price && p.compare_at_price > p.price)))
+      .filter((p) => p.is_featured || (p.compare_at_price && p.compare_at_price > p.price))
       .slice(0, 16)
       .map(toProductCard);
 
@@ -5131,9 +5131,9 @@ ${itemsXml}
       const qty = Math.floor(Number(obj.quantity ?? obj.qty ?? 0));
       if (!pid || !Number.isFinite(qty) || qty <= 0 || seen.has(pid)) continue;
       const prod = productById.get(pid) ?? productBySlug.get(pid);
-      if (!prod || prod.stock_qty <= 0) continue;
+      if (!prod) continue;
       seen.add(pid);
-      normalized.push({ product: prod, qty: Math.min(qty, Math.max(prod.stock_qty, 500)) });
+      normalized.push({ product: prod, qty });
     }
 
     const totalUnits = normalized.reduce((acc, l) => acc + l.qty, 0);
@@ -5170,7 +5170,7 @@ ${itemsXml}
         brand: product.brand_name || 'Standard',
         category: product.category_name || 'Catalogue',
         attributes: attrs,
-        availability: product.stock_qty > 0 ? 'In Stock (EU Hub)' : 'Out of Stock',
+        availability: 'In Stock (EU Hub)',
         qty,
         retailUnit: retailUnitCents / 100,
         discountedUnit: discountedUnitCents / 100,
@@ -5403,7 +5403,6 @@ ${itemsXml}
     }
 
     const wholesaleProducts = products
-      .filter((p) => p.stock_qty > 0)
       .map((p) => ({
         id: p.id,
         sku: p.sku,
@@ -5494,7 +5493,7 @@ ${itemsXml}
       const pid = String((entry as { product_id?: string; id?: string }).product_id ?? (entry as { id?: string }).id ?? '');
       const qty = Math.floor(Number((entry as { quantity?: number; qty?: number }).quantity ?? (entry as { qty?: number }).qty ?? 0));
       const prod = productById.get(pid);
-      if (!prod || prod.stock_qty <= 0 || !Number.isFinite(qty) || qty <= 0) continue;
+      if (!prod || !Number.isFinite(qty) || qty <= 0) continue;
 
       const existing = session.cart.find((item) => item.product_id === prod.id);
       if (existing) existing.quantity += qty;
@@ -5759,7 +5758,7 @@ ${itemsXml}
     }
     for (const item of bundle.items) {
       const prod = productById.get(item.product_id);
-      if (!prod || prod.stock_qty <= 0) continue;
+      if (!prod) continue;
       const existing = session.cart.find((line) => line.product_id === item.product_id);
       if (existing) {
         existing.quantity += item.quantity;

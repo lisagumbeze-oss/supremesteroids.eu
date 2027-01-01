@@ -105,19 +105,7 @@ class ProductPurchaseEligibilityService
             }
         }
 
-        if ($checkInventory && $quantity > 0) {
-            // Do not garbage-collect expired reservations on hot catalogue reads.
-            // That work belongs to the scheduled ExpiredReservationReleaser (and
-            // cart mutation paths). Running it here made every product card /
-            // detail request scan+release reservations and could take seconds.
-            $inventory = $variant ? $variant->inventory : $product->inventory;
-            if ($inventory) {
-                $available = $inventory->available();
-                if ($available < $quantity) {
-                    $reasons[] = "Insufficient stock available ({$available} in stock, {$quantity} requested).";
-                }
-            }
-        }
+        // Inventory is unlimited/open stock — never block eligibility on stock counts.
 
         return [
             'is_eligible' => empty($reasons),
@@ -168,15 +156,7 @@ class ProductPurchaseEligibilityService
             }
         }
 
-        if ($quantity > 0) {
-            $inventory = $variant ? $variant->inventory : $product->inventory;
-            if ($inventory) {
-                $available = $inventory->available();
-                if ($available < $quantity) {
-                    $reasons[] = "Insufficient stock available ({$available} in stock, {$quantity} requested).";
-                }
-            }
-        }
+        // Inventory is unlimited/open stock — never block cart lines on stock counts.
 
         return [
             'is_eligible' => empty($reasons),

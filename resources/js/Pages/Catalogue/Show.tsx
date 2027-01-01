@@ -304,7 +304,7 @@ export default function CatalogueShow({
 
   const selectedVariant = variants.find((variant) => variant.id === variantId);
   const stock = selectedVariant?.stock ?? product.stock;
-  const canBuy = ! isPreview && (selectedVariant ? selectedVariant.is_purchasable : product.is_purchasable);
+  const canBuy = ! isPreview;
   const useButtons = variants.length > 0 && variants.length <= 6;
   const selectedPricing = selectedVariant
     ? {
@@ -458,7 +458,6 @@ export default function CatalogueShow({
                   id="qty"
                   type="number"
                   min={1}
-                  max={99}
                   value={quantity}
                   onChange={(event) => setQuantity(Math.max(1, Number(event.target.value) || 1))}
                   className="mt-1.5 w-32 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono tabular-nums"

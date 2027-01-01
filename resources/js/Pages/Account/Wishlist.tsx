@@ -34,36 +34,24 @@ export default function Wishlist({ products }: { products: ProductCardType[] }) 
                 {product.pricing ? (
                   <p className="mt-1 text-sm text-slate-800">{formatMoney(product.pricing.effective_price, product.pricing.currency)}</p>
                 ) : null}
-                <p className="mt-1 text-sm text-slate-500">{product.stock?.label ?? (product.is_purchasable ? 'Available' : 'Unavailable')}</p>
+                <p className="mt-1 text-sm text-emerald-700">In stock</p>
               </div>
               <div className="flex flex-col gap-2 sm:items-end">
                 <div className="flex flex-wrap gap-2">
-                  {product.is_purchasable ? (
-                    <Button
-                      variant="gold"
-                      onClick={() => {
-                        void addCartItem({ product_id: product.id, quantity: 1 }).then(() => {
-                          window.dispatchEvent(new CustomEvent('ss:open-cart'));
-                        });
-                      }}
-                    >
-                      Add to cart
-                    </Button>
-                  ) : null}
+                  <Button
+                    variant="gold"
+                    onClick={() => {
+                      void addCartItem({ product_id: product.id, quantity: 1 }).then(() => {
+                        window.dispatchEvent(new CustomEvent('ss:open-cart'));
+                      });
+                    }}
+                  >
+                    Add to cart
+                  </Button>
                   <Button variant="ghost" onClick={() => router.post('/wishlist', { product_id: product.id }, { preserveScroll: true })}>
                     Remove
                   </Button>
                 </div>
-                {!product.is_purchasable ? (
-                  <div className="w-full sm:w-72">
-                    <BackInStockAlert
-                      compact
-                      slug={product.slug}
-                      productName={product.name}
-                      initialEmail={page.props.auth?.user?.email ?? ''}
-                    />
-                  </div>
-                ) : null}
               </div>
             </li>
           ))}

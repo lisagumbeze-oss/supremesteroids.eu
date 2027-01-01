@@ -73,11 +73,7 @@ class StructuredDataService
     {
         $pricing = $this->pricing->calculateProductPrice($product);
         $stock = $this->presentation->stock($product);
-        $availability = match ($stock['code']) {
-            'IN_STOCK', 'LOW_STOCK' => 'https://schema.org/InStock',
-            'OUT_OF_STOCK' => 'https://schema.org/OutOfStock',
-            default => 'https://schema.org/PreOrder',
-        };
+        $availability = 'https://schema.org/InStock';
 
         $approved = Review::query()
             ->where('product_id', $product->id)
