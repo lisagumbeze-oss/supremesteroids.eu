@@ -4,7 +4,7 @@
   "maxPercent": 15,
   "stepPercent": 0.5,
   "distribution": "uniform",
-  "seed": "ss-eu-cut-2026-12-30-a7f9",
+  "seed": "ss-eu-2027-01-01-round2",
   "marginFloorPercent": 10,
   "rounding": {
     "strategy": "storeDefault",

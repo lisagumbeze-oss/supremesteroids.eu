@@ -1,0 +1,6538 @@
+{
+  "adjustmentId": "adj-round2-2027-01-01",
+  "round": 2,
+  "createdAt": "2027-01-01T20:36:19.446Z",
+  "seed": "ss-eu-2027-01-01-round2",
+  "mode": "permanent",
+  "products": [
+    {
+      "sku": "REF-0001",
+      "slug": "testosterone-e-300-test-e-pharmaqo-labs",
+      "price": 35.9,
+      "compare_at_price": null
+    },
+    {
+      "sku": "76059032",
+      "slug": "testosterone-enanthate-300-proper-labs",
+      "price": 34.23,
+      "compare_at_price": null
+    },
+    {
+      "sku": "66611729",
+      "slug": "testosterone-cypionate-200-proper-labs",
+      "price": 30.54,
+      "compare_at_price": null
+    },
+    {
+      "sku": "79894943",
+      "slug": "anavar-10mg-pharmaqo-labs",
+      "price": 41.82,
+      "compare_at_price": null
+    },
+    {
+      "sku": "52541651",
+      "slug": "anavar-50mg-pharmaqo-labs",
+      "price": 72.89,
+      "compare_at_price": null
+    },
+    {
+      "sku": "45988528",
+      "slug": "tri-ester-test-400-pharmaqo-labs",
+      "price": 38.71,
+      "compare_at_price": null
+    },
+    {
+      "sku": "57503211",
+      "slug": "supersus-400-pharmaqo-labs",
+      "price": 38.85,
+      "compare_at_price": null
+    },
+    {
+      "sku": "11795475",
+      "slug": "masteron-e-200-pharmaqo-labs",
+      "price": 52.11,
+      "compare_at_price": null
+    },
+    {
+      "sku": "82571631",
+      "slug": "tadafire-20-kamagra-tadalafil-20mg10tabs",
+      "price": 11,
+      "compare_at_price": null
+    },
+    {
+      "sku": "10987922",
+      "slug": "clenbuterol-pharmaqo-labs",
+      "price": 28.59,
+      "compare_at_price": null
+    },
+    {
+      "sku": "95410204",
+      "slug": "trenabolone-ace-pharmaqo-labs",
+      "price": 38.19,
+      "compare_at_price": null
+    },
+    {
+      "sku": "49118362",
+      "slug": "testosterone-gel-5g-x14",
+      "price": 41.57,
+      "compare_at_price": null
+    },
+    {
+      "sku": "54287678",
+      "slug": "nandrolone-decanoate-300-proper-labs",
+      "price": 33.45,
+      "compare_at_price": 38.61
+    },
+    {
+      "sku": "REF-0014",
+      "slug": "dianabol-10mg-pharmaqo-labs",
+      "price": 28.7,
+      "compare_at_price": null
+    },
+    {
+      "sku": "33681455",
+      "slug": "kamagra-gold-50mg",
+      "price": 11.35,
+      "compare_at_price": 15.75
+    },
+    {
+      "sku": "97290133",
+      "slug": "testex-c-200-pharmaqo-labs",
+      "price": 34.43,
+      "compare_at_price": null
+    },
+    {
+      "sku": "24490788",
+      "slug": "tamoxifen-nolvadex-20mg-pharmaqo-labs",
+      "price": 31.24,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0018",
+      "slug": "sustanon-250-pharmaqo-labs",
+      "price": 33.84,
+      "compare_at_price": null
+    },
+    {
+      "sku": "41726632",
+      "slug": "dianabol-proper-labs-100tabs-25mg",
+      "price": 45,
+      "compare_at_price": null
+    },
+    {
+      "sku": "90362735",
+      "slug": "superbolan-400-pharmaqo-labs",
+      "price": 50.92,
+      "compare_at_price": null
+    },
+    {
+      "sku": "80079759",
+      "slug": "pct-tabs-pharmaqo-labs-60tab100mg",
+      "price": 46.02,
+      "compare_at_price": null
+    },
+    {
+      "sku": "49860729",
+      "slug": "intex-pharma-viagra-50mg-x-25-tabs",
+      "price": 25.95,
+      "compare_at_price": null
+    },
+    {
+      "sku": "17442036",
+      "slug": "dianabol-10mg-proper-labs",
+      "price": 26.01,
+      "compare_at_price": 29.61
+    },
+    {
+      "sku": "23419374",
+      "slug": "trenbolone-e-200-pharmaqo-labs",
+      "price": 48.07,
+      "compare_at_price": null
+    },
+    {
+      "sku": "26679235",
+      "slug": "boldenone-300-pharmaqo-labs",
+      "price": 37.29,
+      "compare_at_price": null
+    },
+    {
+      "sku": "87468269",
+      "slug": "testosterone-mix3-400-proper-labs",
+      "price": 35.58,
+      "compare_at_price": null
+    },
+    {
+      "sku": "69879260",
+      "slug": "clenbuterol-proper-labs",
+      "price": 25.71,
+      "compare_at_price": null
+    },
+    {
+      "sku": "11588287",
+      "slug": "hcg-eutrig-hp-5000-iu",
+      "price": 25.37,
+      "compare_at_price": null
+    },
+    {
+      "sku": "63142434",
+      "slug": "winstrol-50mg-pharmaqo-labs",
+      "price": 52.5,
+      "compare_at_price": null
+    },
+    {
+      "sku": "98518197",
+      "slug": "arimidex-1mg-pharmaqo-labs",
+      "price": 37.96,
+      "compare_at_price": null
+    },
+    {
+      "sku": "19404967",
+      "slug": "intex-pharma-cialis-20mg-25tb-tadalafil",
+      "price": 21.63,
+      "compare_at_price": null
+    },
+    {
+      "sku": "72463060",
+      "slug": "hemi-pharma-hcg-5000iu",
+      "price": 26.55,
+      "compare_at_price": null
+    },
+    {
+      "sku": "80895400",
+      "slug": "intex-pharma-hcg-5000iu",
+      "price": 29.58,
+      "compare_at_price": null
+    },
+    {
+      "sku": "10474569",
+      "slug": "nandrodec-300-pharmaqo-labs",
+      "price": 37.97,
+      "compare_at_price": null
+    },
+    {
+      "sku": "78397340",
+      "slug": "hemi-pharma-test-enanthate-300",
+      "price": 32.19,
+      "compare_at_price": null
+    },
+    {
+      "sku": "38581310",
+      "slug": "winstrol-10mg-pharmaqo-labs",
+      "price": 29.66,
+      "compare_at_price": null
+    },
+    {
+      "sku": "72584093",
+      "slug": "qomatropin-hgh-100iu-pharmaqo-labs",
+      "price": 174.53,
+      "compare_at_price": null
+    },
+    {
+      "sku": "65059406",
+      "slug": "hcg-5000iu-pharmaqo-labs",
+      "price": 38.41,
+      "compare_at_price": null
+    },
+    {
+      "sku": "29043267",
+      "slug": "clenbuterol-spiropent-40mcg100tabs-syncom-labs",
+      "price": 35.11,
+      "compare_at_price": null
+    },
+    {
+      "sku": "65363931",
+      "slug": "intexpharma-retatrutide-prefilled-pen",
+      "price": 131.25,
+      "compare_at_price": null
+    },
+    {
+      "sku": "43000995",
+      "slug": "intex-pharma-te-300-testosterone-enanthate-test-e",
+      "price": 34.52,
+      "compare_at_price": null
+    },
+    {
+      "sku": "62935288",
+      "slug": "intex-pharma-caber-025mg-10tabs",
+      "price": 18.06,
+      "compare_at_price": 25.8
+    },
+    {
+      "sku": "64548820",
+      "slug": "anadrol-50mg-pharmaqo-labs",
+      "price": 41.04,
+      "compare_at_price": 45.5
+    },
+    {
+      "sku": "31094478",
+      "slug": "anavar-10mg-proper-labs",
+      "price": 36.58,
+      "compare_at_price": null
+    },
+    {
+      "sku": "93662235",
+      "slug": "trenbolone-hexy-pharmaqo-labs",
+      "price": 52.41,
+      "compare_at_price": null
+    },
+    {
+      "sku": "61427486",
+      "slug": "testosterone-propionate-100-proper-labs",
+      "price": 26.16,
+      "compare_at_price": null
+    },
+    {
+      "sku": "62738997",
+      "slug": "npp-100-proper-labs",
+      "price": 27.75,
+      "compare_at_price": 31.23
+    },
+    {
+      "sku": "38242122",
+      "slug": "sustanon-250-beligas-pharmaceuticals",
+      "price": 30.01,
+      "compare_at_price": null
+    },
+    {
+      "sku": "34788714",
+      "slug": "intex-pharma-test-cyp-200mg1ml",
+      "price": 31.86,
+      "compare_at_price": null
+    },
+    {
+      "sku": "15259680",
+      "slug": "intex-pharma-pct-100-tabs",
+      "price": 30.6,
+      "compare_at_price": null
+    },
+    {
+      "sku": "76597878",
+      "slug": "intex-pharma-anadrol-25mg-x-100-tabs",
+      "price": 26.25,
+      "compare_at_price": null
+    },
+    {
+      "sku": "51527421",
+      "slug": "anadrol-50mg-proper-labs",
+      "price": 37.54,
+      "compare_at_price": null
+    },
+    {
+      "sku": "48979494",
+      "slug": "winstrol-10mg-proper-labs",
+      "price": 25.42,
+      "compare_at_price": null
+    },
+    {
+      "sku": "39874965",
+      "slug": "arimidex-1mg-proper-labs",
+      "price": 35.11,
+      "compare_at_price": null
+    },
+    {
+      "sku": "24021248",
+      "slug": "buy-t3-proper-labs-online-uk",
+      "price": 28.95,
+      "compare_at_price": null
+    },
+    {
+      "sku": "29547302",
+      "slug": "methandienone-dianabol-10mg-100tabs-syncom-labs",
+      "price": 31.06,
+      "compare_at_price": 38.18
+    },
+    {
+      "sku": "38117990",
+      "slug": "intex-pharma-t400-test-400",
+      "price": 35.06,
+      "compare_at_price": null
+    },
+    {
+      "sku": "88027908",
+      "slug": "rad-140-20mg-pharmaqo-labs",
+      "price": 77.79,
+      "compare_at_price": null
+    },
+    {
+      "sku": "89331583",
+      "slug": "stanozolol-winstrol-10mg-100tabs-syncom-labs",
+      "price": 39.51,
+      "compare_at_price": null
+    },
+    {
+      "sku": "20290690",
+      "slug": "intex-pharma-human-growth-hormone-hgh-100iu-10-x-10ius-vials",
+      "price": 163.4,
+      "compare_at_price": null
+    },
+    {
+      "sku": "17912078",
+      "slug": "turinabol-10mg-pharmaqo-labs",
+      "price": 43.03,
+      "compare_at_price": null
+    },
+    {
+      "sku": "64971654",
+      "slug": "superdrol-25-pharmaqo-labs",
+      "price": 62.73,
+      "compare_at_price": null
+    },
+    {
+      "sku": "83565084",
+      "slug": "winstrol-50mg-proper-labs",
+      "price": 44.21,
+      "compare_at_price": null
+    },
+    {
+      "sku": "16258725",
+      "slug": "boldenone-undecylenate-300-proper-labs",
+      "price": 32.13,
+      "compare_at_price": 34.01
+    },
+    {
+      "sku": "55827528",
+      "slug": "testosterone-cypionate-200-beligas-pharmaceuticals",
+      "price": 33.16,
+      "compare_at_price": 34.91
+    },
+    {
+      "sku": "83346863",
+      "slug": "deca-300-nandrolone-decanoate-syncom-labs",
+      "price": 47.49,
+      "compare_at_price": null
+    },
+    {
+      "sku": "76883925",
+      "slug": "intex-pharma-nd-300-nandrolone-decanoate",
+      "price": 37.59,
+      "compare_at_price": null
+    },
+    {
+      "sku": "33665686",
+      "slug": "intex-pharma-turinabol-10mg-x-100-tabs",
+      "price": 36.75,
+      "compare_at_price": null
+    },
+    {
+      "sku": "96878099",
+      "slug": "intexpharma-cardarine-gsk-516",
+      "price": 32.3,
+      "compare_at_price": null
+    },
+    {
+      "sku": "23883745",
+      "slug": "trenbolone-acetate-100-proper-labs",
+      "price": 34.98,
+      "compare_at_price": null
+    },
+    {
+      "sku": "91539418",
+      "slug": "tri-tren-pharmaqo-labs",
+      "price": 51.81,
+      "compare_at_price": null
+    },
+    {
+      "sku": "57323033",
+      "slug": "bulking-stack-2-proper-labs",
+      "price": 187,
+      "compare_at_price": 202.64
+    },
+    {
+      "sku": "75051817",
+      "slug": "intex-pharma-primo-e-100-methenolone-enanthate-10",
+      "price": 52.5,
+      "compare_at_price": null
+    },
+    {
+      "sku": "78571756",
+      "slug": "intex-pharma-npp-100-nandrolone-phenylpropionate",
+      "price": 31.5,
+      "compare_at_price": null
+    },
+    {
+      "sku": "80184778",
+      "slug": "intex-pharma-tm-400",
+      "price": 36.87,
+      "compare_at_price": 43.03
+    },
+    {
+      "sku": "75623166",
+      "slug": "intex-pharma-tpm-400",
+      "price": 67.13,
+      "compare_at_price": null
+    },
+    {
+      "sku": "90689277",
+      "slug": "intex-pharma-bacteriostatic-water-10ml",
+      "price": 11.97,
+      "compare_at_price": null
+    },
+    {
+      "sku": "72123476",
+      "slug": "long-power-60mg-proper-labs",
+      "price": 17.01,
+      "compare_at_price": null
+    },
+    {
+      "sku": "21356595",
+      "slug": "salbutamol-4mg-proper-labs",
+      "price": 28.39,
+      "compare_at_price": null
+    },
+    {
+      "sku": "60137398",
+      "slug": "proviron-pharmaqo-labs-50tab-25mg",
+      "price": 33.84,
+      "compare_at_price": null
+    },
+    {
+      "sku": "62219414",
+      "slug": "igf1-des-1-3-pharmaqo-labs",
+      "price": 33.45,
+      "compare_at_price": null
+    },
+    {
+      "sku": "82305953",
+      "slug": "for-women-kamagra-lovegra-4tab-100mg",
+      "price": 11.09,
+      "compare_at_price": 15.39
+    },
+    {
+      "sku": "22586813",
+      "slug": "2ml-syringes-pack-of-10",
+      "price": 3.58,
+      "compare_at_price": null
+    },
+    {
+      "sku": "37267825",
+      "slug": "3ml-syringes-pack-of-10",
+      "price": 3.54,
+      "compare_at_price": null
+    },
+    {
+      "sku": "24419693",
+      "slug": "hemi-pharma-testosterone-propionate",
+      "price": 22.1,
+      "compare_at_price": null
+    },
+    {
+      "sku": "39633983",
+      "slug": "hemi-pharma-testosterone-cypionate-250mg",
+      "price": 25.06,
+      "compare_at_price": null
+    },
+    {
+      "sku": "82351676",
+      "slug": "hemi-pharma-mass-mix-500",
+      "price": 60.03,
+      "compare_at_price": null
+    },
+    {
+      "sku": "93660265",
+      "slug": "intex-pharma-tren-mix-200mg-1ml",
+      "price": 43,
+      "compare_at_price": null
+    },
+    {
+      "sku": "26165850",
+      "slug": "intex-pharma-rip-400-400mg-ml",
+      "price": 53.1,
+      "compare_at_price": null
+    },
+    {
+      "sku": "46806128",
+      "slug": "intex-pharma-sustanon-250mg-ml",
+      "price": 32.49,
+      "compare_at_price": null
+    },
+    {
+      "sku": "51748033",
+      "slug": "intex-pharma-clenbuterol-clen-40mcg-x-100-tabs",
+      "price": 41.28,
+      "compare_at_price": null
+    },
+    {
+      "sku": "84392020",
+      "slug": "intex-pharma-var-10-10mg-x-100-tabs-anavar",
+      "price": 50.74,
+      "compare_at_price": null
+    },
+    {
+      "sku": "83485175",
+      "slug": "intex-pharma-yohimbine-hydrochloride-15mg-x-60-tabs",
+      "price": 31.68,
+      "compare_at_price": null
+    },
+    {
+      "sku": "98954760",
+      "slug": "intex-pharma-semaglutide-5mg",
+      "price": 55.25,
+      "compare_at_price": null
+    },
+    {
+      "sku": "11188298",
+      "slug": "sustanon-250-proper-labs",
+      "price": 28.29,
+      "compare_at_price": null
+    },
+    {
+      "sku": "14011546",
+      "slug": "anavar-50mg-proper-labs",
+      "price": 71.51,
+      "compare_at_price": null
+    },
+    {
+      "sku": "78088819",
+      "slug": "himalaya-liv52-liver-care-tablets-100-tabs",
+      "price": 7.74,
+      "compare_at_price": null
+    },
+    {
+      "sku": "11780776",
+      "slug": "buy-t3-pharmaqo-online-uk",
+      "price": 31.55,
+      "compare_at_price": 34.2
+    },
+    {
+      "sku": "15255329",
+      "slug": "bulking-stack-1-proper-labs",
+      "price": 211.2,
+      "compare_at_price": 222.9
+    },
+    {
+      "sku": "16581212",
+      "slug": "testosterone-propionate-100mg-beligas-pharmaceuticals",
+      "price": 24.57,
+      "compare_at_price": null
+    },
+    {
+      "sku": "69553668",
+      "slug": "power-erection-20mg-proper-labs",
+      "price": 8.55,
+      "compare_at_price": null
+    },
+    {
+      "sku": "80900444",
+      "slug": "igf1-lr3-pharmaqo-labs",
+      "price": 175.5,
+      "compare_at_price": null
+    },
+    {
+      "sku": "90982020",
+      "slug": "oxydrol-pharmaqo-labs",
+      "price": 39.07,
+      "compare_at_price": null
+    },
+    {
+      "sku": "28596498",
+      "slug": "evotropin-hgh-100iu-evotech",
+      "price": 168.68,
+      "compare_at_price": null
+    },
+    {
+      "sku": "56548126",
+      "slug": "proviron-proper-labs-50tab-25mg",
+      "price": 31.23,
+      "compare_at_price": 33.84
+    },
+    {
+      "sku": "24060083",
+      "slug": "proper-power-erection-proper-labs-20tabs-20mg",
+      "price": 14.96,
+      "compare_at_price": 16.73
+    },
+    {
+      "sku": "69796253",
+      "slug": "androbolan-400-pharmaqo-labs",
+      "price": 64.89,
+      "compare_at_price": null
+    },
+    {
+      "sku": "19473144",
+      "slug": "semaglutide-5mg-pharmaqo",
+      "price": 68.64,
+      "compare_at_price": 74.73
+    },
+    {
+      "sku": "29140437",
+      "slug": "mgf-pharmaqo-labs",
+      "price": 33.35,
+      "compare_at_price": null
+    },
+    {
+      "sku": "76694359",
+      "slug": "ment-50-pharmaqo-labs",
+      "price": 67.92,
+      "compare_at_price": null
+    },
+    {
+      "sku": "96376745",
+      "slug": "bulking-tablets-stack-oral-only-pharmaqo-labs",
+      "price": 89.78,
+      "compare_at_price": 96.51
+    },
+    {
+      "sku": "20193908",
+      "slug": "testosterone-enanthate-ultima-enan-250mg10ml",
+      "price": 35.82,
+      "compare_at_price": null
+    },
+    {
+      "sku": "14128584",
+      "slug": "winstrol-lite-stanozolol-100tabs10mg-beligas-pharmaceuticals",
+      "price": 26.31,
+      "compare_at_price": 29.83
+    },
+    {
+      "sku": "85531979",
+      "slug": "testo-prop-100-testosterone-propionate-syncom-labs",
+      "price": 35.31,
+      "compare_at_price": null
+    },
+    {
+      "sku": "58925594",
+      "slug": "cabaser-cabergolin",
+      "price": 86.91,
+      "compare_at_price": null
+    },
+    {
+      "sku": "48678817",
+      "slug": "hemi-pharma-masteron-e-drostanolone-200",
+      "price": 59.34,
+      "compare_at_price": null
+    },
+    {
+      "sku": "13826903",
+      "slug": "hemi-pharma-tadalafil",
+      "price": 20.4,
+      "compare_at_price": null
+    },
+    {
+      "sku": "18909852",
+      "slug": "hemi-pharma-nandrolone-decanoate-300",
+      "price": 35.47,
+      "compare_at_price": null
+    },
+    {
+      "sku": "74896048",
+      "slug": "intex-pharma-tren-ace-100-trenbolone-acetate",
+      "price": 34.6,
+      "compare_at_price": null
+    },
+    {
+      "sku": "86907261",
+      "slug": "intex-pharma-eq-300-boldenone-undecylenate",
+      "price": 32.49,
+      "compare_at_price": null
+    },
+    {
+      "sku": "25941927",
+      "slug": "intex-pharma-dbol-10mg-x-100-tabs-dianabol",
+      "price": 31.68,
+      "compare_at_price": null
+    },
+    {
+      "sku": "94715715",
+      "slug": "intex-pharma-superdrol-methyl-drostanolone-10mg-x-100-tabs",
+      "price": 40.5,
+      "compare_at_price": null
+    },
+    {
+      "sku": "87118821",
+      "slug": "intex-pharma-clomid-50mg-x-60-tabs",
+      "price": 22.49,
+      "compare_at_price": null
+    },
+    {
+      "sku": "18697141",
+      "slug": "intex-pharma-nolvadex-tamoxifen-20mg-x-60-tabs",
+      "price": 36.75,
+      "compare_at_price": null
+    },
+    {
+      "sku": "78126290",
+      "slug": "yk11-10mg",
+      "price": 50.95,
+      "compare_at_price": null
+    },
+    {
+      "sku": "67719041",
+      "slug": "beginners-bulking-stack-injectable-tablets-pharmaqo-labs",
+      "price": 178.5,
+      "compare_at_price": 187.58
+    },
+    {
+      "sku": "75621151",
+      "slug": "cutting-tablets-stack-oral-only-pharmaqo-labs",
+      "price": 162.12,
+      "compare_at_price": 167.82
+    },
+    {
+      "sku": "19784995",
+      "slug": "post-cycle-pct-stack-1",
+      "price": 113.1,
+      "compare_at_price": 130.24
+    },
+    {
+      "sku": "60889396",
+      "slug": "beginners-bulking-cycle-injectable",
+      "price": 231.81,
+      "compare_at_price": 242.81
+    },
+    {
+      "sku": "90584036",
+      "slug": "bulking-stack-injectable-tablets-pharmaqo-labs",
+      "price": 212.4,
+      "compare_at_price": 220.07
+    },
+    {
+      "sku": "31079746",
+      "slug": "beginners-tablets-bulking-cycle-oral",
+      "price": 247.8,
+      "compare_at_price": 267.54
+    },
+    {
+      "sku": "72252548",
+      "slug": "sarms-cutting-stack",
+      "price": 96.25,
+      "compare_at_price": 110.07
+    },
+    {
+      "sku": "91993852",
+      "slug": "post-cycle-therapy-stack-pct-pharmaqo-labs",
+      "price": 101.53,
+      "compare_at_price": 104.14
+    },
+    {
+      "sku": "56125080",
+      "slug": "stenabolic-sr-9009-10mg",
+      "price": 50.36,
+      "compare_at_price": null
+    },
+    {
+      "sku": "19060629",
+      "slug": "sarms-bulking-stack",
+      "price": 102.6,
+      "compare_at_price": 119.53
+    },
+    {
+      "sku": "64087395",
+      "slug": "hard-big-muscle-stack-1-proper-labs",
+      "price": 232.7,
+      "compare_at_price": 255.34
+    },
+    {
+      "sku": "24253863",
+      "slug": "weight-loss-tablets-stack-1",
+      "price": 77.4,
+      "compare_at_price": 89.18
+    },
+    {
+      "sku": "53081535",
+      "slug": "lean-muscle-cutting-stack-2-proper-labs",
+      "price": 214.8,
+      "compare_at_price": 232.07
+    },
+    {
+      "sku": "44562449",
+      "slug": "weight-loss-tablets-stack-pharmaqo-labs",
+      "price": 130.67,
+      "compare_at_price": 135.4
+    },
+    {
+      "sku": "14363326",
+      "slug": "get-big-stack-1",
+      "price": 212.4,
+      "compare_at_price": 238.33
+    },
+    {
+      "sku": "33231441",
+      "slug": "hard-big-muscle-stack-2",
+      "price": 213.75,
+      "compare_at_price": 226.83
+    },
+    {
+      "sku": "38691479",
+      "slug": "lean-muscle-cutting-stack-1-proper-labs",
+      "price": 154.8,
+      "compare_at_price": 168.04
+    },
+    {
+      "sku": "87898825",
+      "slug": "methyltrienolone-1mg-pharmaqo-labs",
+      "price": 39.29,
+      "compare_at_price": 43.77
+    },
+    {
+      "sku": "94133064",
+      "slug": "fermawin-2-5mg-100-tabs-pharmaqo-labs",
+      "price": 28.23,
+      "compare_at_price": null
+    },
+    {
+      "sku": "56081704",
+      "slug": "fermaprovi-5mg-100-tabs-pharmaqo-labs",
+      "price": 34.43,
+      "compare_at_price": null
+    },
+    {
+      "sku": "42671520",
+      "slug": "cutting-stack-injectable-tablets-pharmaqo-labs",
+      "price": 209.4,
+      "compare_at_price": null
+    },
+    {
+      "sku": "82280304",
+      "slug": "post-cycle-pct-stack-2",
+      "price": 132.75,
+      "compare_at_price": 148.24
+    },
+    {
+      "sku": "59356108",
+      "slug": "masteron-p-pharmaqo-labs",
+      "price": 34.91,
+      "compare_at_price": null
+    },
+    {
+      "sku": "16598979",
+      "slug": "beginners-cutting-stack-injectable-tablets-pharmaqo-labs",
+      "price": 162.17,
+      "compare_at_price": 166.31
+    },
+    {
+      "sku": "REF-0150",
+      "slug": "sr-9009-pharmaqo-labs",
+      "price": 67.76,
+      "compare_at_price": null
+    },
+    {
+      "sku": "70711035",
+      "slug": "halotestin-pharmaqo-labs-10mg-60tabs",
+      "price": 52.11,
+      "compare_at_price": null
+    },
+    {
+      "sku": "89034828",
+      "slug": "yk11-5mg-pharmaqo-labs",
+      "price": 34.43,
+      "compare_at_price": null
+    },
+    {
+      "sku": "93828037",
+      "slug": "testolone-rad140-deus-medical",
+      "price": 34.51,
+      "compare_at_price": null
+    },
+    {
+      "sku": "59106096",
+      "slug": "dapoxetine-60mg-pharmaqo-labs-60mg-x-50-pills",
+      "price": 47.21,
+      "compare_at_price": null
+    },
+    {
+      "sku": "81992900",
+      "slug": "trenbolone-hex-100mg-pharmaqo-labs-amps",
+      "price": 57.53,
+      "compare_at_price": 59.25
+    },
+    {
+      "sku": "49860851",
+      "slug": "caber-cabergoline-pharmaqo-labs-10tab1mg",
+      "price": 71.11,
+      "compare_at_price": null
+    },
+    {
+      "sku": "46965857",
+      "slug": "boldenone-undecylenate-ultima-bold-250mg",
+      "price": 34.51,
+      "compare_at_price": null
+    },
+    {
+      "sku": "42198928",
+      "slug": "testosterone-propionate-150mg-beligas-pharmaceuticals",
+      "price": 33.92,
+      "compare_at_price": null
+    },
+    {
+      "sku": "16673234",
+      "slug": "sustanon-300-testosterone-mix-syncom-labs",
+      "price": 35.71,
+      "compare_at_price": 43.77
+    },
+    {
+      "sku": "67048496",
+      "slug": "anapolon-oxymetholone-25mg-100tabs-syncom-labs",
+      "price": 44.91,
+      "compare_at_price": null
+    },
+    {
+      "sku": "62702345",
+      "slug": "tamoxifen-nolvadex-20mg-100tabs-syncom-labs",
+      "price": 40.19,
+      "compare_at_price": null
+    },
+    {
+      "sku": "69646116",
+      "slug": "winstrol-stanozolol-100tabs50mg-beligas-pharmaceuticals",
+      "price": 84.92,
+      "compare_at_price": null
+    },
+    {
+      "sku": "28814250",
+      "slug": "npp-nandrolone-phenylpropionate-100mg-beligas-pharmaceuticals",
+      "price": 30,
+      "compare_at_price": 34.43
+    },
+    {
+      "sku": "11070425",
+      "slug": "oral-turinabol-10mg-100caps-syncom-labs",
+      "price": 57.11,
+      "compare_at_price": null
+    },
+    {
+      "sku": "43275527",
+      "slug": "5ml-syringes-pack-of-10",
+      "price": 3.52,
+      "compare_at_price": null
+    },
+    {
+      "sku": "59383645",
+      "slug": "tudca-180mg-100caps-syncom-labs",
+      "price": 43.91,
+      "compare_at_price": null
+    },
+    {
+      "sku": "80329038",
+      "slug": "npp-100-nandrolone-phenylpropionate-syncom-labs",
+      "price": 44.16,
+      "compare_at_price": null
+    },
+    {
+      "sku": "92610143",
+      "slug": "bolden-u-300-boldenone-undecylenate-syncom-labs",
+      "price": 45.15,
+      "compare_at_price": null
+    },
+    {
+      "sku": "84776004",
+      "slug": "deus-medical-clenomed-40",
+      "price": 17.51,
+      "compare_at_price": null
+    },
+    {
+      "sku": "99498389",
+      "slug": "deus-medical-ghk-cu-50",
+      "price": 42.91,
+      "compare_at_price": 68.8
+    },
+    {
+      "sku": "10104680",
+      "slug": "yohimbine-hcl-10mg-100caps-syncom-labs",
+      "price": 40.19,
+      "compare_at_price": 44.3
+    },
+    {
+      "sku": "41959918",
+      "slug": "hemi-pharma-tmp-mix-400mg",
+      "price": 59.34,
+      "compare_at_price": null
+    },
+    {
+      "sku": "20898807",
+      "slug": "hemi-pharma-test-mix-400",
+      "price": 33.74,
+      "compare_at_price": null
+    },
+    {
+      "sku": "72414552",
+      "slug": "hemi-pharma-sustanon-250",
+      "price": 31.86,
+      "compare_at_price": null
+    },
+    {
+      "sku": "93877806",
+      "slug": "hemi-pharma-trenbolone-ace",
+      "price": 33.25,
+      "compare_at_price": null
+    },
+    {
+      "sku": "17757688",
+      "slug": "hemi-pharma-hgh",
+      "price": 21.75,
+      "compare_at_price": null
+    },
+    {
+      "sku": "32353247",
+      "slug": "hemi-pharma-metenolone-acetate",
+      "price": 50.45,
+      "compare_at_price": null
+    },
+    {
+      "sku": "35109249",
+      "slug": "hemi-pharma-semaglutide-5mg",
+      "price": 52.46,
+      "compare_at_price": null
+    },
+    {
+      "sku": "28522744",
+      "slug": "hemi-pharma-hp-rip-mix-200",
+      "price": 34,
+      "compare_at_price": null
+    },
+    {
+      "sku": "72852843",
+      "slug": "hemi-pharma-mt2",
+      "price": 24.08,
+      "compare_at_price": null
+    },
+    {
+      "sku": "38458738",
+      "slug": "hemi-pharma-cabergoline",
+      "price": 28.16,
+      "compare_at_price": null
+    },
+    {
+      "sku": "64749895",
+      "slug": "hemi-pharma-tb-500-2mg",
+      "price": 24.94,
+      "compare_at_price": null
+    },
+    {
+      "sku": "20044002",
+      "slug": "hemi-pharma-mgf",
+      "price": 22.95,
+      "compare_at_price": null
+    },
+    {
+      "sku": "61319510",
+      "slug": "hemi-pharma-liothyronine-sodium",
+      "price": 25.65,
+      "compare_at_price": null
+    },
+    {
+      "sku": "56544976",
+      "slug": "hemi-pharma-oxandrolone-50",
+      "price": 76.99,
+      "compare_at_price": null
+    },
+    {
+      "sku": "32513991",
+      "slug": "hemi-pharma-turinabol",
+      "price": 36.7,
+      "compare_at_price": null
+    },
+    {
+      "sku": "12011938",
+      "slug": "hemi-pharma-testosterone-cypionate-200mg",
+      "price": 32.22,
+      "compare_at_price": null
+    },
+    {
+      "sku": "10317696",
+      "slug": "hemi-pharma-tb-500-10mg",
+      "price": 52.46,
+      "compare_at_price": null
+    },
+    {
+      "sku": "73146861",
+      "slug": "hemi-pharma-tirzepatide-5mg",
+      "price": 73.5,
+      "compare_at_price": null
+    },
+    {
+      "sku": "87990871",
+      "slug": "hemi-pharma-igf1-lr3",
+      "price": 36.12,
+      "compare_at_price": null
+    },
+    {
+      "sku": "93602477",
+      "slug": "hemi-pharma-tamox",
+      "price": 31.24,
+      "compare_at_price": null
+    },
+    {
+      "sku": "34848504",
+      "slug": "hemi-pharma-igf-des-1-3",
+      "price": 29.07,
+      "compare_at_price": null
+    },
+    {
+      "sku": "58952072",
+      "slug": "hemi-pharma-clomiphene-citrate",
+      "price": 31.6,
+      "compare_at_price": null
+    },
+    {
+      "sku": "77366568",
+      "slug": "hemi-pharma-trenbolone-enanthate",
+      "price": 41.9,
+      "compare_at_price": null
+    },
+    {
+      "sku": "87712055",
+      "slug": "hemi-pharma-semaglutide-10mg",
+      "price": 86,
+      "compare_at_price": null
+    },
+    {
+      "sku": "32110144",
+      "slug": "hemi-pharma-clenbuterol",
+      "price": 23.49,
+      "compare_at_price": null
+    },
+    {
+      "sku": "57885244",
+      "slug": "hemi-pharma-tren-mix",
+      "price": 42.39,
+      "compare_at_price": null
+    },
+    {
+      "sku": "73654186",
+      "slug": "hemi-pharma-boldenone-undecylenate-300",
+      "price": 32.19,
+      "compare_at_price": null
+    },
+    {
+      "sku": "48575751",
+      "slug": "hemi-pharma-mesterolone",
+      "price": 34.71,
+      "compare_at_price": null
+    },
+    {
+      "sku": "89179151",
+      "slug": "hemi-pharma-nandrolone-phenylpropionate-100",
+      "price": 29.92,
+      "compare_at_price": null
+    },
+    {
+      "sku": "65164535",
+      "slug": "hemi-pharma-oxandrolone-10",
+      "price": 51.04,
+      "compare_at_price": null
+    },
+    {
+      "sku": "73635490",
+      "slug": "hemi-pharma-metandienone",
+      "price": 22.1,
+      "compare_at_price": null
+    },
+    {
+      "sku": "90791932",
+      "slug": "hemi-pharma-sildenafil",
+      "price": 21.24,
+      "compare_at_price": null
+    },
+    {
+      "sku": "19450042",
+      "slug": "hemi-pharma-post-cycle-therapy",
+      "price": 44.37,
+      "compare_at_price": null
+    },
+    {
+      "sku": "92885039",
+      "slug": "hemi-pharma-oxymetholone",
+      "price": 35.06,
+      "compare_at_price": null
+    },
+    {
+      "sku": "53454601",
+      "slug": "hemi-pharma-stanozolol-50",
+      "price": 51.9,
+      "compare_at_price": null
+    },
+    {
+      "sku": "53840550",
+      "slug": "hemi-pharma-anastrozole",
+      "price": 27.59,
+      "compare_at_price": null
+    },
+    {
+      "sku": "31937560",
+      "slug": "intexpharma-tirzepatide-prefilled-pen",
+      "price": 135,
+      "compare_at_price": null
+    },
+    {
+      "sku": "74519401",
+      "slug": "intexpharma-nad-prefilled-pen",
+      "price": 85.5,
+      "compare_at_price": null
+    },
+    {
+      "sku": "60904483",
+      "slug": "intexpharma-semaglutide-prefilled-pen",
+      "price": 77.43,
+      "compare_at_price": 87
+    },
+    {
+      "sku": "12826838",
+      "slug": "intex-pharma-rip-200mg-1ml",
+      "price": 36.33,
+      "compare_at_price": null
+    },
+    {
+      "sku": "93258788",
+      "slug": "intex-pharma-mast-p-100-drostanolone-propionate",
+      "price": 35.4,
+      "compare_at_price": null
+    },
+    {
+      "sku": "32547789",
+      "slug": "intex-pharma-mast-e-200-drostanolone-enanthate",
+      "price": 60.9,
+      "compare_at_price": null
+    },
+    {
+      "sku": "73676452",
+      "slug": "intex-pharma-bulk-500",
+      "price": 41.76,
+      "compare_at_price": null
+    },
+    {
+      "sku": "20057526",
+      "slug": "intex-pharma-tp-100-testosterone-propionate",
+      "price": 24.92,
+      "compare_at_price": null
+    },
+    {
+      "sku": "61369471",
+      "slug": "intex-pharma-trestolone-acetate-50mg-ml-ment-50",
+      "price": 53.7,
+      "compare_at_price": null
+    },
+    {
+      "sku": "46153787",
+      "slug": "intex-ment-ace-100",
+      "price": 57.85,
+      "compare_at_price": null
+    },
+    {
+      "sku": "73755929",
+      "slug": "intex-pharma-mtren-i",
+      "price": 30.45,
+      "compare_at_price": null
+    },
+    {
+      "sku": "71090115",
+      "slug": "intex-halo-10-10-mg-x-60-tabs",
+      "price": 48.16,
+      "compare_at_price": null
+    },
+    {
+      "sku": "95183883",
+      "slug": "intex-slupp-332-5-mg-x-60-tabs",
+      "price": 35.47,
+      "compare_at_price": null
+    },
+    {
+      "sku": "43997372",
+      "slug": "intex-pharma-winstrol-10mg-x-100-tabs",
+      "price": 25.23,
+      "compare_at_price": null
+    },
+    {
+      "sku": "41494634",
+      "slug": "intex-pharma-m1t-10mg-60tabs",
+      "price": 22,
+      "compare_at_price": null
+    },
+    {
+      "sku": "44934920",
+      "slug": "intex-pharma-winstrol-50mg-x-60-tabs",
+      "price": 53.4,
+      "compare_at_price": null
+    },
+    {
+      "sku": "71835512",
+      "slug": "intex-pharma-andiwin-30mg-100tabs",
+      "price": 25.96,
+      "compare_at_price": null
+    },
+    {
+      "sku": "71904958",
+      "slug": "intex-pharma-xlean-70mg-60tabs",
+      "price": 68.4,
+      "compare_at_price": null
+    },
+    {
+      "sku": "35493749",
+      "slug": "intex-pharma-mtren-1",
+      "price": 17,
+      "compare_at_price": null
+    },
+    {
+      "sku": "18844912",
+      "slug": "intex-pharma-t3-100-tabs",
+      "price": 25.96,
+      "compare_at_price": null
+    },
+    {
+      "sku": "71756767",
+      "slug": "intex-pharma-epistan",
+      "price": 26.1,
+      "compare_at_price": null
+    },
+    {
+      "sku": "49578197",
+      "slug": "intex-pharma-letrozole-25mg-x-60-tabs",
+      "price": 24.78,
+      "compare_at_price": null
+    },
+    {
+      "sku": "26835868",
+      "slug": "intex-pharma-proviron-25mg-x-60-tabs",
+      "price": 34.52,
+      "compare_at_price": null
+    },
+    {
+      "sku": "64578606",
+      "slug": "intex-pharma-arimidex-1mg-x-60-tabs-anastrazole",
+      "price": 70.7,
+      "compare_at_price": null
+    },
+    {
+      "sku": "22675737",
+      "slug": "intex-semaglutide-1mg",
+      "price": 89,
+      "compare_at_price": null
+    },
+    {
+      "sku": "20032088",
+      "slug": "intexpharma-stenabolic-sr-9009-10mg-60tabs",
+      "price": 28.48,
+      "compare_at_price": 40.05
+    },
+    {
+      "sku": "26250411",
+      "slug": "intex-tirzepatide-2mg",
+      "price": 102,
+      "compare_at_price": null
+    },
+    {
+      "sku": "53749692",
+      "slug": "intex-retatrutide-2mg",
+      "price": 102.6,
+      "compare_at_price": null
+    },
+    {
+      "sku": "18178875",
+      "slug": "intexpharma-ostarine-mk-2866-10mg60tb",
+      "price": 26.4,
+      "compare_at_price": null
+    },
+    {
+      "sku": "27303455",
+      "slug": "intexpharma-ligandrol-lgd-4033-10mg60tabs",
+      "price": 16.02,
+      "compare_at_price": 22.25
+    },
+    {
+      "sku": "60503631",
+      "slug": "intex-pharma-myostine-yk-11-5mg-100tb",
+      "price": 53.4,
+      "compare_at_price": null
+    },
+    {
+      "sku": "15995858",
+      "slug": "intex-pharma-andarine-s4-25mg",
+      "price": 30.63,
+      "compare_at_price": null
+    },
+    {
+      "sku": "70091668",
+      "slug": "intex-set-combo",
+      "price": 26.25,
+      "compare_at_price": null
+    },
+    {
+      "sku": "78283400",
+      "slug": "intex-set-1",
+      "price": 8.55,
+      "compare_at_price": null
+    },
+    {
+      "sku": "29418836",
+      "slug": "intex-set-6",
+      "price": 53.1,
+      "compare_at_price": null
+    },
+    {
+      "sku": "73696064",
+      "slug": "intex-set-2",
+      "price": 8.75,
+      "compare_at_price": null
+    },
+    {
+      "sku": "75835369",
+      "slug": "intex-set-5",
+      "price": 8.55,
+      "compare_at_price": null
+    },
+    {
+      "sku": "43895764",
+      "slug": "intex-set-3",
+      "price": 8.64,
+      "compare_at_price": null
+    },
+    {
+      "sku": "82694305",
+      "slug": "intex-set-4",
+      "price": 8.65,
+      "compare_at_price": null
+    },
+    {
+      "sku": "86754808",
+      "slug": "pharmaqo-labs-ultimate-precontest-stack",
+      "price": 210.7,
+      "compare_at_price": 215
+    },
+    {
+      "sku": "15157774",
+      "slug": "syncom-labs-strong-fat-burning-oral-stack",
+      "price": 140.8,
+      "compare_at_price": 158.05
+    },
+    {
+      "sku": "52136338",
+      "slug": "syncom-labs-fat-burn-oral-stack",
+      "price": 92.93,
+      "compare_at_price": 101.51
+    },
+    {
+      "sku": "77329290",
+      "slug": "t3-tiromel-25mcg-50tabs-syncom-labs",
+      "price": 21.54,
+      "compare_at_price": 23.36
+    },
+    {
+      "sku": "57013262",
+      "slug": "proper-labs-beginner-stack",
+      "price": 164.35,
+      "compare_at_price": 176.89
+    },
+    {
+      "sku": "47215881",
+      "slug": "sarms-advanced-hardness-stack",
+      "price": 102.6,
+      "compare_at_price": 111.15
+    },
+    {
+      "sku": "61639146",
+      "slug": "proper-labs-beginner-stack-first-bulking-cycle",
+      "price": 147.68,
+      "compare_at_price": 161.55
+    },
+    {
+      "sku": "22727503",
+      "slug": "proper-labs-fat-burn-stack",
+      "price": 53.1,
+      "compare_at_price": 57.35
+    },
+    {
+      "sku": "21325319",
+      "slug": "proper-labs-beginner-stack-first-full-injection-cycle",
+      "price": 129.78,
+      "compare_at_price": 142.84
+    },
+    {
+      "sku": "81787313",
+      "slug": "proper-labs-fat-burning-stack-extreme",
+      "price": 119,
+      "compare_at_price": 126.31
+    },
+    {
+      "sku": "48388480",
+      "slug": "proper-labs-bulking-stack-classic",
+      "price": 216,
+      "compare_at_price": 234.27
+    },
+    {
+      "sku": "31899545",
+      "slug": "proper-labs-cutting-oral-stack-tablets-only",
+      "price": 130.5,
+      "compare_at_price": 141.55
+    },
+    {
+      "sku": "19402606",
+      "slug": "proper-labs-bulking-oral-stack",
+      "price": 82.65,
+      "compare_at_price": 90.22
+    },
+    {
+      "sku": "96831413",
+      "slug": "needles-syringes-x10",
+      "price": 6.06,
+      "compare_at_price": null
+    },
+    {
+      "sku": "81052601",
+      "slug": "kamagra-jelly",
+      "price": 17.29,
+      "compare_at_price": 21.54
+    },
+    {
+      "sku": "60534295",
+      "slug": "anavar-oxandrolone-50mg100tabs-beligas-pharmaceutical",
+      "price": 68.31,
+      "compare_at_price": null
+    },
+    {
+      "sku": "85470819",
+      "slug": "etho-testosterone-enanthate-300mg-beligas-pharmaceuticals",
+      "price": 38.18,
+      "compare_at_price": null
+    },
+    {
+      "sku": "11055033",
+      "slug": "10x-small-syringe-needle-for-peptides",
+      "price": 5.34,
+      "compare_at_price": null
+    },
+    {
+      "sku": "61239396",
+      "slug": "primobolan-depot-pharmaqo-labs",
+      "price": 48.68,
+      "compare_at_price": null
+    },
+    {
+      "sku": "11635401",
+      "slug": "fastrip150-pharmaqo-labs",
+      "price": 42.54,
+      "compare_at_price": null
+    },
+    {
+      "sku": "82215998",
+      "slug": "masteron-propionate-100mg-beligas-pharmaceuticals",
+      "price": 34.23,
+      "compare_at_price": null
+    },
+    {
+      "sku": "58173859",
+      "slug": "intex-pharma-anavar-50-50mg-x-60-tabs-var50",
+      "price": 35.91,
+      "compare_at_price": null
+    },
+    {
+      "sku": "72172380",
+      "slug": "testo-enan-300-testosterone-enanthate-syncom-labs",
+      "price": 37.54,
+      "compare_at_price": 42.79
+    },
+    {
+      "sku": "25038855",
+      "slug": "testo-cyp-200-testosterone-cypionate-syncom-labs",
+      "price": 35.51,
+      "compare_at_price": 42.63
+    },
+    {
+      "sku": "84639744",
+      "slug": "clomid-50mg-pharmaqo-labs",
+      "price": 34.97,
+      "compare_at_price": null
+    },
+    {
+      "sku": "68038778",
+      "slug": "trt-formula-pharmaqo-labs-200-5mg",
+      "price": 32.47,
+      "compare_at_price": 34.23
+    },
+    {
+      "sku": "61799963",
+      "slug": "anavar-lite-oxandrolone-10mg-100tabs-beligas-pharmaceuticals",
+      "price": 38.84,
+      "compare_at_price": 41.43
+    },
+    {
+      "sku": "89476261",
+      "slug": "trenbolone-aq-50-pharmaqo-labs",
+      "price": 43.28,
+      "compare_at_price": null
+    },
+    {
+      "sku": "97255733",
+      "slug": "deus-medical-tirzepatide-10mg",
+      "price": 89.41,
+      "compare_at_price": null
+    },
+    {
+      "sku": "86511939",
+      "slug": "dhb-1-testosterone-cypionate-test-cyp-dhb-pharmaqo-labs",
+      "price": 42.14,
+      "compare_at_price": null
+    },
+    {
+      "sku": "25975246",
+      "slug": "primobol-5mg-pharmaqo-labs",
+      "price": 38.4,
+      "compare_at_price": null
+    },
+    {
+      "sku": "15914613",
+      "slug": "kamagra-super",
+      "price": 13.34,
+      "compare_at_price": 17.81
+    },
+    {
+      "sku": "63754376",
+      "slug": "superdrol-10mg-100-tabs-pharmaqo-labs",
+      "price": 46.89,
+      "compare_at_price": null
+    },
+    {
+      "sku": "51289008",
+      "slug": "masteron-drostanolone-propionate-100mg-pharmaqo-labs-amps",
+      "price": 34.51,
+      "compare_at_price": 43.25
+    },
+    {
+      "sku": "87175007",
+      "slug": "deca-durabolin-300mg-beligas-pharmaceuticals",
+      "price": 34.23,
+      "compare_at_price": null
+    },
+    {
+      "sku": "80277653",
+      "slug": "deus-medical-ghrp-2-growth-hormone-releasing-peptide-2",
+      "price": 24.57,
+      "compare_at_price": 28.82
+    },
+    {
+      "sku": "83943198",
+      "slug": "deus-medical-nebimed-5-nebivolol",
+      "price": 17.21,
+      "compare_at_price": null
+    },
+    {
+      "sku": "91573723",
+      "slug": "power-erection-2-0-50mg",
+      "price": 11.16,
+      "compare_at_price": null
+    },
+    {
+      "sku": "87670097",
+      "slug": "testoprop-100-pharmaqo-labs",
+      "price": 29.28,
+      "compare_at_price": null
+    },
+    {
+      "sku": "95058661",
+      "slug": "proscalpin-finasteride-1mg-centurion-lab-100-pills-1mg",
+      "price": 21.25,
+      "compare_at_price": null
+    },
+    {
+      "sku": "74394752",
+      "slug": "mt-2-melanotan-10mg-pharmaqo-labs",
+      "price": 24.57,
+      "compare_at_price": 30.52
+    },
+    {
+      "sku": "70665612",
+      "slug": "eq-tren-400mg-pharmaqo-labs",
+      "price": 51.6,
+      "compare_at_price": null
+    },
+    {
+      "sku": "86569304",
+      "slug": "drostanolone-e-200mg-pharmaqo-labs-amps",
+      "price": 35.82,
+      "compare_at_price": null
+    },
+    {
+      "sku": "93948018",
+      "slug": "intex-pharma-melanotan-mt2",
+      "price": 26.85,
+      "compare_at_price": null
+    },
+    {
+      "sku": "49520430",
+      "slug": "trenbolone-enanthate-200-proper-labs",
+      "price": 42.79,
+      "compare_at_price": 43.75
+    },
+    {
+      "sku": "94872983",
+      "slug": "mk677-25mg-pharmaqo-labs",
+      "price": 66.75,
+      "compare_at_price": null
+    },
+    {
+      "sku": "67106214",
+      "slug": "masteron-enan-200-proper-labs",
+      "price": 46.94,
+      "compare_at_price": null
+    },
+    {
+      "sku": "10241420",
+      "slug": "supo-aromasin-exemestane-50tabs-25mg-beligas-pharmaceuticals",
+      "price": 32.13,
+      "compare_at_price": null
+    },
+    {
+      "sku": "83374004",
+      "slug": "bpc-157-pharmaqo-labs-5mg",
+      "price": 38.06,
+      "compare_at_price": 42.3
+    },
+    {
+      "sku": "31009764",
+      "slug": "xxx-tabs-pharmaqo-labs",
+      "price": 47.25,
+      "compare_at_price": null
+    },
+    {
+      "sku": "42569276",
+      "slug": "semaglutyde-5mg-beligas-pharmaceuticals",
+      "price": 65.54,
+      "compare_at_price": null
+    },
+    {
+      "sku": "70374728",
+      "slug": "deus-medical-sustamed-250-sustanon",
+      "price": 33.26,
+      "compare_at_price": null
+    },
+    {
+      "sku": "86328014",
+      "slug": "drostanolone-e-100mg-pharmaqo",
+      "price": 34.51,
+      "compare_at_price": 43.25
+    },
+    {
+      "sku": "45151579",
+      "slug": "intex-pharma-aromasin-25mg-50tabs",
+      "price": 38.48,
+      "compare_at_price": null
+    },
+    {
+      "sku": "19096639",
+      "slug": "intex-pharma-testolone-rad140-10mg",
+      "price": 34.6,
+      "compare_at_price": null
+    },
+    {
+      "sku": "80759401",
+      "slug": "testosterone-mix5-400-proper-labs",
+      "price": 36.66,
+      "compare_at_price": null
+    },
+    {
+      "sku": "88832547",
+      "slug": "bpc-157-5mg-beligas-pharmaceuticals",
+      "price": 38.39,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0304",
+      "slug": "ostarine-mk2866-pharmaqo-labs",
+      "price": 43.52,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0305",
+      "slug": "super-lean-tab-pharmaqo-labs-60tabs-100mg",
+      "price": 63.92,
+      "compare_at_price": 69.11
+    },
+    {
+      "sku": "REF-0306",
+      "slug": "winstrol-100-inject-pharmaqo-labs",
+      "price": 37.54,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0307",
+      "slug": "testosterone-c-200mg-pharmaqo-labs-amps",
+      "price": 36.45,
+      "compare_at_price": 42.54
+    },
+    {
+      "sku": "REF-0308",
+      "slug": "trenbolone-e-200mg-pharmaqo-labs-amps",
+      "price": 50.07,
+      "compare_at_price": 56.02
+    },
+    {
+      "sku": "REF-0309",
+      "slug": "testosterone-p-100mg-pharmaqo-labs-amps",
+      "price": 27.97,
+      "compare_at_price": null
+    },
+    {
+      "sku": "26324714",
+      "slug": "eq-test-500mg-pharmaqo-labs",
+      "price": 65.74,
+      "compare_at_price": null
+    },
+    {
+      "sku": "87325779",
+      "slug": "nandrolone-d-300mg-pharmaqo-labs-amps",
+      "price": 43.77,
+      "compare_at_price": null
+    },
+    {
+      "sku": "83804088",
+      "slug": "masteron-p-100-pharmaqo-labs",
+      "price": 34.91,
+      "compare_at_price": null
+    },
+    {
+      "sku": "25394027",
+      "slug": "equipoise-boldenone-300mg-beligas-pharmaceuticals",
+      "price": 34.04,
+      "compare_at_price": null
+    },
+    {
+      "sku": "95988357",
+      "slug": "kamagra-effervescent-7-tabs-box",
+      "price": 17.71,
+      "compare_at_price": 22.16
+    },
+    {
+      "sku": "19778135",
+      "slug": "ultima-oxa-anavar-10mg-50tabs",
+      "price": 29.32,
+      "compare_at_price": null
+    },
+    {
+      "sku": "50367182",
+      "slug": "ultima-clomid-50mg-50tabs",
+      "price": 29.83,
+      "compare_at_price": null
+    },
+    {
+      "sku": "81493383",
+      "slug": "deus-medical-nolvamed-20-tamoxifen-citrate",
+      "price": 29.15,
+      "compare_at_price": null
+    },
+    {
+      "sku": "60893649",
+      "slug": "deus-medical-pt-141-bremelanotide",
+      "price": 30.89,
+      "compare_at_price": null
+    },
+    {
+      "sku": "72670138",
+      "slug": "deus-medical-testomed-pp-100-testosterone-phenylpropionate",
+      "price": 26.46,
+      "compare_at_price": null
+    },
+    {
+      "sku": "60221294",
+      "slug": "deus-medical-winimed-10-stanozolol",
+      "price": 16.92,
+      "compare_at_price": null
+    },
+    {
+      "sku": "64422338",
+      "slug": "premature-ejaculation-blocker-apoxet-60mg",
+      "price": 8.86,
+      "compare_at_price": null
+    },
+    {
+      "sku": "16557197",
+      "slug": "deus-medical-decamed-pp-100-nandrolone-phenylpropionate",
+      "price": 33.26,
+      "compare_at_price": null
+    },
+    {
+      "sku": "98535018",
+      "slug": "deus-medical-mastermed-p-100-drostanolone-propionate",
+      "price": 42.15,
+      "compare_at_price": null
+    },
+    {
+      "sku": "93744625",
+      "slug": "tadalafil-pharmaqo-labs-50tab20mg",
+      "price": 39.29,
+      "compare_at_price": 43.66
+    },
+    {
+      "sku": "64667178",
+      "slug": "intex-pharma-equitest-450",
+      "price": 39.38,
+      "compare_at_price": null
+    },
+    {
+      "sku": "97993838",
+      "slug": "intex-pharma-primobolan-25mg-x-60-tabs",
+      "price": 52.8,
+      "compare_at_price": null
+    },
+    {
+      "sku": "95938883",
+      "slug": "intex-pharma-winvar-50mg-x-60-tabs",
+      "price": 59.85,
+      "compare_at_price": null
+    },
+    {
+      "sku": "84208758",
+      "slug": "ostarine-mk2866-60caps-15mg",
+      "price": 30.87,
+      "compare_at_price": null
+    },
+    {
+      "sku": "30177707",
+      "slug": "s-23-15mg-imuscle-sarms",
+      "price": 44.49,
+      "compare_at_price": null
+    },
+    {
+      "sku": "76407923",
+      "slug": "ibutamoren-mk677-60caps-10mg",
+      "price": 48.86,
+      "compare_at_price": 52.42
+    },
+    {
+      "sku": "46918633",
+      "slug": "ligandrol-lgd4033-60-caps-8mg",
+      "price": 34.4,
+      "compare_at_price": 37.84
+    },
+    {
+      "sku": "46651420",
+      "slug": "tamoxifen-nolvadex-20mg-proper-labs",
+      "price": 27.91,
+      "compare_at_price": null
+    },
+    {
+      "sku": "30731035",
+      "slug": "turinabol-10mg-proper-labs",
+      "price": 37.11,
+      "compare_at_price": null
+    },
+    {
+      "sku": "41132853",
+      "slug": "primobolan-100-proper-labs",
+      "price": 44.28,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0335",
+      "slug": "clomid-50mg-proper-labs",
+      "price": 31.24,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0336",
+      "slug": "cabaser-proper-labs-0-5mg",
+      "price": 47.25,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0337",
+      "slug": "cardarine-gw501516-60-caps-10-mg",
+      "price": 35.11,
+      "compare_at_price": 38.63
+    },
+    {
+      "sku": "REF-0338",
+      "slug": "andarine-s4-60caps-15mg",
+      "price": 30.36,
+      "compare_at_price": 33.84
+    },
+    {
+      "sku": "REF-0339",
+      "slug": "testolone-rad-140-60-caps-10mg",
+      "price": 38.61,
+      "compare_at_price": 42.05
+    },
+    {
+      "sku": "62608282",
+      "slug": "masteron-prop-100-proper-labs",
+      "price": 28.13,
+      "compare_at_price": 30.69
+    },
+    {
+      "sku": "69555049",
+      "slug": "apcalis-oral-jelly-7x20mg",
+      "price": 12.25,
+      "compare_at_price": null
+    },
+    {
+      "sku": "53154088",
+      "slug": "pct-tablets-proper-labs-60tabs-102-5mg",
+      "price": 42.88,
+      "compare_at_price": 48.91
+    },
+    {
+      "sku": "81742293",
+      "slug": "dianabolan-50-pharmaqo-labs",
+      "price": 37.29,
+      "compare_at_price": null
+    },
+    {
+      "sku": "49365658",
+      "slug": "mono-femara-letrozole-50tabs-2-5mg-beligas-pharmaceuticals",
+      "price": 21.17,
+      "compare_at_price": null
+    },
+    {
+      "sku": "43948075",
+      "slug": "beltropin-hgh-10x10iu-beligas-pharmaceuticals",
+      "price": 168.12,
+      "compare_at_price": null
+    },
+    {
+      "sku": "18237320",
+      "slug": "raloxifene-50tabs-20mg-beligas-pharmaceuticals",
+      "price": 28.98,
+      "compare_at_price": null
+    },
+    {
+      "sku": "82107868",
+      "slug": "trenbolone-acetate-100mg-pharmaqo-labs-amps",
+      "price": 40.95,
+      "compare_at_price": null
+    },
+    {
+      "sku": "85430614",
+      "slug": "hcg-10000iu-beligas-pharmaceuticals",
+      "price": 48.24,
+      "compare_at_price": 52.72
+    },
+    {
+      "sku": "91189284",
+      "slug": "helio-clenbuterol-yohimbine-10ml-40mcg5-5mg-beligas-pharmaceuticals",
+      "price": 28.98,
+      "compare_at_price": null
+    },
+    {
+      "sku": "49311612",
+      "slug": "testosterone-e-300mg-pharmaqo-labs-amps",
+      "price": 51.63,
+      "compare_at_price": null
+    },
+    {
+      "sku": "29815928",
+      "slug": "qomatropin-12mg-36iu-cartridge-pharmaqo-labs",
+      "price": 67.07,
+      "compare_at_price": 84.15
+    },
+    {
+      "sku": "44043895",
+      "slug": "tb-500-pharmaqo-labs-10mg",
+      "price": 37.32,
+      "compare_at_price": 41.57
+    },
+    {
+      "sku": "10765592",
+      "slug": "fermavar-2-5mg-100-tabs-pharmaqo-labs",
+      "price": 33.35,
+      "compare_at_price": null
+    },
+    {
+      "sku": "59472935",
+      "slug": "ett-500-pharmaqo-labs",
+      "price": 50.07,
+      "compare_at_price": null
+    },
+    {
+      "sku": "38614704",
+      "slug": "primobolan-methenolone-e-100mg-pharmaqo-labs-amps",
+      "price": 58.05,
+      "compare_at_price": 59.76
+    },
+    {
+      "sku": "65649389",
+      "slug": "gw-501516-cardarine-20mg-pharmaqo-labs",
+      "price": 55.09,
+      "compare_at_price": null
+    },
+    {
+      "sku": "82090962",
+      "slug": "ibutamoren-mk677-deus-medical",
+      "price": 59.6,
+      "compare_at_price": 63.92
+    },
+    {
+      "sku": "63547989",
+      "slug": "andarine-s4-sarm-deus-medical",
+      "price": 30.89,
+      "compare_at_price": 34.43
+    },
+    {
+      "sku": "67023586",
+      "slug": "stenabolic-sr9009-deus-medical",
+      "price": 42.05,
+      "compare_at_price": 46.35
+    },
+    {
+      "sku": "86628537",
+      "slug": "cardarine-gw501516-deus-medical",
+      "price": 59.25,
+      "compare_at_price": 63.55
+    },
+    {
+      "sku": "40946280",
+      "slug": "ligandrol-lgd4033-deus-medical",
+      "price": 30.54,
+      "compare_at_price": 34.04
+    },
+    {
+      "sku": "38149778",
+      "slug": "myanabol-yk11-deus-medical",
+      "price": 52.13,
+      "compare_at_price": 57.44
+    },
+    {
+      "sku": "26701953",
+      "slug": "ostarine-mk2866-deus-medical",
+      "price": 34.31,
+      "compare_at_price": 37.75
+    },
+    {
+      "sku": "90118020",
+      "slug": "s23-s-23-sarm-deus-medical",
+      "price": 40.39,
+      "compare_at_price": 43.03
+    },
+    {
+      "sku": "REF-0365",
+      "slug": "sustanon-250-pharmaqo-labs-amps",
+      "price": 38.84,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0366",
+      "slug": "turinabol-10mg100tabs-beligas-pharmaceuticals",
+      "price": 38.85,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0367",
+      "slug": "trenbolone-enanthate-200mg-beligas-pharmaceuticals",
+      "price": 43.28,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0368",
+      "slug": "deus-medical-deustropin-4-12",
+      "price": 169.07,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0369",
+      "slug": "deus-medical-dianamed-10-methandienone",
+      "price": 24.21,
+      "compare_at_price": 25.11
+    },
+    {
+      "sku": "28934078",
+      "slug": "deus-medical-dianamed-100-methandienone",
+      "price": 37.71,
+      "compare_at_price": 38.61
+    },
+    {
+      "sku": "27951775",
+      "slug": "deus-medical-equimed-250-boldenone-undecylenate",
+      "price": 38.61,
+      "compare_at_price": 39.47
+    },
+    {
+      "sku": "35329554",
+      "slug": "deus-medical-ghrp-6-growth-hormone-releasing-peptide-6",
+      "price": 25.72,
+      "compare_at_price": 30.17
+    },
+    {
+      "sku": "20204780",
+      "slug": "deus-medical-hcg-5000iu",
+      "price": 34.23,
+      "compare_at_price": null
+    },
+    {
+      "sku": "50451319",
+      "slug": "deus-medical-hexarelin-growth-hormone-releasing-peptide",
+      "price": 20.55,
+      "compare_at_price": null
+    },
+    {
+      "sku": "84784145",
+      "slug": "deus-medical-hgh-fragment-176-191",
+      "price": 30,
+      "compare_at_price": null
+    },
+    {
+      "sku": "22822074",
+      "slug": "deus-medical-hmg-human-menopausal-gonadotropin",
+      "price": 30.89,
+      "compare_at_price": 34.43
+    },
+    {
+      "sku": "88030174",
+      "slug": "deus-medical-ipamorelin-growth-hormone-releasing-peptide",
+      "price": 16.25,
+      "compare_at_price": null
+    },
+    {
+      "sku": "22834356",
+      "slug": "deus-medical-paramed-76-5-trenbolone-hexahydrobenzylcarbonate",
+      "price": 47.76,
+      "compare_at_price": 50.37
+    },
+    {
+      "sku": "56661938",
+      "slug": "deus-medical-melanotan-ii-melanotan-ii-peptide-hormone",
+      "price": 24.57,
+      "compare_at_price": null
+    },
+    {
+      "sku": "36067158",
+      "slug": "deus-medical-testomed-100",
+      "price": 28.62,
+      "compare_at_price": 29.49
+    },
+    {
+      "sku": "47967095",
+      "slug": "deus-medical-testomed-c-250",
+      "price": 31.55,
+      "compare_at_price": 32.4
+    },
+    {
+      "sku": "63932235",
+      "slug": "deus-medical-testomed-e-250",
+      "price": 31.73,
+      "compare_at_price": 32.59
+    },
+    {
+      "sku": "45751302",
+      "slug": "deus-medical-testomed-p-100",
+      "price": 28.95,
+      "compare_at_price": 29.83
+    },
+    {
+      "sku": "23392020",
+      "slug": "deus-medical-watermed-bacteriostatic-water",
+      "price": 7.92,
+      "compare_at_price": null
+    },
+    {
+      "sku": "22554203",
+      "slug": "anastrazol-neola-28tab-1mg",
+      "price": 34.7,
+      "compare_at_price": null
+    },
+    {
+      "sku": "22127203",
+      "slug": "pre-injection-swabs-x10",
+      "price": 0.5,
+      "compare_at_price": null
+    },
+    {
+      "sku": "48899287",
+      "slug": "hcg-puretrig-5000iu",
+      "price": 25.8,
+      "compare_at_price": null
+    },
+    {
+      "sku": "34614762",
+      "slug": "belzempic-glp-1-pen-5mg-beligas-pharmaceuticals",
+      "price": 87.91,
+      "compare_at_price": 114.39
+    },
+    {
+      "sku": "30967339",
+      "slug": "testosterone-gel-10x1x5g",
+      "price": 38.39,
+      "compare_at_price": null
+    },
+    {
+      "sku": "86713688",
+      "slug": "water-for-injections-amp-2ml",
+      "price": 0.86,
+      "compare_at_price": null
+    },
+    {
+      "sku": "25555493",
+      "slug": "water-for-injections-amp-5ml",
+      "price": 1.3,
+      "compare_at_price": null
+    },
+    {
+      "sku": "83003018",
+      "slug": "fertogard-50mg-clomifene-healing-pharma-100pills-50mg",
+      "price": 22.87,
+      "compare_at_price": 27.12
+    },
+    {
+      "sku": "10117633",
+      "slug": "tamilong-tamoxifen-20mg-hab-pharma-100-pills-20mg",
+      "price": 28.23,
+      "compare_at_price": 34.43
+    },
+    {
+      "sku": "92094341",
+      "slug": "tamoxifen-zymoplex-genepharm-30tabx20mg",
+      "price": 16.91,
+      "compare_at_price": null
+    },
+    {
+      "sku": "93462444",
+      "slug": "hcg-chorio-sure-hp-5000-iu",
+      "price": 25.51,
+      "compare_at_price": null
+    },
+    {
+      "sku": "95015712",
+      "slug": "proviron-bayer-20tabs-1tab-25mg",
+      "price": 16.81,
+      "compare_at_price": null
+    },
+    {
+      "sku": "62448840",
+      "slug": "exedrol-exemastane-25mg-balkan-pharma-20-tabs-expired",
+      "price": 26.31,
+      "compare_at_price": null
+    },
+    {
+      "sku": "91229184",
+      "slug": "clomid-citrate-anfarm-hellas",
+      "price": 17.2,
+      "compare_at_price": null
+    },
+    {
+      "sku": "21675758",
+      "slug": "tamoxifen-sopharma-30tabx10mg",
+      "price": 16.82,
+      "compare_at_price": null
+    },
+    {
+      "sku": "19462314",
+      "slug": "t3-cytomel-uni-pharma-30-tabs-25mcg-tab",
+      "price": 14.24,
+      "compare_at_price": null
+    },
+    {
+      "sku": "27730730",
+      "slug": "cabaser-pfizer-20tabs-1mg",
+      "price": 40.26,
+      "compare_at_price": null
+    },
+    {
+      "sku": "53743587",
+      "slug": "cabaser-pfizer-20tabs-2mg",
+      "price": 51.91,
+      "compare_at_price": null
+    },
+    {
+      "sku": "19297024",
+      "slug": "dostinex-cabergoline-8tab-0-5mg-pfizer",
+      "price": 33.63,
+      "compare_at_price": null
+    },
+    {
+      "sku": "87328418",
+      "slug": "viagra-pfizer",
+      "price": 24.3,
+      "compare_at_price": 31.5
+    },
+    {
+      "sku": "55050011",
+      "slug": "deus-medical-anavamed-10-oxandrolone",
+      "price": 26.73,
+      "compare_at_price": null
+    },
+    {
+      "sku": "56477159",
+      "slug": "deus-medical-cjc-1295-dac",
+      "price": 34.31,
+      "compare_at_price": null
+    },
+    {
+      "sku": "84844272",
+      "slug": "deus-medical-cytomed-25-t3",
+      "price": 17.91,
+      "compare_at_price": null
+    },
+    {
+      "sku": "27196692",
+      "slug": "deus-medical-dsip-delta-sleep-inducing-peptide",
+      "price": 35.51,
+      "compare_at_price": null
+    },
+    {
+      "sku": "77796778",
+      "slug": "deus-medical-epithalon-epithalamine",
+      "price": 31.06,
+      "compare_at_price": null
+    },
+    {
+      "sku": "93270226",
+      "slug": "deus-medical-evimed-60-raloxifene-hcl",
+      "price": 30.19,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0411",
+      "slug": "deus-medical-ezetimed-10-ezetimibe",
+      "price": 26.16,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0412",
+      "slug": "deus-medical-femamed-2-5-letrozole",
+      "price": 25.86,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0413",
+      "slug": "deus-medical-follistatin-activin-binding-protein",
+      "price": 60.11,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0414",
+      "slug": "deus-medical-halomed-5-fluoxymesterone",
+      "price": 45.23,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0415",
+      "slug": "deus-medical-livamed-1-pitavastatin-calcium",
+      "price": 17.01,
+      "compare_at_price": null
+    },
+    {
+      "sku": "92427715",
+      "slug": "deus-medical-mod-grf-1-29",
+      "price": 22.41,
+      "compare_at_price": null
+    },
+    {
+      "sku": "78902760",
+      "slug": "deus-medical-pnc-27-peptide",
+      "price": 84.92,
+      "compare_at_price": null
+    },
+    {
+      "sku": "83392740",
+      "slug": "deus-medical-prilimed-30-dapoxetine-hcl",
+      "price": 22.16,
+      "compare_at_price": null
+    },
+    {
+      "sku": "28803289",
+      "slug": "deus-medical-primomed-25-methenolone-acetate",
+      "price": 74.61,
+      "compare_at_price": null
+    },
+    {
+      "sku": "76425089",
+      "slug": "deus-medical-selank-selank-anxiolytic-peptide",
+      "price": 17.41,
+      "compare_at_price": null
+    },
+    {
+      "sku": "27208473",
+      "slug": "deus-medical-semaglutide-5mg",
+      "price": 88.41,
+      "compare_at_price": null
+    },
+    {
+      "sku": "66292983",
+      "slug": "deus-medical-semax-semax-heptapeptide",
+      "price": 17.01,
+      "compare_at_price": null
+    },
+    {
+      "sku": "11837604",
+      "slug": "deus-medical-supermed-10-methyldrostanolone",
+      "price": 43.28,
+      "compare_at_price": null
+    },
+    {
+      "sku": "27529207",
+      "slug": "deus-medical-tb-500-thymosin-beta-4",
+      "price": 30.01,
+      "compare_at_price": null
+    },
+    {
+      "sku": "52609727",
+      "slug": "deus-medical-telmimed-40-telmisartan",
+      "price": 22.04,
+      "compare_at_price": null
+    },
+    {
+      "sku": "67901283",
+      "slug": "deus-medical-testomed-u-250-testosterone-undecanoate",
+      "price": 30.71,
+      "compare_at_price": null
+    },
+    {
+      "sku": "57465045",
+      "slug": "deus-medical-thymalin-thymic-factor",
+      "price": 26.16,
+      "compare_at_price": null
+    },
+    {
+      "sku": "59190719",
+      "slug": "deus-medical-thymosin-a1-thymosin-alpha-1",
+      "price": 71.11,
+      "compare_at_price": null
+    },
+    {
+      "sku": "86321962",
+      "slug": "deus-medical-thyromed-50-t4",
+      "price": 15.13,
+      "compare_at_price": null
+    },
+    {
+      "sku": "52140649",
+      "slug": "deus-medical-trestolone-a-100-trestolone-acetate",
+      "price": 89.41,
+      "compare_at_price": null
+    },
+    {
+      "sku": "22868240",
+      "slug": "trestolone-e-100-trestolone-enanthate",
+      "price": 88.41,
+      "compare_at_price": null
+    },
+    {
+      "sku": "57921001",
+      "slug": "deus-medical-viamed-20-sildenafil-citrate",
+      "price": 16.16,
+      "compare_at_price": null
+    },
+    {
+      "sku": "63463872",
+      "slug": "deus-medical-turimed-10-chlorodehydromethyltestosterone",
+      "price": 21.54,
+      "compare_at_price": null
+    },
+    {
+      "sku": "16645356",
+      "slug": "proper-power-20-proper-labs-20tabs50mg",
+      "price": 24.97,
+      "compare_at_price": 26.76
+    },
+    {
+      "sku": "50724346",
+      "slug": "deus-medical-decamed-250-nandrolone-decanoate",
+      "price": 40.16,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0436",
+      "slug": "primobolan175-pharmaqo-labs",
+      "price": 75.15,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0437",
+      "slug": "adipotide-prohibitin-targeting-peptide-1-5mg-syncom-labs",
+      "price": 62.21,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0438",
+      "slug": "oxymetholone-anapolon-50mg-100caps-syncom-labs",
+      "price": 67.85,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0439",
+      "slug": "deus-medical-3-trenbomed-150-trenbolone-blend",
+      "price": 46.08,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0440",
+      "slug": "deus-medical-dhb-med-100-dihydroboldenone-cypionate",
+      "price": 49.79,
+      "compare_at_price": null
+    },
+    {
+      "sku": "16711536",
+      "slug": "clomimed-clomiphene-citrate-deus-medical",
+      "price": 34.91,
+      "compare_at_price": 36.66
+    },
+    {
+      "sku": "35925510",
+      "slug": "anastrozole-arimidex-1mg-100tabs-syncom-labs",
+      "price": 75.56,
+      "compare_at_price": 88.91
+    },
+    {
+      "sku": "62688332",
+      "slug": "clomid-clomiphene-citrate-50mg-50tabs-syncom-labs",
+      "price": 39.06,
+      "compare_at_price": null
+    },
+    {
+      "sku": "44283705",
+      "slug": "aicar-aica-ribonucleotide-50mg-syncom-labs",
+      "price": 42.42,
+      "compare_at_price": null
+    },
+    {
+      "sku": "56386486",
+      "slug": "anapolon-oxymetholone-50mg-50tabs-syncom-labs",
+      "price": 44.91,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0446",
+      "slug": "anavar-oxandrolon-10mg-100caps-syncom-labs",
+      "price": 52.41,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0447",
+      "slug": "andarine-s4-10mg-100-caps-syncom-labs",
+      "price": 35.71,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0448",
+      "slug": "andarine-s4-liquid-25mg-30ml-syncom-labs",
+      "price": 30.89,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0449",
+      "slug": "deus-medical-anadromed-50-oxymetholone",
+      "price": 34.31,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0450",
+      "slug": "deus-medical-trenbomed-e-200-trenbolone-enanthate",
+      "price": 50.08,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0451",
+      "slug": "bpc-157-body-protective-compound-157-5mg-syncom-labs",
+      "price": 42.42,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0452",
+      "slug": "deus-medical-trenbomed-a-100-trenbolone-acetate",
+      "price": 44.01,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0453",
+      "slug": "hgh-syringe",
+      "price": 8.66,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0454",
+      "slug": "deus-medical-winimed-50-stanozolol",
+      "price": 36.61,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0455",
+      "slug": "tren-ace-100-trenbolone-acetate-syncom-labs",
+      "price": 47.76,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0456",
+      "slug": "anastrozole-arimidex-1mg50tabs-syncom-labs",
+      "price": 38.41,
+      "compare_at_price": 47.16
+    },
+    {
+      "sku": "REF-0457",
+      "slug": "tamoxifen-citrate-20mg-100caps-syncom-labs",
+      "price": 38.84,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0458",
+      "slug": "deus-medical-mots-c-mitochondrial-derived-peptide",
+      "price": 51.21,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0459",
+      "slug": "tamoxifen-nolvadex-astrazeneca",
+      "price": 17.29,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0460",
+      "slug": "deus-medical-cabermed-05",
+      "price": 53.31,
+      "compare_at_price": 62.3
+    },
+    {
+      "sku": "REF-0461",
+      "slug": "hemi-pharma-bpc-157",
+      "price": 27.36,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0462",
+      "slug": "hemi-pharma-retatrutide-10mg",
+      "price": 61.41,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0463",
+      "slug": "hemi-pharma-retatrutide-5mg",
+      "price": 48.06,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0464",
+      "slug": "belzempic-glp-1-pen-5mg-beligas-pharmaceuticals-1",
+      "price": 85.41,
+      "compare_at_price": 111.14
+    },
+    {
+      "sku": "REF-0465",
+      "slug": "intex-pharma-test-cyp-250mg1ml",
+      "price": 34.01,
+      "compare_at_price": null
+    },
+    {
+      "sku": "REF-0466",
+      "slug": "intex-pharma-nutrobal-mk-677-10mg60tabs",
+      "price": 39.83,
+      "compare_at_price": null
+    }
+  ],
+  "dbSnapshot": {
+    "count": 466,
+    "rows": [
+      {
+        "slug": "testosterone-e-300-test-e-pharmaqo-labs",
+        "sku": "REF-0001",
+        "price_gbp": 35.9,
+        "price_eur": 42,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "testosterone-enanthate-300-proper-labs",
+        "sku": "76059032",
+        "price_gbp": 34.23,
+        "price_eur": 40.05,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "testosterone-cypionate-200-proper-labs",
+        "sku": "66611729",
+        "price_gbp": 30.54,
+        "price_eur": 35.73,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "anavar-10mg-pharmaqo-labs",
+        "sku": "79894943",
+        "price_gbp": 41.82,
+        "price_eur": 48.93,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "anavar-50mg-pharmaqo-labs",
+        "sku": "52541651",
+        "price_gbp": 72.89,
+        "price_eur": 85.28,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "tri-ester-test-400-pharmaqo-labs",
+        "sku": "45988528",
+        "price_gbp": 38.71,
+        "price_eur": 45.29,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "supersus-400-pharmaqo-labs",
+        "sku": "57503211",
+        "price_gbp": 38.85,
+        "price_eur": 45.45,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "masteron-e-200-pharmaqo-labs",
+        "sku": "11795475",
+        "price_gbp": 52.11,
+        "price_eur": 60.97,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "tadafire-20-kamagra-tadalafil-20mg10tabs",
+        "sku": "82571631",
+        "price_gbp": 11,
+        "price_eur": 12.87,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "clenbuterol-pharmaqo-labs",
+        "sku": "10987922",
+        "price_gbp": 28.59,
+        "price_eur": 33.45,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "trenabolone-ace-pharmaqo-labs",
+        "sku": "95410204",
+        "price_gbp": 38.19,
+        "price_eur": 44.68,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "testosterone-gel-5g-x14",
+        "sku": "49118362",
+        "price_gbp": 41.57,
+        "price_eur": 48.64,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "nandrolone-decanoate-300-proper-labs",
+        "sku": "54287678",
+        "price_gbp": 33.45,
+        "price_eur": 39.14,
+        "compare_at_price_gbp": 38.61,
+        "compare_at_price_eur": 45.17
+      },
+      {
+        "slug": "dianabol-10mg-pharmaqo-labs",
+        "sku": "REF-0014",
+        "price_gbp": 28.7,
+        "price_eur": 33.58,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "kamagra-gold-50mg",
+        "sku": "33681455",
+        "price_gbp": 11.35,
+        "price_eur": 13.28,
+        "compare_at_price_gbp": 15.75,
+        "compare_at_price_eur": 18.43
+      },
+      {
+        "slug": "testex-c-200-pharmaqo-labs",
+        "sku": "97290133",
+        "price_gbp": 34.43,
+        "price_eur": 40.28,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "tamoxifen-nolvadex-20mg-pharmaqo-labs",
+        "sku": "24490788",
+        "price_gbp": 31.24,
+        "price_eur": 36.55,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "sustanon-250-pharmaqo-labs",
+        "sku": "REF-0018",
+        "price_gbp": 33.84,
+        "price_eur": 39.59,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "dianabol-proper-labs-100tabs-25mg",
+        "sku": "41726632",
+        "price_gbp": 45,
+        "price_eur": 52.65,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "superbolan-400-pharmaqo-labs",
+        "sku": "90362735",
+        "price_gbp": 50.92,
+        "price_eur": 59.58,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "pct-tabs-pharmaqo-labs-60tab100mg",
+        "sku": "80079759",
+        "price_gbp": 46.02,
+        "price_eur": 53.84,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-viagra-50mg-x-25-tabs",
+        "sku": "49860729",
+        "price_gbp": 25.95,
+        "price_eur": 30.36,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "dianabol-10mg-proper-labs",
+        "sku": "17442036",
+        "price_gbp": 26.01,
+        "price_eur": 30.43,
+        "compare_at_price_gbp": 29.61,
+        "compare_at_price_eur": 34.64
+      },
+      {
+        "slug": "trenbolone-e-200-pharmaqo-labs",
+        "sku": "23419374",
+        "price_gbp": 48.07,
+        "price_eur": 56.24,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "boldenone-300-pharmaqo-labs",
+        "sku": "26679235",
+        "price_gbp": 37.29,
+        "price_eur": 43.63,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "testosterone-mix3-400-proper-labs",
+        "sku": "87468269",
+        "price_gbp": 35.58,
+        "price_eur": 41.63,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "clenbuterol-proper-labs",
+        "sku": "69879260",
+        "price_gbp": 25.71,
+        "price_eur": 30.08,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hcg-eutrig-hp-5000-iu",
+        "sku": "11588287",
+        "price_gbp": 25.37,
+        "price_eur": 29.68,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "winstrol-50mg-pharmaqo-labs",
+        "sku": "63142434",
+        "price_gbp": 52.5,
+        "price_eur": 61.43,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "arimidex-1mg-pharmaqo-labs",
+        "sku": "98518197",
+        "price_gbp": 37.96,
+        "price_eur": 44.41,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-cialis-20mg-25tb-tadalafil",
+        "sku": "19404967",
+        "price_gbp": 21.63,
+        "price_eur": 25.31,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-hcg-5000iu",
+        "sku": "72463060",
+        "price_gbp": 26.55,
+        "price_eur": 31.06,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-hcg-5000iu",
+        "sku": "80895400",
+        "price_gbp": 29.58,
+        "price_eur": 34.61,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "nandrodec-300-pharmaqo-labs",
+        "sku": "10474569",
+        "price_gbp": 37.97,
+        "price_eur": 44.42,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-test-enanthate-300",
+        "sku": "78397340",
+        "price_gbp": 32.19,
+        "price_eur": 37.66,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "winstrol-10mg-pharmaqo-labs",
+        "sku": "38581310",
+        "price_gbp": 29.66,
+        "price_eur": 34.7,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "qomatropin-hgh-100iu-pharmaqo-labs",
+        "sku": "72584093",
+        "price_gbp": 174.53,
+        "price_eur": 204.2,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hcg-5000iu-pharmaqo-labs",
+        "sku": "65059406",
+        "price_gbp": 38.41,
+        "price_eur": 44.94,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "clenbuterol-spiropent-40mcg100tabs-syncom-labs",
+        "sku": "29043267",
+        "price_gbp": 35.11,
+        "price_eur": 41.08,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intexpharma-retatrutide-prefilled-pen",
+        "sku": "65363931",
+        "price_gbp": 131.25,
+        "price_eur": 153.56,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-te-300-testosterone-enanthate-test-e",
+        "sku": "43000995",
+        "price_gbp": 34.52,
+        "price_eur": 40.39,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-caber-025mg-10tabs",
+        "sku": "62935288",
+        "price_gbp": 18.06,
+        "price_eur": 21.13,
+        "compare_at_price_gbp": 25.8,
+        "compare_at_price_eur": 30.19
+      },
+      {
+        "slug": "anadrol-50mg-pharmaqo-labs",
+        "sku": "64548820",
+        "price_gbp": 41.04,
+        "price_eur": 48.02,
+        "compare_at_price_gbp": 45.5,
+        "compare_at_price_eur": 53.24
+      },
+      {
+        "slug": "anavar-10mg-proper-labs",
+        "sku": "31094478",
+        "price_gbp": 36.58,
+        "price_eur": 42.8,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "trenbolone-hexy-pharmaqo-labs",
+        "sku": "93662235",
+        "price_gbp": 52.41,
+        "price_eur": 61.32,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "testosterone-propionate-100-proper-labs",
+        "sku": "61427486",
+        "price_gbp": 26.16,
+        "price_eur": 30.61,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "npp-100-proper-labs",
+        "sku": "62738997",
+        "price_gbp": 27.75,
+        "price_eur": 32.47,
+        "compare_at_price_gbp": 31.23,
+        "compare_at_price_eur": 36.54
+      },
+      {
+        "slug": "sustanon-250-beligas-pharmaceuticals",
+        "sku": "38242122",
+        "price_gbp": 30.01,
+        "price_eur": 35.11,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-test-cyp-200mg1ml",
+        "sku": "34788714",
+        "price_gbp": 31.86,
+        "price_eur": 37.28,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-pct-100-tabs",
+        "sku": "15259680",
+        "price_gbp": 30.6,
+        "price_eur": 35.8,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-anadrol-25mg-x-100-tabs",
+        "sku": "76597878",
+        "price_gbp": 26.25,
+        "price_eur": 30.71,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "anadrol-50mg-proper-labs",
+        "sku": "51527421",
+        "price_gbp": 37.54,
+        "price_eur": 43.92,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "winstrol-10mg-proper-labs",
+        "sku": "48979494",
+        "price_gbp": 25.42,
+        "price_eur": 29.74,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "arimidex-1mg-proper-labs",
+        "sku": "39874965",
+        "price_gbp": 35.11,
+        "price_eur": 41.08,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "buy-t3-proper-labs-online-uk",
+        "sku": "24021248",
+        "price_gbp": 28.95,
+        "price_eur": 33.87,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "methandienone-dianabol-10mg-100tabs-syncom-labs",
+        "sku": "29547302",
+        "price_gbp": 31.06,
+        "price_eur": 36.34,
+        "compare_at_price_gbp": 38.18,
+        "compare_at_price_eur": 44.67
+      },
+      {
+        "slug": "intex-pharma-t400-test-400",
+        "sku": "38117990",
+        "price_gbp": 35.06,
+        "price_eur": 41.02,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "rad-140-20mg-pharmaqo-labs",
+        "sku": "88027908",
+        "price_gbp": 77.79,
+        "price_eur": 91.01,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "stanozolol-winstrol-10mg-100tabs-syncom-labs",
+        "sku": "89331583",
+        "price_gbp": 39.51,
+        "price_eur": 46.23,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-human-growth-hormone-hgh-100iu-10-x-10ius-vials",
+        "sku": "20290690",
+        "price_gbp": 163.4,
+        "price_eur": 191.18,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "turinabol-10mg-pharmaqo-labs",
+        "sku": "17912078",
+        "price_gbp": 43.03,
+        "price_eur": 50.35,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "superdrol-25-pharmaqo-labs",
+        "sku": "64971654",
+        "price_gbp": 62.73,
+        "price_eur": 73.39,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "winstrol-50mg-proper-labs",
+        "sku": "83565084",
+        "price_gbp": 44.21,
+        "price_eur": 51.73,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "boldenone-undecylenate-300-proper-labs",
+        "sku": "16258725",
+        "price_gbp": 32.13,
+        "price_eur": 37.59,
+        "compare_at_price_gbp": 34.01,
+        "compare_at_price_eur": 39.79
+      },
+      {
+        "slug": "testosterone-cypionate-200-beligas-pharmaceuticals",
+        "sku": "55827528",
+        "price_gbp": 33.16,
+        "price_eur": 38.8,
+        "compare_at_price_gbp": 34.91,
+        "compare_at_price_eur": 40.84
+      },
+      {
+        "slug": "deca-300-nandrolone-decanoate-syncom-labs",
+        "sku": "83346863",
+        "price_gbp": 47.49,
+        "price_eur": 55.56,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-nd-300-nandrolone-decanoate",
+        "sku": "76883925",
+        "price_gbp": 37.59,
+        "price_eur": 43.98,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-turinabol-10mg-x-100-tabs",
+        "sku": "33665686",
+        "price_gbp": 36.75,
+        "price_eur": 43,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intexpharma-cardarine-gsk-516",
+        "sku": "96878099",
+        "price_gbp": 32.3,
+        "price_eur": 37.79,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "trenbolone-acetate-100-proper-labs",
+        "sku": "23883745",
+        "price_gbp": 34.98,
+        "price_eur": 40.93,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "tri-tren-pharmaqo-labs",
+        "sku": "91539418",
+        "price_gbp": 51.81,
+        "price_eur": 60.62,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "bulking-stack-2-proper-labs",
+        "sku": "57323033",
+        "price_gbp": 187,
+        "price_eur": 218.79,
+        "compare_at_price_gbp": 202.64,
+        "compare_at_price_eur": 237.09
+      },
+      {
+        "slug": "intex-pharma-primo-e-100-methenolone-enanthate-10",
+        "sku": "75051817",
+        "price_gbp": 52.5,
+        "price_eur": 61.43,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-npp-100-nandrolone-phenylpropionate",
+        "sku": "78571756",
+        "price_gbp": 31.5,
+        "price_eur": 36.85,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-tm-400",
+        "sku": "80184778",
+        "price_gbp": 36.87,
+        "price_eur": 43.14,
+        "compare_at_price_gbp": 43.03,
+        "compare_at_price_eur": 50.35
+      },
+      {
+        "slug": "intex-pharma-tpm-400",
+        "sku": "75623166",
+        "price_gbp": 67.13,
+        "price_eur": 78.54,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-bacteriostatic-water-10ml",
+        "sku": "90689277",
+        "price_gbp": 11.97,
+        "price_eur": 14,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "long-power-60mg-proper-labs",
+        "sku": "72123476",
+        "price_gbp": 17.01,
+        "price_eur": 19.9,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "salbutamol-4mg-proper-labs",
+        "sku": "21356595",
+        "price_gbp": 28.39,
+        "price_eur": 33.22,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "proviron-pharmaqo-labs-50tab-25mg",
+        "sku": "60137398",
+        "price_gbp": 33.84,
+        "price_eur": 39.59,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "igf1-des-1-3-pharmaqo-labs",
+        "sku": "62219414",
+        "price_gbp": 33.45,
+        "price_eur": 39.14,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "for-women-kamagra-lovegra-4tab-100mg",
+        "sku": "82305953",
+        "price_gbp": 11.09,
+        "price_eur": 12.98,
+        "compare_at_price_gbp": 15.39,
+        "compare_at_price_eur": 18.01
+      },
+      {
+        "slug": "2ml-syringes-pack-of-10",
+        "sku": "22586813",
+        "price_gbp": 3.58,
+        "price_eur": 4.19,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "3ml-syringes-pack-of-10",
+        "sku": "37267825",
+        "price_gbp": 3.54,
+        "price_eur": 4.14,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-testosterone-propionate",
+        "sku": "24419693",
+        "price_gbp": 22.1,
+        "price_eur": 25.86,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-testosterone-cypionate-250mg",
+        "sku": "39633983",
+        "price_gbp": 25.06,
+        "price_eur": 29.32,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-mass-mix-500",
+        "sku": "82351676",
+        "price_gbp": 60.03,
+        "price_eur": 70.24,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-tren-mix-200mg-1ml",
+        "sku": "93660265",
+        "price_gbp": 43,
+        "price_eur": 50.31,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-rip-400-400mg-ml",
+        "sku": "26165850",
+        "price_gbp": 53.1,
+        "price_eur": 62.13,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-sustanon-250mg-ml",
+        "sku": "46806128",
+        "price_gbp": 32.49,
+        "price_eur": 38.01,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-clenbuterol-clen-40mcg-x-100-tabs",
+        "sku": "51748033",
+        "price_gbp": 41.28,
+        "price_eur": 48.3,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-var-10-10mg-x-100-tabs-anavar",
+        "sku": "84392020",
+        "price_gbp": 50.74,
+        "price_eur": 59.37,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-yohimbine-hydrochloride-15mg-x-60-tabs",
+        "sku": "83485175",
+        "price_gbp": 31.68,
+        "price_eur": 37.07,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-semaglutide-5mg",
+        "sku": "98954760",
+        "price_gbp": 55.25,
+        "price_eur": 64.64,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "sustanon-250-proper-labs",
+        "sku": "11188298",
+        "price_gbp": 28.29,
+        "price_eur": 33.1,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "anavar-50mg-proper-labs",
+        "sku": "14011546",
+        "price_gbp": 71.51,
+        "price_eur": 83.67,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "himalaya-liv52-liver-care-tablets-100-tabs",
+        "sku": "78088819",
+        "price_gbp": 7.74,
+        "price_eur": 9.06,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "buy-t3-pharmaqo-online-uk",
+        "sku": "11780776",
+        "price_gbp": 31.55,
+        "price_eur": 36.91,
+        "compare_at_price_gbp": 34.2,
+        "compare_at_price_eur": 40.01
+      },
+      {
+        "slug": "bulking-stack-1-proper-labs",
+        "sku": "15255329",
+        "price_gbp": 211.2,
+        "price_eur": 247.1,
+        "compare_at_price_gbp": 222.9,
+        "compare_at_price_eur": 260.79
+      },
+      {
+        "slug": "testosterone-propionate-100mg-beligas-pharmaceuticals",
+        "sku": "16581212",
+        "price_gbp": 24.57,
+        "price_eur": 28.75,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "power-erection-20mg-proper-labs",
+        "sku": "69553668",
+        "price_gbp": 8.55,
+        "price_eur": 10,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "igf1-lr3-pharmaqo-labs",
+        "sku": "80900444",
+        "price_gbp": 175.5,
+        "price_eur": 205.33,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "oxydrol-pharmaqo-labs",
+        "sku": "90982020",
+        "price_gbp": 39.07,
+        "price_eur": 45.71,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "evotropin-hgh-100iu-evotech",
+        "sku": "28596498",
+        "price_gbp": 168.68,
+        "price_eur": 197.36,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "proviron-proper-labs-50tab-25mg",
+        "sku": "56548126",
+        "price_gbp": 31.23,
+        "price_eur": 36.54,
+        "compare_at_price_gbp": 33.84,
+        "compare_at_price_eur": 39.59
+      },
+      {
+        "slug": "proper-power-erection-proper-labs-20tabs-20mg",
+        "sku": "24060083",
+        "price_gbp": 14.96,
+        "price_eur": 17.5,
+        "compare_at_price_gbp": 16.73,
+        "compare_at_price_eur": 19.57
+      },
+      {
+        "slug": "androbolan-400-pharmaqo-labs",
+        "sku": "69796253",
+        "price_gbp": 64.89,
+        "price_eur": 75.92,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "semaglutide-5mg-pharmaqo",
+        "sku": "19473144",
+        "price_gbp": 68.64,
+        "price_eur": 80.31,
+        "compare_at_price_gbp": 74.73,
+        "compare_at_price_eur": 87.43
+      },
+      {
+        "slug": "mgf-pharmaqo-labs",
+        "sku": "29140437",
+        "price_gbp": 33.35,
+        "price_eur": 39.02,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "ment-50-pharmaqo-labs",
+        "sku": "76694359",
+        "price_gbp": 67.92,
+        "price_eur": 79.47,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "bulking-tablets-stack-oral-only-pharmaqo-labs",
+        "sku": "96376745",
+        "price_gbp": 89.78,
+        "price_eur": 105.04,
+        "compare_at_price_gbp": 96.51,
+        "compare_at_price_eur": 112.92
+      },
+      {
+        "slug": "testosterone-enanthate-ultima-enan-250mg10ml",
+        "sku": "20193908",
+        "price_gbp": 35.82,
+        "price_eur": 41.91,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "winstrol-lite-stanozolol-100tabs10mg-beligas-pharmaceuticals",
+        "sku": "14128584",
+        "price_gbp": 26.31,
+        "price_eur": 30.78,
+        "compare_at_price_gbp": 29.83,
+        "compare_at_price_eur": 34.9
+      },
+      {
+        "slug": "testo-prop-100-testosterone-propionate-syncom-labs",
+        "sku": "85531979",
+        "price_gbp": 35.31,
+        "price_eur": 41.31,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "cabaser-cabergolin",
+        "sku": "58925594",
+        "price_gbp": 86.91,
+        "price_eur": 101.68,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-masteron-e-drostanolone-200",
+        "sku": "48678817",
+        "price_gbp": 59.34,
+        "price_eur": 69.43,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-tadalafil",
+        "sku": "13826903",
+        "price_gbp": 20.4,
+        "price_eur": 23.87,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-nandrolone-decanoate-300",
+        "sku": "18909852",
+        "price_gbp": 35.47,
+        "price_eur": 41.5,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-tren-ace-100-trenbolone-acetate",
+        "sku": "74896048",
+        "price_gbp": 34.6,
+        "price_eur": 40.48,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-eq-300-boldenone-undecylenate",
+        "sku": "86907261",
+        "price_gbp": 32.49,
+        "price_eur": 38.01,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-dbol-10mg-x-100-tabs-dianabol",
+        "sku": "25941927",
+        "price_gbp": 31.68,
+        "price_eur": 37.07,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-superdrol-methyl-drostanolone-10mg-x-100-tabs",
+        "sku": "94715715",
+        "price_gbp": 40.5,
+        "price_eur": 47.39,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-clomid-50mg-x-60-tabs",
+        "sku": "87118821",
+        "price_gbp": 22.49,
+        "price_eur": 26.31,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-nolvadex-tamoxifen-20mg-x-60-tabs",
+        "sku": "18697141",
+        "price_gbp": 36.75,
+        "price_eur": 43,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "yk11-10mg",
+        "sku": "78126290",
+        "price_gbp": 50.95,
+        "price_eur": 59.61,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "beginners-bulking-stack-injectable-tablets-pharmaqo-labs",
+        "sku": "67719041",
+        "price_gbp": 178.5,
+        "price_eur": 208.85,
+        "compare_at_price_gbp": 187.58,
+        "compare_at_price_eur": 219.47
+      },
+      {
+        "slug": "cutting-tablets-stack-oral-only-pharmaqo-labs",
+        "sku": "75621151",
+        "price_gbp": 162.12,
+        "price_eur": 189.68,
+        "compare_at_price_gbp": 167.82,
+        "compare_at_price_eur": 196.35
+      },
+      {
+        "slug": "post-cycle-pct-stack-1",
+        "sku": "19784995",
+        "price_gbp": 113.1,
+        "price_eur": 132.33,
+        "compare_at_price_gbp": 130.24,
+        "compare_at_price_eur": 152.38
+      },
+      {
+        "slug": "beginners-bulking-cycle-injectable",
+        "sku": "60889396",
+        "price_gbp": 231.81,
+        "price_eur": 271.22,
+        "compare_at_price_gbp": 242.81,
+        "compare_at_price_eur": 284.09
+      },
+      {
+        "slug": "bulking-stack-injectable-tablets-pharmaqo-labs",
+        "sku": "90584036",
+        "price_gbp": 212.4,
+        "price_eur": 248.51,
+        "compare_at_price_gbp": 220.07,
+        "compare_at_price_eur": 257.48
+      },
+      {
+        "slug": "beginners-tablets-bulking-cycle-oral",
+        "sku": "31079746",
+        "price_gbp": 247.8,
+        "price_eur": 289.93,
+        "compare_at_price_gbp": 267.54,
+        "compare_at_price_eur": 313.02
+      },
+      {
+        "slug": "sarms-cutting-stack",
+        "sku": "72252548",
+        "price_gbp": 96.25,
+        "price_eur": 112.61,
+        "compare_at_price_gbp": 110.07,
+        "compare_at_price_eur": 128.78
+      },
+      {
+        "slug": "post-cycle-therapy-stack-pct-pharmaqo-labs",
+        "sku": "91993852",
+        "price_gbp": 101.53,
+        "price_eur": 118.79,
+        "compare_at_price_gbp": 104.14,
+        "compare_at_price_eur": 121.84
+      },
+      {
+        "slug": "stenabolic-sr-9009-10mg",
+        "sku": "56125080",
+        "price_gbp": 50.36,
+        "price_eur": 58.92,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "sarms-bulking-stack",
+        "sku": "19060629",
+        "price_gbp": 102.6,
+        "price_eur": 120.04,
+        "compare_at_price_gbp": 119.53,
+        "compare_at_price_eur": 139.85
+      },
+      {
+        "slug": "hard-big-muscle-stack-1-proper-labs",
+        "sku": "64087395",
+        "price_gbp": 232.7,
+        "price_eur": 272.26,
+        "compare_at_price_gbp": 255.34,
+        "compare_at_price_eur": 298.75
+      },
+      {
+        "slug": "weight-loss-tablets-stack-1",
+        "sku": "24253863",
+        "price_gbp": 77.4,
+        "price_eur": 90.56,
+        "compare_at_price_gbp": 89.18,
+        "compare_at_price_eur": 104.34
+      },
+      {
+        "slug": "lean-muscle-cutting-stack-2-proper-labs",
+        "sku": "53081535",
+        "price_gbp": 214.8,
+        "price_eur": 251.32,
+        "compare_at_price_gbp": 232.07,
+        "compare_at_price_eur": 271.52
+      },
+      {
+        "slug": "weight-loss-tablets-stack-pharmaqo-labs",
+        "sku": "44562449",
+        "price_gbp": 130.67,
+        "price_eur": 152.88,
+        "compare_at_price_gbp": 135.4,
+        "compare_at_price_eur": 158.42
+      },
+      {
+        "slug": "get-big-stack-1",
+        "sku": "14363326",
+        "price_gbp": 212.4,
+        "price_eur": 248.51,
+        "compare_at_price_gbp": 238.33,
+        "compare_at_price_eur": 278.85
+      },
+      {
+        "slug": "hard-big-muscle-stack-2",
+        "sku": "33231441",
+        "price_gbp": 213.75,
+        "price_eur": 250.09,
+        "compare_at_price_gbp": 226.83,
+        "compare_at_price_eur": 265.39
+      },
+      {
+        "slug": "lean-muscle-cutting-stack-1-proper-labs",
+        "sku": "38691479",
+        "price_gbp": 154.8,
+        "price_eur": 181.12,
+        "compare_at_price_gbp": 168.04,
+        "compare_at_price_eur": 196.61
+      },
+      {
+        "slug": "methyltrienolone-1mg-pharmaqo-labs",
+        "sku": "87898825",
+        "price_gbp": 39.29,
+        "price_eur": 45.97,
+        "compare_at_price_gbp": 43.77,
+        "compare_at_price_eur": 51.21
+      },
+      {
+        "slug": "fermawin-2-5mg-100-tabs-pharmaqo-labs",
+        "sku": "94133064",
+        "price_gbp": 28.23,
+        "price_eur": 33.03,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "fermaprovi-5mg-100-tabs-pharmaqo-labs",
+        "sku": "56081704",
+        "price_gbp": 34.43,
+        "price_eur": 40.28,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "cutting-stack-injectable-tablets-pharmaqo-labs",
+        "sku": "42671520",
+        "price_gbp": 209.4,
+        "price_eur": 245,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "post-cycle-pct-stack-2",
+        "sku": "82280304",
+        "price_gbp": 132.75,
+        "price_eur": 155.32,
+        "compare_at_price_gbp": 148.24,
+        "compare_at_price_eur": 173.44
+      },
+      {
+        "slug": "masteron-p-pharmaqo-labs",
+        "sku": "59356108",
+        "price_gbp": 34.91,
+        "price_eur": 40.84,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "beginners-cutting-stack-injectable-tablets-pharmaqo-labs",
+        "sku": "16598979",
+        "price_gbp": 162.17,
+        "price_eur": 189.74,
+        "compare_at_price_gbp": 166.31,
+        "compare_at_price_eur": 194.58
+      },
+      {
+        "slug": "sr-9009-pharmaqo-labs",
+        "sku": "REF-0150",
+        "price_gbp": 67.76,
+        "price_eur": 79.28,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "halotestin-pharmaqo-labs-10mg-60tabs",
+        "sku": "70711035",
+        "price_gbp": 52.11,
+        "price_eur": 60.97,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "yk11-5mg-pharmaqo-labs",
+        "sku": "89034828",
+        "price_gbp": 34.43,
+        "price_eur": 40.28,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "testolone-rad140-deus-medical",
+        "sku": "93828037",
+        "price_gbp": 34.51,
+        "price_eur": 40.38,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "dapoxetine-60mg-pharmaqo-labs-60mg-x-50-pills",
+        "sku": "59106096",
+        "price_gbp": 47.21,
+        "price_eur": 55.24,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "trenbolone-hex-100mg-pharmaqo-labs-amps",
+        "sku": "81992900",
+        "price_gbp": 57.53,
+        "price_eur": 67.31,
+        "compare_at_price_gbp": 59.25,
+        "compare_at_price_eur": 69.32
+      },
+      {
+        "slug": "caber-cabergoline-pharmaqo-labs-10tab1mg",
+        "sku": "49860851",
+        "price_gbp": 71.11,
+        "price_eur": 83.2,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "boldenone-undecylenate-ultima-bold-250mg",
+        "sku": "46965857",
+        "price_gbp": 34.51,
+        "price_eur": 40.38,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "testosterone-propionate-150mg-beligas-pharmaceuticals",
+        "sku": "42198928",
+        "price_gbp": 33.92,
+        "price_eur": 39.69,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "sustanon-300-testosterone-mix-syncom-labs",
+        "sku": "16673234",
+        "price_gbp": 35.71,
+        "price_eur": 41.78,
+        "compare_at_price_gbp": 43.77,
+        "compare_at_price_eur": 51.21
+      },
+      {
+        "slug": "anapolon-oxymetholone-25mg-100tabs-syncom-labs",
+        "sku": "67048496",
+        "price_gbp": 44.91,
+        "price_eur": 52.54,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "tamoxifen-nolvadex-20mg-100tabs-syncom-labs",
+        "sku": "62702345",
+        "price_gbp": 40.19,
+        "price_eur": 47.02,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "winstrol-stanozolol-100tabs50mg-beligas-pharmaceuticals",
+        "sku": "69646116",
+        "price_gbp": 84.92,
+        "price_eur": 99.36,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "npp-nandrolone-phenylpropionate-100mg-beligas-pharmaceuticals",
+        "sku": "28814250",
+        "price_gbp": 30,
+        "price_eur": 35.1,
+        "compare_at_price_gbp": 34.43,
+        "compare_at_price_eur": 40.28
+      },
+      {
+        "slug": "oral-turinabol-10mg-100caps-syncom-labs",
+        "sku": "11070425",
+        "price_gbp": 57.11,
+        "price_eur": 66.82,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "5ml-syringes-pack-of-10",
+        "sku": "43275527",
+        "price_gbp": 3.52,
+        "price_eur": 4.12,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "tudca-180mg-100caps-syncom-labs",
+        "sku": "59383645",
+        "price_gbp": 43.91,
+        "price_eur": 51.37,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "npp-100-nandrolone-phenylpropionate-syncom-labs",
+        "sku": "80329038",
+        "price_gbp": 44.16,
+        "price_eur": 51.67,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "bolden-u-300-boldenone-undecylenate-syncom-labs",
+        "sku": "92610143",
+        "price_gbp": 45.15,
+        "price_eur": 52.83,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-clenomed-40",
+        "sku": "84776004",
+        "price_gbp": 17.51,
+        "price_eur": 20.49,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-ghk-cu-50",
+        "sku": "99498389",
+        "price_gbp": 42.91,
+        "price_eur": 50.2,
+        "compare_at_price_gbp": 68.8,
+        "compare_at_price_eur": 80.5
+      },
+      {
+        "slug": "yohimbine-hcl-10mg-100caps-syncom-labs",
+        "sku": "10104680",
+        "price_gbp": 40.19,
+        "price_eur": 47.02,
+        "compare_at_price_gbp": 44.3,
+        "compare_at_price_eur": 51.83
+      },
+      {
+        "slug": "hemi-pharma-tmp-mix-400mg",
+        "sku": "41959918",
+        "price_gbp": 59.34,
+        "price_eur": 69.43,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-test-mix-400",
+        "sku": "20898807",
+        "price_gbp": 33.74,
+        "price_eur": 39.48,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-sustanon-250",
+        "sku": "72414552",
+        "price_gbp": 31.86,
+        "price_eur": 37.28,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-trenbolone-ace",
+        "sku": "93877806",
+        "price_gbp": 33.25,
+        "price_eur": 38.9,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-hgh",
+        "sku": "17757688",
+        "price_gbp": 21.75,
+        "price_eur": 25.45,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-metenolone-acetate",
+        "sku": "32353247",
+        "price_gbp": 50.45,
+        "price_eur": 59.03,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-semaglutide-5mg",
+        "sku": "35109249",
+        "price_gbp": 52.46,
+        "price_eur": 61.38,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-hp-rip-mix-200",
+        "sku": "28522744",
+        "price_gbp": 34,
+        "price_eur": 39.78,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-mt2",
+        "sku": "72852843",
+        "price_gbp": 24.08,
+        "price_eur": 28.17,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-cabergoline",
+        "sku": "38458738",
+        "price_gbp": 28.16,
+        "price_eur": 32.95,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-tb-500-2mg",
+        "sku": "64749895",
+        "price_gbp": 24.94,
+        "price_eur": 29.18,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-mgf",
+        "sku": "20044002",
+        "price_gbp": 22.95,
+        "price_eur": 26.85,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-liothyronine-sodium",
+        "sku": "61319510",
+        "price_gbp": 25.65,
+        "price_eur": 30.01,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-oxandrolone-50",
+        "sku": "56544976",
+        "price_gbp": 76.99,
+        "price_eur": 90.08,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-turinabol",
+        "sku": "32513991",
+        "price_gbp": 36.7,
+        "price_eur": 42.94,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-testosterone-cypionate-200mg",
+        "sku": "12011938",
+        "price_gbp": 32.22,
+        "price_eur": 37.7,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-tb-500-10mg",
+        "sku": "10317696",
+        "price_gbp": 52.46,
+        "price_eur": 61.38,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-tirzepatide-5mg",
+        "sku": "73146861",
+        "price_gbp": 73.5,
+        "price_eur": 85.99,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-igf1-lr3",
+        "sku": "87990871",
+        "price_gbp": 36.12,
+        "price_eur": 42.26,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-tamox",
+        "sku": "93602477",
+        "price_gbp": 31.24,
+        "price_eur": 36.55,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-igf-des-1-3",
+        "sku": "34848504",
+        "price_gbp": 29.07,
+        "price_eur": 34.01,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-clomiphene-citrate",
+        "sku": "58952072",
+        "price_gbp": 31.6,
+        "price_eur": 36.97,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-trenbolone-enanthate",
+        "sku": "77366568",
+        "price_gbp": 41.9,
+        "price_eur": 49.02,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-semaglutide-10mg",
+        "sku": "87712055",
+        "price_gbp": 86,
+        "price_eur": 100.62,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-clenbuterol",
+        "sku": "32110144",
+        "price_gbp": 23.49,
+        "price_eur": 27.48,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-tren-mix",
+        "sku": "57885244",
+        "price_gbp": 42.39,
+        "price_eur": 49.6,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-boldenone-undecylenate-300",
+        "sku": "73654186",
+        "price_gbp": 32.19,
+        "price_eur": 37.66,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-mesterolone",
+        "sku": "48575751",
+        "price_gbp": 34.71,
+        "price_eur": 40.61,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-nandrolone-phenylpropionate-100",
+        "sku": "89179151",
+        "price_gbp": 29.92,
+        "price_eur": 35.01,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-oxandrolone-10",
+        "sku": "65164535",
+        "price_gbp": 51.04,
+        "price_eur": 59.72,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-metandienone",
+        "sku": "73635490",
+        "price_gbp": 22.1,
+        "price_eur": 25.86,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-sildenafil",
+        "sku": "90791932",
+        "price_gbp": 21.24,
+        "price_eur": 24.85,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-post-cycle-therapy",
+        "sku": "19450042",
+        "price_gbp": 44.37,
+        "price_eur": 51.91,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-oxymetholone",
+        "sku": "92885039",
+        "price_gbp": 35.06,
+        "price_eur": 41.02,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-stanozolol-50",
+        "sku": "53454601",
+        "price_gbp": 51.9,
+        "price_eur": 60.72,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-anastrozole",
+        "sku": "53840550",
+        "price_gbp": 27.59,
+        "price_eur": 32.28,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intexpharma-tirzepatide-prefilled-pen",
+        "sku": "31937560",
+        "price_gbp": 135,
+        "price_eur": 157.95,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intexpharma-nad-prefilled-pen",
+        "sku": "74519401",
+        "price_gbp": 85.5,
+        "price_eur": 100.04,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intexpharma-semaglutide-prefilled-pen",
+        "sku": "60904483",
+        "price_gbp": 77.43,
+        "price_eur": 90.59,
+        "compare_at_price_gbp": 87,
+        "compare_at_price_eur": 101.79
+      },
+      {
+        "slug": "intex-pharma-rip-200mg-1ml",
+        "sku": "12826838",
+        "price_gbp": 36.33,
+        "price_eur": 42.51,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-mast-p-100-drostanolone-propionate",
+        "sku": "93258788",
+        "price_gbp": 35.4,
+        "price_eur": 41.42,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-mast-e-200-drostanolone-enanthate",
+        "sku": "32547789",
+        "price_gbp": 60.9,
+        "price_eur": 71.25,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-bulk-500",
+        "sku": "73676452",
+        "price_gbp": 41.76,
+        "price_eur": 48.86,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-tp-100-testosterone-propionate",
+        "sku": "20057526",
+        "price_gbp": 24.92,
+        "price_eur": 29.16,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-trestolone-acetate-50mg-ml-ment-50",
+        "sku": "61369471",
+        "price_gbp": 53.7,
+        "price_eur": 62.83,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-ment-ace-100",
+        "sku": "46153787",
+        "price_gbp": 57.85,
+        "price_eur": 67.68,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-mtren-i",
+        "sku": "73755929",
+        "price_gbp": 30.45,
+        "price_eur": 35.63,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-halo-10-10-mg-x-60-tabs",
+        "sku": "71090115",
+        "price_gbp": 48.16,
+        "price_eur": 56.35,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-slupp-332-5-mg-x-60-tabs",
+        "sku": "95183883",
+        "price_gbp": 35.47,
+        "price_eur": 41.5,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-winstrol-10mg-x-100-tabs",
+        "sku": "43997372",
+        "price_gbp": 25.23,
+        "price_eur": 29.52,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-m1t-10mg-60tabs",
+        "sku": "41494634",
+        "price_gbp": 22,
+        "price_eur": 25.74,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-winstrol-50mg-x-60-tabs",
+        "sku": "44934920",
+        "price_gbp": 53.4,
+        "price_eur": 62.48,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-andiwin-30mg-100tabs",
+        "sku": "71835512",
+        "price_gbp": 25.96,
+        "price_eur": 30.37,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-xlean-70mg-60tabs",
+        "sku": "71904958",
+        "price_gbp": 68.4,
+        "price_eur": 80.03,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-mtren-1",
+        "sku": "35493749",
+        "price_gbp": 17,
+        "price_eur": 19.89,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-t3-100-tabs",
+        "sku": "18844912",
+        "price_gbp": 25.96,
+        "price_eur": 30.37,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-epistan",
+        "sku": "71756767",
+        "price_gbp": 26.1,
+        "price_eur": 30.54,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-letrozole-25mg-x-60-tabs",
+        "sku": "49578197",
+        "price_gbp": 24.78,
+        "price_eur": 28.99,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-proviron-25mg-x-60-tabs",
+        "sku": "26835868",
+        "price_gbp": 34.52,
+        "price_eur": 40.39,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-arimidex-1mg-x-60-tabs-anastrazole",
+        "sku": "64578606",
+        "price_gbp": 70.7,
+        "price_eur": 82.72,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-semaglutide-1mg",
+        "sku": "22675737",
+        "price_gbp": 89,
+        "price_eur": 104.13,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intexpharma-stenabolic-sr-9009-10mg-60tabs",
+        "sku": "20032088",
+        "price_gbp": 28.48,
+        "price_eur": 33.32,
+        "compare_at_price_gbp": 40.05,
+        "compare_at_price_eur": 46.86
+      },
+      {
+        "slug": "intex-tirzepatide-2mg",
+        "sku": "26250411",
+        "price_gbp": 102,
+        "price_eur": 119.34,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-retatrutide-2mg",
+        "sku": "53749692",
+        "price_gbp": 102.6,
+        "price_eur": 120.04,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intexpharma-ostarine-mk-2866-10mg60tb",
+        "sku": "18178875",
+        "price_gbp": 26.4,
+        "price_eur": 30.89,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intexpharma-ligandrol-lgd-4033-10mg60tabs",
+        "sku": "27303455",
+        "price_gbp": 16.02,
+        "price_eur": 18.74,
+        "compare_at_price_gbp": 22.25,
+        "compare_at_price_eur": 26.03
+      },
+      {
+        "slug": "intex-pharma-myostine-yk-11-5mg-100tb",
+        "sku": "60503631",
+        "price_gbp": 53.4,
+        "price_eur": 62.48,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-andarine-s4-25mg",
+        "sku": "15995858",
+        "price_gbp": 30.63,
+        "price_eur": 35.84,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-set-combo",
+        "sku": "70091668",
+        "price_gbp": 26.25,
+        "price_eur": 30.71,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-set-1",
+        "sku": "78283400",
+        "price_gbp": 8.55,
+        "price_eur": 10,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-set-6",
+        "sku": "29418836",
+        "price_gbp": 53.1,
+        "price_eur": 62.13,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-set-2",
+        "sku": "73696064",
+        "price_gbp": 8.75,
+        "price_eur": 10.24,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-set-5",
+        "sku": "75835369",
+        "price_gbp": 8.55,
+        "price_eur": 10,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-set-3",
+        "sku": "43895764",
+        "price_gbp": 8.64,
+        "price_eur": 10.11,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-set-4",
+        "sku": "82694305",
+        "price_gbp": 8.65,
+        "price_eur": 10.12,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "pharmaqo-labs-ultimate-precontest-stack",
+        "sku": "86754808",
+        "price_gbp": 210.7,
+        "price_eur": 246.52,
+        "compare_at_price_gbp": 215,
+        "compare_at_price_eur": 251.55
+      },
+      {
+        "slug": "syncom-labs-strong-fat-burning-oral-stack",
+        "sku": "15157774",
+        "price_gbp": 140.8,
+        "price_eur": 164.74,
+        "compare_at_price_gbp": 158.05,
+        "compare_at_price_eur": 184.92
+      },
+      {
+        "slug": "syncom-labs-fat-burn-oral-stack",
+        "sku": "52136338",
+        "price_gbp": 92.93,
+        "price_eur": 108.73,
+        "compare_at_price_gbp": 101.51,
+        "compare_at_price_eur": 118.77
+      },
+      {
+        "slug": "t3-tiromel-25mcg-50tabs-syncom-labs",
+        "sku": "77329290",
+        "price_gbp": 21.54,
+        "price_eur": 25.2,
+        "compare_at_price_gbp": 23.36,
+        "compare_at_price_eur": 27.33
+      },
+      {
+        "slug": "proper-labs-beginner-stack",
+        "sku": "57013262",
+        "price_gbp": 164.35,
+        "price_eur": 192.29,
+        "compare_at_price_gbp": 176.89,
+        "compare_at_price_eur": 206.96
+      },
+      {
+        "slug": "sarms-advanced-hardness-stack",
+        "sku": "47215881",
+        "price_gbp": 102.6,
+        "price_eur": 120.04,
+        "compare_at_price_gbp": 111.15,
+        "compare_at_price_eur": 130.05
+      },
+      {
+        "slug": "proper-labs-beginner-stack-first-bulking-cycle",
+        "sku": "61639146",
+        "price_gbp": 147.68,
+        "price_eur": 172.79,
+        "compare_at_price_gbp": 161.55,
+        "compare_at_price_eur": 189.01
+      },
+      {
+        "slug": "proper-labs-fat-burn-stack",
+        "sku": "22727503",
+        "price_gbp": 53.1,
+        "price_eur": 62.13,
+        "compare_at_price_gbp": 57.35,
+        "compare_at_price_eur": 67.1
+      },
+      {
+        "slug": "proper-labs-beginner-stack-first-full-injection-cycle",
+        "sku": "21325319",
+        "price_gbp": 129.78,
+        "price_eur": 151.84,
+        "compare_at_price_gbp": 142.84,
+        "compare_at_price_eur": 167.12
+      },
+      {
+        "slug": "proper-labs-fat-burning-stack-extreme",
+        "sku": "81787313",
+        "price_gbp": 119,
+        "price_eur": 139.23,
+        "compare_at_price_gbp": 126.31,
+        "compare_at_price_eur": 147.78
+      },
+      {
+        "slug": "proper-labs-bulking-stack-classic",
+        "sku": "48388480",
+        "price_gbp": 216,
+        "price_eur": 252.72,
+        "compare_at_price_gbp": 234.27,
+        "compare_at_price_eur": 274.1
+      },
+      {
+        "slug": "proper-labs-cutting-oral-stack-tablets-only",
+        "sku": "31899545",
+        "price_gbp": 130.5,
+        "price_eur": 152.69,
+        "compare_at_price_gbp": 141.55,
+        "compare_at_price_eur": 165.61
+      },
+      {
+        "slug": "proper-labs-bulking-oral-stack",
+        "sku": "19402606",
+        "price_gbp": 82.65,
+        "price_eur": 96.7,
+        "compare_at_price_gbp": 90.22,
+        "compare_at_price_eur": 105.56
+      },
+      {
+        "slug": "needles-syringes-x10",
+        "sku": "96831413",
+        "price_gbp": 6.06,
+        "price_eur": 7.09,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "kamagra-jelly",
+        "sku": "81052601",
+        "price_gbp": 17.29,
+        "price_eur": 20.23,
+        "compare_at_price_gbp": 21.54,
+        "compare_at_price_eur": 25.2
+      },
+      {
+        "slug": "anavar-oxandrolone-50mg100tabs-beligas-pharmaceutical",
+        "sku": "60534295",
+        "price_gbp": 68.31,
+        "price_eur": 79.92,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "etho-testosterone-enanthate-300mg-beligas-pharmaceuticals",
+        "sku": "85470819",
+        "price_gbp": 38.18,
+        "price_eur": 44.67,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "10x-small-syringe-needle-for-peptides",
+        "sku": "11055033",
+        "price_gbp": 5.34,
+        "price_eur": 6.25,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "primobolan-depot-pharmaqo-labs",
+        "sku": "61239396",
+        "price_gbp": 48.68,
+        "price_eur": 56.96,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "fastrip150-pharmaqo-labs",
+        "sku": "11635401",
+        "price_gbp": 42.54,
+        "price_eur": 49.77,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "masteron-propionate-100mg-beligas-pharmaceuticals",
+        "sku": "82215998",
+        "price_gbp": 34.23,
+        "price_eur": 40.05,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-anavar-50-50mg-x-60-tabs-var50",
+        "sku": "58173859",
+        "price_gbp": 35.91,
+        "price_eur": 42.01,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "testo-enan-300-testosterone-enanthate-syncom-labs",
+        "sku": "72172380",
+        "price_gbp": 37.54,
+        "price_eur": 43.92,
+        "compare_at_price_gbp": 42.79,
+        "compare_at_price_eur": 50.06
+      },
+      {
+        "slug": "testo-cyp-200-testosterone-cypionate-syncom-labs",
+        "sku": "25038855",
+        "price_gbp": 35.51,
+        "price_eur": 41.55,
+        "compare_at_price_gbp": 42.63,
+        "compare_at_price_eur": 49.88
+      },
+      {
+        "slug": "clomid-50mg-pharmaqo-labs",
+        "sku": "84639744",
+        "price_gbp": 34.97,
+        "price_eur": 40.91,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "trt-formula-pharmaqo-labs-200-5mg",
+        "sku": "68038778",
+        "price_gbp": 32.47,
+        "price_eur": 37.99,
+        "compare_at_price_gbp": 34.23,
+        "compare_at_price_eur": 40.05
+      },
+      {
+        "slug": "anavar-lite-oxandrolone-10mg-100tabs-beligas-pharmaceuticals",
+        "sku": "61799963",
+        "price_gbp": 38.84,
+        "price_eur": 45.44,
+        "compare_at_price_gbp": 41.43,
+        "compare_at_price_eur": 48.47
+      },
+      {
+        "slug": "trenbolone-aq-50-pharmaqo-labs",
+        "sku": "89476261",
+        "price_gbp": 43.28,
+        "price_eur": 50.64,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-tirzepatide-10mg",
+        "sku": "97255733",
+        "price_gbp": 89.41,
+        "price_eur": 104.61,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "dhb-1-testosterone-cypionate-test-cyp-dhb-pharmaqo-labs",
+        "sku": "86511939",
+        "price_gbp": 42.14,
+        "price_eur": 49.3,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "primobol-5mg-pharmaqo-labs",
+        "sku": "25975246",
+        "price_gbp": 38.4,
+        "price_eur": 44.93,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "kamagra-super",
+        "sku": "15914613",
+        "price_gbp": 13.34,
+        "price_eur": 15.61,
+        "compare_at_price_gbp": 17.81,
+        "compare_at_price_eur": 20.84
+      },
+      {
+        "slug": "superdrol-10mg-100-tabs-pharmaqo-labs",
+        "sku": "63754376",
+        "price_gbp": 46.89,
+        "price_eur": 54.86,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "masteron-drostanolone-propionate-100mg-pharmaqo-labs-amps",
+        "sku": "51289008",
+        "price_gbp": 34.51,
+        "price_eur": 40.38,
+        "compare_at_price_gbp": 43.25,
+        "compare_at_price_eur": 50.6
+      },
+      {
+        "slug": "deca-durabolin-300mg-beligas-pharmaceuticals",
+        "sku": "87175007",
+        "price_gbp": 34.23,
+        "price_eur": 40.05,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-ghrp-2-growth-hormone-releasing-peptide-2",
+        "sku": "80277653",
+        "price_gbp": 24.57,
+        "price_eur": 28.75,
+        "compare_at_price_gbp": 28.82,
+        "compare_at_price_eur": 33.72
+      },
+      {
+        "slug": "deus-medical-nebimed-5-nebivolol",
+        "sku": "83943198",
+        "price_gbp": 17.21,
+        "price_eur": 20.14,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "power-erection-2-0-50mg",
+        "sku": "91573723",
+        "price_gbp": 11.16,
+        "price_eur": 13.06,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "testoprop-100-pharmaqo-labs",
+        "sku": "87670097",
+        "price_gbp": 29.28,
+        "price_eur": 34.26,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "proscalpin-finasteride-1mg-centurion-lab-100-pills-1mg",
+        "sku": "95058661",
+        "price_gbp": 21.25,
+        "price_eur": 24.86,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "mt-2-melanotan-10mg-pharmaqo-labs",
+        "sku": "74394752",
+        "price_gbp": 24.57,
+        "price_eur": 28.75,
+        "compare_at_price_gbp": 30.52,
+        "compare_at_price_eur": 35.71
+      },
+      {
+        "slug": "eq-tren-400mg-pharmaqo-labs",
+        "sku": "70665612",
+        "price_gbp": 51.6,
+        "price_eur": 60.37,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "drostanolone-e-200mg-pharmaqo-labs-amps",
+        "sku": "86569304",
+        "price_gbp": 35.82,
+        "price_eur": 41.91,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-melanotan-mt2",
+        "sku": "93948018",
+        "price_gbp": 26.85,
+        "price_eur": 31.41,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "trenbolone-enanthate-200-proper-labs",
+        "sku": "49520430",
+        "price_gbp": 42.79,
+        "price_eur": 50.06,
+        "compare_at_price_gbp": 43.75,
+        "compare_at_price_eur": 51.19
+      },
+      {
+        "slug": "mk677-25mg-pharmaqo-labs",
+        "sku": "94872983",
+        "price_gbp": 66.75,
+        "price_eur": 78.1,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "masteron-enan-200-proper-labs",
+        "sku": "67106214",
+        "price_gbp": 46.94,
+        "price_eur": 54.92,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "supo-aromasin-exemestane-50tabs-25mg-beligas-pharmaceuticals",
+        "sku": "10241420",
+        "price_gbp": 32.13,
+        "price_eur": 37.59,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "bpc-157-pharmaqo-labs-5mg",
+        "sku": "83374004",
+        "price_gbp": 38.06,
+        "price_eur": 44.53,
+        "compare_at_price_gbp": 42.3,
+        "compare_at_price_eur": 49.49
+      },
+      {
+        "slug": "xxx-tabs-pharmaqo-labs",
+        "sku": "31009764",
+        "price_gbp": 47.25,
+        "price_eur": 55.28,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "semaglutyde-5mg-beligas-pharmaceuticals",
+        "sku": "42569276",
+        "price_gbp": 65.54,
+        "price_eur": 76.68,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-sustamed-250-sustanon",
+        "sku": "70374728",
+        "price_gbp": 33.26,
+        "price_eur": 38.91,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "drostanolone-e-100mg-pharmaqo",
+        "sku": "86328014",
+        "price_gbp": 34.51,
+        "price_eur": 40.38,
+        "compare_at_price_gbp": 43.25,
+        "compare_at_price_eur": 50.6
+      },
+      {
+        "slug": "intex-pharma-aromasin-25mg-50tabs",
+        "sku": "45151579",
+        "price_gbp": 38.48,
+        "price_eur": 45.02,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-testolone-rad140-10mg",
+        "sku": "19096639",
+        "price_gbp": 34.6,
+        "price_eur": 40.48,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "testosterone-mix5-400-proper-labs",
+        "sku": "80759401",
+        "price_gbp": 36.66,
+        "price_eur": 42.89,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "bpc-157-5mg-beligas-pharmaceuticals",
+        "sku": "88832547",
+        "price_gbp": 38.39,
+        "price_eur": 44.92,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "ostarine-mk2866-pharmaqo-labs",
+        "sku": "REF-0304",
+        "price_gbp": 43.52,
+        "price_eur": 50.92,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "super-lean-tab-pharmaqo-labs-60tabs-100mg",
+        "sku": "REF-0305",
+        "price_gbp": 63.92,
+        "price_eur": 74.79,
+        "compare_at_price_gbp": 69.11,
+        "compare_at_price_eur": 80.86
+      },
+      {
+        "slug": "winstrol-100-inject-pharmaqo-labs",
+        "sku": "REF-0306",
+        "price_gbp": 37.54,
+        "price_eur": 43.92,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "testosterone-c-200mg-pharmaqo-labs-amps",
+        "sku": "REF-0307",
+        "price_gbp": 36.45,
+        "price_eur": 42.65,
+        "compare_at_price_gbp": 42.54,
+        "compare_at_price_eur": 49.77
+      },
+      {
+        "slug": "trenbolone-e-200mg-pharmaqo-labs-amps",
+        "sku": "REF-0308",
+        "price_gbp": 50.07,
+        "price_eur": 58.58,
+        "compare_at_price_gbp": 56.02,
+        "compare_at_price_eur": 65.54
+      },
+      {
+        "slug": "testosterone-p-100mg-pharmaqo-labs-amps",
+        "sku": "REF-0309",
+        "price_gbp": 27.97,
+        "price_eur": 32.72,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "eq-test-500mg-pharmaqo-labs",
+        "sku": "26324714",
+        "price_gbp": 65.74,
+        "price_eur": 76.92,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "nandrolone-d-300mg-pharmaqo-labs-amps",
+        "sku": "87325779",
+        "price_gbp": 43.77,
+        "price_eur": 51.21,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "masteron-p-100-pharmaqo-labs",
+        "sku": "83804088",
+        "price_gbp": 34.91,
+        "price_eur": 40.84,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "equipoise-boldenone-300mg-beligas-pharmaceuticals",
+        "sku": "25394027",
+        "price_gbp": 34.04,
+        "price_eur": 39.83,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "kamagra-effervescent-7-tabs-box",
+        "sku": "95988357",
+        "price_gbp": 17.71,
+        "price_eur": 20.72,
+        "compare_at_price_gbp": 22.16,
+        "compare_at_price_eur": 25.93
+      },
+      {
+        "slug": "ultima-oxa-anavar-10mg-50tabs",
+        "sku": "19778135",
+        "price_gbp": 29.32,
+        "price_eur": 34.3,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "ultima-clomid-50mg-50tabs",
+        "sku": "50367182",
+        "price_gbp": 29.83,
+        "price_eur": 34.9,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-nolvamed-20-tamoxifen-citrate",
+        "sku": "81493383",
+        "price_gbp": 29.15,
+        "price_eur": 34.11,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-pt-141-bremelanotide",
+        "sku": "60893649",
+        "price_gbp": 30.89,
+        "price_eur": 36.14,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-testomed-pp-100-testosterone-phenylpropionate",
+        "sku": "72670138",
+        "price_gbp": 26.46,
+        "price_eur": 30.96,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-winimed-10-stanozolol",
+        "sku": "60221294",
+        "price_gbp": 16.92,
+        "price_eur": 19.8,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "premature-ejaculation-blocker-apoxet-60mg",
+        "sku": "64422338",
+        "price_gbp": 8.86,
+        "price_eur": 10.37,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-decamed-pp-100-nandrolone-phenylpropionate",
+        "sku": "16557197",
+        "price_gbp": 33.26,
+        "price_eur": 38.91,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-mastermed-p-100-drostanolone-propionate",
+        "sku": "98535018",
+        "price_gbp": 42.15,
+        "price_eur": 49.32,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "tadalafil-pharmaqo-labs-50tab20mg",
+        "sku": "93744625",
+        "price_gbp": 39.29,
+        "price_eur": 45.97,
+        "compare_at_price_gbp": 43.66,
+        "compare_at_price_eur": 51.08
+      },
+      {
+        "slug": "intex-pharma-equitest-450",
+        "sku": "64667178",
+        "price_gbp": 39.38,
+        "price_eur": 46.07,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-primobolan-25mg-x-60-tabs",
+        "sku": "97993838",
+        "price_gbp": 52.8,
+        "price_eur": 61.78,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-winvar-50mg-x-60-tabs",
+        "sku": "95938883",
+        "price_gbp": 59.85,
+        "price_eur": 70.02,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "ostarine-mk2866-60caps-15mg",
+        "sku": "84208758",
+        "price_gbp": 30.87,
+        "price_eur": 36.12,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "s-23-15mg-imuscle-sarms",
+        "sku": "30177707",
+        "price_gbp": 44.49,
+        "price_eur": 52.05,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "ibutamoren-mk677-60caps-10mg",
+        "sku": "76407923",
+        "price_gbp": 48.86,
+        "price_eur": 57.17,
+        "compare_at_price_gbp": 52.42,
+        "compare_at_price_eur": 61.33
+      },
+      {
+        "slug": "ligandrol-lgd4033-60-caps-8mg",
+        "sku": "46918633",
+        "price_gbp": 34.4,
+        "price_eur": 40.25,
+        "compare_at_price_gbp": 37.84,
+        "compare_at_price_eur": 44.27
+      },
+      {
+        "slug": "tamoxifen-nolvadex-20mg-proper-labs",
+        "sku": "46651420",
+        "price_gbp": 27.91,
+        "price_eur": 32.65,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "turinabol-10mg-proper-labs",
+        "sku": "30731035",
+        "price_gbp": 37.11,
+        "price_eur": 43.42,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "primobolan-100-proper-labs",
+        "sku": "41132853",
+        "price_gbp": 44.28,
+        "price_eur": 51.81,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "clomid-50mg-proper-labs",
+        "sku": "REF-0335",
+        "price_gbp": 31.24,
+        "price_eur": 36.55,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "cabaser-proper-labs-0-5mg",
+        "sku": "REF-0336",
+        "price_gbp": 47.25,
+        "price_eur": 55.28,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "cardarine-gw501516-60-caps-10-mg",
+        "sku": "REF-0337",
+        "price_gbp": 35.11,
+        "price_eur": 41.08,
+        "compare_at_price_gbp": 38.63,
+        "compare_at_price_eur": 45.2
+      },
+      {
+        "slug": "andarine-s4-60caps-15mg",
+        "sku": "REF-0338",
+        "price_gbp": 30.36,
+        "price_eur": 35.52,
+        "compare_at_price_gbp": 33.84,
+        "compare_at_price_eur": 39.59
+      },
+      {
+        "slug": "testolone-rad-140-60-caps-10mg",
+        "sku": "REF-0339",
+        "price_gbp": 38.61,
+        "price_eur": 45.17,
+        "compare_at_price_gbp": 42.05,
+        "compare_at_price_eur": 49.2
+      },
+      {
+        "slug": "masteron-prop-100-proper-labs",
+        "sku": "62608282",
+        "price_gbp": 28.13,
+        "price_eur": 32.91,
+        "compare_at_price_gbp": 30.69,
+        "compare_at_price_eur": 35.91
+      },
+      {
+        "slug": "apcalis-oral-jelly-7x20mg",
+        "sku": "69555049",
+        "price_gbp": 12.25,
+        "price_eur": 14.33,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "pct-tablets-proper-labs-60tabs-102-5mg",
+        "sku": "53154088",
+        "price_gbp": 42.88,
+        "price_eur": 50.17,
+        "compare_at_price_gbp": 48.91,
+        "compare_at_price_eur": 57.22
+      },
+      {
+        "slug": "dianabolan-50-pharmaqo-labs",
+        "sku": "81742293",
+        "price_gbp": 37.29,
+        "price_eur": 43.63,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "mono-femara-letrozole-50tabs-2-5mg-beligas-pharmaceuticals",
+        "sku": "49365658",
+        "price_gbp": 21.17,
+        "price_eur": 24.77,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "beltropin-hgh-10x10iu-beligas-pharmaceuticals",
+        "sku": "43948075",
+        "price_gbp": 168.12,
+        "price_eur": 196.7,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "raloxifene-50tabs-20mg-beligas-pharmaceuticals",
+        "sku": "18237320",
+        "price_gbp": 28.98,
+        "price_eur": 33.91,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "trenbolone-acetate-100mg-pharmaqo-labs-amps",
+        "sku": "82107868",
+        "price_gbp": 40.95,
+        "price_eur": 47.91,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hcg-10000iu-beligas-pharmaceuticals",
+        "sku": "85430614",
+        "price_gbp": 48.24,
+        "price_eur": 56.44,
+        "compare_at_price_gbp": 52.72,
+        "compare_at_price_eur": 61.68
+      },
+      {
+        "slug": "helio-clenbuterol-yohimbine-10ml-40mcg5-5mg-beligas-pharmaceuticals",
+        "sku": "91189284",
+        "price_gbp": 28.98,
+        "price_eur": 33.91,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "testosterone-e-300mg-pharmaqo-labs-amps",
+        "sku": "49311612",
+        "price_gbp": 51.63,
+        "price_eur": 60.41,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "qomatropin-12mg-36iu-cartridge-pharmaqo-labs",
+        "sku": "29815928",
+        "price_gbp": 67.07,
+        "price_eur": 78.47,
+        "compare_at_price_gbp": 84.15,
+        "compare_at_price_eur": 98.46
+      },
+      {
+        "slug": "tb-500-pharmaqo-labs-10mg",
+        "sku": "44043895",
+        "price_gbp": 37.32,
+        "price_eur": 43.66,
+        "compare_at_price_gbp": 41.57,
+        "compare_at_price_eur": 48.64
+      },
+      {
+        "slug": "fermavar-2-5mg-100-tabs-pharmaqo-labs",
+        "sku": "10765592",
+        "price_gbp": 33.35,
+        "price_eur": 39.02,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "ett-500-pharmaqo-labs",
+        "sku": "59472935",
+        "price_gbp": 50.07,
+        "price_eur": 58.58,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "primobolan-methenolone-e-100mg-pharmaqo-labs-amps",
+        "sku": "38614704",
+        "price_gbp": 58.05,
+        "price_eur": 67.92,
+        "compare_at_price_gbp": 59.76,
+        "compare_at_price_eur": 69.92
+      },
+      {
+        "slug": "gw-501516-cardarine-20mg-pharmaqo-labs",
+        "sku": "65649389",
+        "price_gbp": 55.09,
+        "price_eur": 64.46,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "ibutamoren-mk677-deus-medical",
+        "sku": "82090962",
+        "price_gbp": 59.6,
+        "price_eur": 69.73,
+        "compare_at_price_gbp": 63.92,
+        "compare_at_price_eur": 74.79
+      },
+      {
+        "slug": "andarine-s4-sarm-deus-medical",
+        "sku": "63547989",
+        "price_gbp": 30.89,
+        "price_eur": 36.14,
+        "compare_at_price_gbp": 34.43,
+        "compare_at_price_eur": 40.28
+      },
+      {
+        "slug": "stenabolic-sr9009-deus-medical",
+        "sku": "67023586",
+        "price_gbp": 42.05,
+        "price_eur": 49.2,
+        "compare_at_price_gbp": 46.35,
+        "compare_at_price_eur": 54.23
+      },
+      {
+        "slug": "cardarine-gw501516-deus-medical",
+        "sku": "86628537",
+        "price_gbp": 59.25,
+        "price_eur": 69.32,
+        "compare_at_price_gbp": 63.55,
+        "compare_at_price_eur": 74.35
+      },
+      {
+        "slug": "ligandrol-lgd4033-deus-medical",
+        "sku": "40946280",
+        "price_gbp": 30.54,
+        "price_eur": 35.73,
+        "compare_at_price_gbp": 34.04,
+        "compare_at_price_eur": 39.83
+      },
+      {
+        "slug": "myanabol-yk11-deus-medical",
+        "sku": "38149778",
+        "price_gbp": 52.13,
+        "price_eur": 60.99,
+        "compare_at_price_gbp": 57.44,
+        "compare_at_price_eur": 67.2
+      },
+      {
+        "slug": "ostarine-mk2866-deus-medical",
+        "sku": "26701953",
+        "price_gbp": 34.31,
+        "price_eur": 40.14,
+        "compare_at_price_gbp": 37.75,
+        "compare_at_price_eur": 44.17
+      },
+      {
+        "slug": "s23-s-23-sarm-deus-medical",
+        "sku": "90118020",
+        "price_gbp": 40.39,
+        "price_eur": 47.26,
+        "compare_at_price_gbp": 43.03,
+        "compare_at_price_eur": 50.35
+      },
+      {
+        "slug": "sustanon-250-pharmaqo-labs-amps",
+        "sku": "REF-0365",
+        "price_gbp": 38.84,
+        "price_eur": 45.44,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "turinabol-10mg100tabs-beligas-pharmaceuticals",
+        "sku": "REF-0366",
+        "price_gbp": 38.85,
+        "price_eur": 45.45,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "trenbolone-enanthate-200mg-beligas-pharmaceuticals",
+        "sku": "REF-0367",
+        "price_gbp": 43.28,
+        "price_eur": 50.64,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-deustropin-4-12",
+        "sku": "REF-0368",
+        "price_gbp": 169.07,
+        "price_eur": 197.81,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-dianamed-10-methandienone",
+        "sku": "REF-0369",
+        "price_gbp": 24.21,
+        "price_eur": 28.33,
+        "compare_at_price_gbp": 25.11,
+        "compare_at_price_eur": 29.38
+      },
+      {
+        "slug": "deus-medical-dianamed-100-methandienone",
+        "sku": "28934078",
+        "price_gbp": 37.71,
+        "price_eur": 44.12,
+        "compare_at_price_gbp": 38.61,
+        "compare_at_price_eur": 45.17
+      },
+      {
+        "slug": "deus-medical-equimed-250-boldenone-undecylenate",
+        "sku": "27951775",
+        "price_gbp": 38.61,
+        "price_eur": 45.17,
+        "compare_at_price_gbp": 39.47,
+        "compare_at_price_eur": 46.18
+      },
+      {
+        "slug": "deus-medical-ghrp-6-growth-hormone-releasing-peptide-6",
+        "sku": "35329554",
+        "price_gbp": 25.72,
+        "price_eur": 30.09,
+        "compare_at_price_gbp": 30.17,
+        "compare_at_price_eur": 35.3
+      },
+      {
+        "slug": "deus-medical-hcg-5000iu",
+        "sku": "20204780",
+        "price_gbp": 34.23,
+        "price_eur": 40.05,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-hexarelin-growth-hormone-releasing-peptide",
+        "sku": "50451319",
+        "price_gbp": 20.55,
+        "price_eur": 24.04,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-hgh-fragment-176-191",
+        "sku": "84784145",
+        "price_gbp": 30,
+        "price_eur": 35.1,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-hmg-human-menopausal-gonadotropin",
+        "sku": "22822074",
+        "price_gbp": 30.89,
+        "price_eur": 36.14,
+        "compare_at_price_gbp": 34.43,
+        "compare_at_price_eur": 40.28
+      },
+      {
+        "slug": "deus-medical-ipamorelin-growth-hormone-releasing-peptide",
+        "sku": "88030174",
+        "price_gbp": 16.25,
+        "price_eur": 19.01,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-paramed-76-5-trenbolone-hexahydrobenzylcarbonate",
+        "sku": "22834356",
+        "price_gbp": 47.76,
+        "price_eur": 55.88,
+        "compare_at_price_gbp": 50.37,
+        "compare_at_price_eur": 58.93
+      },
+      {
+        "slug": "deus-medical-melanotan-ii-melanotan-ii-peptide-hormone",
+        "sku": "56661938",
+        "price_gbp": 24.57,
+        "price_eur": 28.75,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-testomed-100",
+        "sku": "36067158",
+        "price_gbp": 28.62,
+        "price_eur": 33.49,
+        "compare_at_price_gbp": 29.49,
+        "compare_at_price_eur": 34.5
+      },
+      {
+        "slug": "deus-medical-testomed-c-250",
+        "sku": "47967095",
+        "price_gbp": 31.55,
+        "price_eur": 36.91,
+        "compare_at_price_gbp": 32.4,
+        "compare_at_price_eur": 37.91
+      },
+      {
+        "slug": "deus-medical-testomed-e-250",
+        "sku": "63932235",
+        "price_gbp": 31.73,
+        "price_eur": 37.12,
+        "compare_at_price_gbp": 32.59,
+        "compare_at_price_eur": 38.13
+      },
+      {
+        "slug": "deus-medical-testomed-p-100",
+        "sku": "45751302",
+        "price_gbp": 28.95,
+        "price_eur": 33.87,
+        "compare_at_price_gbp": 29.83,
+        "compare_at_price_eur": 34.9
+      },
+      {
+        "slug": "deus-medical-watermed-bacteriostatic-water",
+        "sku": "23392020",
+        "price_gbp": 7.92,
+        "price_eur": 9.27,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "anastrazol-neola-28tab-1mg",
+        "sku": "22554203",
+        "price_gbp": 34.7,
+        "price_eur": 40.6,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "pre-injection-swabs-x10",
+        "sku": "22127203",
+        "price_gbp": 0.5,
+        "price_eur": 0.59,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hcg-puretrig-5000iu",
+        "sku": "48899287",
+        "price_gbp": 25.8,
+        "price_eur": 30.19,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "belzempic-glp-1-pen-5mg-beligas-pharmaceuticals",
+        "sku": "34614762",
+        "price_gbp": 87.91,
+        "price_eur": 102.85,
+        "compare_at_price_gbp": 114.39,
+        "compare_at_price_eur": 133.84
+      },
+      {
+        "slug": "testosterone-gel-10x1x5g",
+        "sku": "30967339",
+        "price_gbp": 38.39,
+        "price_eur": 44.92,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "water-for-injections-amp-2ml",
+        "sku": "86713688",
+        "price_gbp": 0.86,
+        "price_eur": 1.01,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "water-for-injections-amp-5ml",
+        "sku": "25555493",
+        "price_gbp": 1.3,
+        "price_eur": 1.52,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "fertogard-50mg-clomifene-healing-pharma-100pills-50mg",
+        "sku": "83003018",
+        "price_gbp": 22.87,
+        "price_eur": 26.76,
+        "compare_at_price_gbp": 27.12,
+        "compare_at_price_eur": 31.73
+      },
+      {
+        "slug": "tamilong-tamoxifen-20mg-hab-pharma-100-pills-20mg",
+        "sku": "10117633",
+        "price_gbp": 28.23,
+        "price_eur": 33.03,
+        "compare_at_price_gbp": 34.43,
+        "compare_at_price_eur": 40.28
+      },
+      {
+        "slug": "tamoxifen-zymoplex-genepharm-30tabx20mg",
+        "sku": "92094341",
+        "price_gbp": 16.91,
+        "price_eur": 19.78,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hcg-chorio-sure-hp-5000-iu",
+        "sku": "93462444",
+        "price_gbp": 25.51,
+        "price_eur": 29.85,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "proviron-bayer-20tabs-1tab-25mg",
+        "sku": "95015712",
+        "price_gbp": 16.81,
+        "price_eur": 19.67,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "exedrol-exemastane-25mg-balkan-pharma-20-tabs-expired",
+        "sku": "62448840",
+        "price_gbp": 26.31,
+        "price_eur": 30.78,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "clomid-citrate-anfarm-hellas",
+        "sku": "91229184",
+        "price_gbp": 17.2,
+        "price_eur": 20.12,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "tamoxifen-sopharma-30tabx10mg",
+        "sku": "21675758",
+        "price_gbp": 16.82,
+        "price_eur": 19.68,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "t3-cytomel-uni-pharma-30-tabs-25mcg-tab",
+        "sku": "19462314",
+        "price_gbp": 14.24,
+        "price_eur": 16.66,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "cabaser-pfizer-20tabs-1mg",
+        "sku": "27730730",
+        "price_gbp": 40.26,
+        "price_eur": 47.1,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "cabaser-pfizer-20tabs-2mg",
+        "sku": "53743587",
+        "price_gbp": 51.91,
+        "price_eur": 60.73,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "dostinex-cabergoline-8tab-0-5mg-pfizer",
+        "sku": "19297024",
+        "price_gbp": 33.63,
+        "price_eur": 39.35,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "viagra-pfizer",
+        "sku": "87328418",
+        "price_gbp": 24.3,
+        "price_eur": 28.43,
+        "compare_at_price_gbp": 31.5,
+        "compare_at_price_eur": 36.85
+      },
+      {
+        "slug": "deus-medical-anavamed-10-oxandrolone",
+        "sku": "55050011",
+        "price_gbp": 26.73,
+        "price_eur": 31.27,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-cjc-1295-dac",
+        "sku": "56477159",
+        "price_gbp": 34.31,
+        "price_eur": 40.14,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-cytomed-25-t3",
+        "sku": "84844272",
+        "price_gbp": 17.91,
+        "price_eur": 20.95,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-dsip-delta-sleep-inducing-peptide",
+        "sku": "27196692",
+        "price_gbp": 35.51,
+        "price_eur": 41.55,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-epithalon-epithalamine",
+        "sku": "77796778",
+        "price_gbp": 31.06,
+        "price_eur": 36.34,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-evimed-60-raloxifene-hcl",
+        "sku": "93270226",
+        "price_gbp": 30.19,
+        "price_eur": 35.32,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-ezetimed-10-ezetimibe",
+        "sku": "REF-0411",
+        "price_gbp": 26.16,
+        "price_eur": 30.61,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-femamed-2-5-letrozole",
+        "sku": "REF-0412",
+        "price_gbp": 25.86,
+        "price_eur": 30.26,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-follistatin-activin-binding-protein",
+        "sku": "REF-0413",
+        "price_gbp": 60.11,
+        "price_eur": 70.33,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-halomed-5-fluoxymesterone",
+        "sku": "REF-0414",
+        "price_gbp": 45.23,
+        "price_eur": 52.92,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-livamed-1-pitavastatin-calcium",
+        "sku": "REF-0415",
+        "price_gbp": 17.01,
+        "price_eur": 19.9,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-mod-grf-1-29",
+        "sku": "92427715",
+        "price_gbp": 22.41,
+        "price_eur": 26.22,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-pnc-27-peptide",
+        "sku": "78902760",
+        "price_gbp": 84.92,
+        "price_eur": 99.36,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-prilimed-30-dapoxetine-hcl",
+        "sku": "83392740",
+        "price_gbp": 22.16,
+        "price_eur": 25.93,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-primomed-25-methenolone-acetate",
+        "sku": "28803289",
+        "price_gbp": 74.61,
+        "price_eur": 87.29,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-selank-selank-anxiolytic-peptide",
+        "sku": "76425089",
+        "price_gbp": 17.41,
+        "price_eur": 20.37,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-semaglutide-5mg",
+        "sku": "27208473",
+        "price_gbp": 88.41,
+        "price_eur": 103.44,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-semax-semax-heptapeptide",
+        "sku": "66292983",
+        "price_gbp": 17.01,
+        "price_eur": 19.9,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-supermed-10-methyldrostanolone",
+        "sku": "11837604",
+        "price_gbp": 43.28,
+        "price_eur": 50.64,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-tb-500-thymosin-beta-4",
+        "sku": "27529207",
+        "price_gbp": 30.01,
+        "price_eur": 35.11,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-telmimed-40-telmisartan",
+        "sku": "52609727",
+        "price_gbp": 22.04,
+        "price_eur": 25.79,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-testomed-u-250-testosterone-undecanoate",
+        "sku": "67901283",
+        "price_gbp": 30.71,
+        "price_eur": 35.93,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-thymalin-thymic-factor",
+        "sku": "57465045",
+        "price_gbp": 26.16,
+        "price_eur": 30.61,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-thymosin-a1-thymosin-alpha-1",
+        "sku": "59190719",
+        "price_gbp": 71.11,
+        "price_eur": 83.2,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-thyromed-50-t4",
+        "sku": "86321962",
+        "price_gbp": 15.13,
+        "price_eur": 17.7,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-trestolone-a-100-trestolone-acetate",
+        "sku": "52140649",
+        "price_gbp": 89.41,
+        "price_eur": 104.61,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "trestolone-e-100-trestolone-enanthate",
+        "sku": "22868240",
+        "price_gbp": 88.41,
+        "price_eur": 103.44,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-viamed-20-sildenafil-citrate",
+        "sku": "57921001",
+        "price_gbp": 16.16,
+        "price_eur": 18.91,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-turimed-10-chlorodehydromethyltestosterone",
+        "sku": "63463872",
+        "price_gbp": 21.54,
+        "price_eur": 25.2,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "proper-power-20-proper-labs-20tabs50mg",
+        "sku": "16645356",
+        "price_gbp": 24.97,
+        "price_eur": 29.21,
+        "compare_at_price_gbp": 26.76,
+        "compare_at_price_eur": 31.31
+      },
+      {
+        "slug": "deus-medical-decamed-250-nandrolone-decanoate",
+        "sku": "50724346",
+        "price_gbp": 40.16,
+        "price_eur": 46.99,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "primobolan175-pharmaqo-labs",
+        "sku": "REF-0436",
+        "price_gbp": 75.15,
+        "price_eur": 87.93,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "adipotide-prohibitin-targeting-peptide-1-5mg-syncom-labs",
+        "sku": "REF-0437",
+        "price_gbp": 62.21,
+        "price_eur": 72.79,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "oxymetholone-anapolon-50mg-100caps-syncom-labs",
+        "sku": "REF-0438",
+        "price_gbp": 67.85,
+        "price_eur": 79.38,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-3-trenbomed-150-trenbolone-blend",
+        "sku": "REF-0439",
+        "price_gbp": 46.08,
+        "price_eur": 53.91,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-dhb-med-100-dihydroboldenone-cypionate",
+        "sku": "REF-0440",
+        "price_gbp": 49.79,
+        "price_eur": 58.25,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "clomimed-clomiphene-citrate-deus-medical",
+        "sku": "16711536",
+        "price_gbp": 34.91,
+        "price_eur": 40.84,
+        "compare_at_price_gbp": 36.66,
+        "compare_at_price_eur": 42.89
+      },
+      {
+        "slug": "anastrozole-arimidex-1mg-100tabs-syncom-labs",
+        "sku": "35925510",
+        "price_gbp": 75.56,
+        "price_eur": 88.41,
+        "compare_at_price_gbp": 88.91,
+        "compare_at_price_eur": 104.02
+      },
+      {
+        "slug": "clomid-clomiphene-citrate-50mg-50tabs-syncom-labs",
+        "sku": "62688332",
+        "price_gbp": 39.06,
+        "price_eur": 45.7,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "aicar-aica-ribonucleotide-50mg-syncom-labs",
+        "sku": "44283705",
+        "price_gbp": 42.42,
+        "price_eur": 49.63,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "anapolon-oxymetholone-50mg-50tabs-syncom-labs",
+        "sku": "56386486",
+        "price_gbp": 44.91,
+        "price_eur": 52.54,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "anavar-oxandrolon-10mg-100caps-syncom-labs",
+        "sku": "REF-0446",
+        "price_gbp": 52.41,
+        "price_eur": 61.32,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "andarine-s4-10mg-100-caps-syncom-labs",
+        "sku": "REF-0447",
+        "price_gbp": 35.71,
+        "price_eur": 41.78,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "andarine-s4-liquid-25mg-30ml-syncom-labs",
+        "sku": "REF-0448",
+        "price_gbp": 30.89,
+        "price_eur": 36.14,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-anadromed-50-oxymetholone",
+        "sku": "REF-0449",
+        "price_gbp": 34.31,
+        "price_eur": 40.14,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-trenbomed-e-200-trenbolone-enanthate",
+        "sku": "REF-0450",
+        "price_gbp": 50.08,
+        "price_eur": 58.59,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "bpc-157-body-protective-compound-157-5mg-syncom-labs",
+        "sku": "REF-0451",
+        "price_gbp": 42.42,
+        "price_eur": 49.63,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-trenbomed-a-100-trenbolone-acetate",
+        "sku": "REF-0452",
+        "price_gbp": 44.01,
+        "price_eur": 51.49,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hgh-syringe",
+        "sku": "REF-0453",
+        "price_gbp": 8.66,
+        "price_eur": 10.13,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-winimed-50-stanozolol",
+        "sku": "REF-0454",
+        "price_gbp": 36.61,
+        "price_eur": 42.83,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "tren-ace-100-trenbolone-acetate-syncom-labs",
+        "sku": "REF-0455",
+        "price_gbp": 47.76,
+        "price_eur": 55.88,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "anastrozole-arimidex-1mg50tabs-syncom-labs",
+        "sku": "REF-0456",
+        "price_gbp": 38.41,
+        "price_eur": 44.94,
+        "compare_at_price_gbp": 47.16,
+        "compare_at_price_eur": 55.18
+      },
+      {
+        "slug": "tamoxifen-citrate-20mg-100caps-syncom-labs",
+        "sku": "REF-0457",
+        "price_gbp": 38.84,
+        "price_eur": 45.44,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-mots-c-mitochondrial-derived-peptide",
+        "sku": "REF-0458",
+        "price_gbp": 51.21,
+        "price_eur": 59.92,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "tamoxifen-nolvadex-astrazeneca",
+        "sku": "REF-0459",
+        "price_gbp": 17.29,
+        "price_eur": 20.23,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "deus-medical-cabermed-05",
+        "sku": "REF-0460",
+        "price_gbp": 53.31,
+        "price_eur": 62.37,
+        "compare_at_price_gbp": 62.3,
+        "compare_at_price_eur": 72.89
+      },
+      {
+        "slug": "hemi-pharma-bpc-157",
+        "sku": "REF-0461",
+        "price_gbp": 27.36,
+        "price_eur": 32.01,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-retatrutide-10mg",
+        "sku": "REF-0462",
+        "price_gbp": 61.41,
+        "price_eur": 71.85,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "hemi-pharma-retatrutide-5mg",
+        "sku": "REF-0463",
+        "price_gbp": 48.06,
+        "price_eur": 56.23,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "belzempic-glp-1-pen-5mg-beligas-pharmaceuticals-1",
+        "sku": "REF-0464",
+        "price_gbp": 85.41,
+        "price_eur": 99.93,
+        "compare_at_price_gbp": 111.14,
+        "compare_at_price_eur": 130.03
+      },
+      {
+        "slug": "intex-pharma-test-cyp-250mg1ml",
+        "sku": "REF-0465",
+        "price_gbp": 34.01,
+        "price_eur": 39.79,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      },
+      {
+        "slug": "intex-pharma-nutrobal-mk-677-10mg60tabs",
+        "sku": "REF-0466",
+        "price_gbp": 39.83,
+        "price_eur": 46.6,
+        "compare_at_price_gbp": null,
+        "compare_at_price_eur": null
+      }
+    ]
+  }
+}
