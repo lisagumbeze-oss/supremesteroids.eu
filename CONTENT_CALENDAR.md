@@ -1,12 +1,12 @@
-# Supreme Steroids EU — 12-Week Auto-Blog Content Calendar
+# Supreme Steroids EU â€” 12-Week Auto-Blog Content Calendar
 
 - **Cadence:** 3 posts / week (Monday, Wednesday, Friday at 09:00 CET)
-- **Updated:** 2026-12-30T10:56:56.628Z
-- **Totals:** 36 planned · 0 published · 0 quarantined · 36 queued
+- **Updated:** 2027-01-01T21:08:06.144Z
+- **Totals:** 36 planned Â· 1 published Â· 0 quarantined Â· 35 queued
 
 | Week | Publish Date | Primary Keyword | Content Type | Working Title | Target Page | Status |
 |---|---|---|---|---|---|---|
-| W1 | 2027-01-01 | Supreme Steroids EU | buying-guide | Supreme Steroids EU: European Buying & Batch Verification Guide | `/` | **scheduled** |
+| W1 | 2027-01-01 | Supreme Steroids EU | buying-guide | Supreme Steroids EU: European Buying & Batch Verification Guide | `/` | **published** |
 | W1 | 2027-01-04 | buy steroids online | explainer | How to Verify Authenticity & Specs for buy steroids online in the EU | `/shop` | **scheduled** |
 | W1 | 2027-01-06 | wholesale steroids EU | faq-comparison | wholesale steroids EU in Europe: Wholesale Tiers, Shipping & Top Questions | `/wholesale` | **scheduled** |
 | W2 | 2027-01-08 | buy Anavar | buying-guide | buy Anavar: European Buying & Batch Verification Guide | `/category/anavar` | **scheduled** |

@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-30T10:56:56.628Z",
+  "updatedAt": "2027-01-01T21:08:06.144Z",
   "postsPerWeek": 3,
-  "schedule": "Monday, Wednesday, Friday · 09:00 CET (Europe/Amsterdam)",
+  "schedule": "Monday, Wednesday, Friday Â· 09:00 CET (Europe/Amsterdam)",
   "totalTopics": 36,
-  "publishedCount": 0,
+  "publishedCount": 1,
   "quarantinedCount": 0,
-  "queuedCount": 36,
+  "queuedCount": 35,
   "entries": [
     {
       "id": "topic-supreme-steroids-eu-buying-guide-c1",
@@ -24,10 +24,13 @@
       "angle": "EUR pricing, sealed lab verification, and discreet EU delivery checklist",
       "targetPage": "/",
       "priority": 1,
-      "status": "scheduled",
-      "url": null,
-      "wordCount": null,
-      "gateResult": null
+      "status": "published",
+      "url": "/blog/supreme-steroids-eu-european-buying-batch-verification-guide",
+      "wordCount": 1180,
+      "gateResult": {
+        "passed": true,
+        "failures": []
+      }
     },
     {
       "id": "topic-buy-steroids-online-explainer-c1",
