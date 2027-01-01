@@ -1665,6 +1665,48 @@ function readCheckoutFromCookie(raw: unknown): SessionState['checkout'] {
   }
 }
 
+const ANONYMOUS_SESSION: SessionState = Object.freeze({
+  id: 'anon',
+  user_id: null,
+  cart: [],
+  checkout: {},
+  guest_order_ids: [],
+  announcement_dismissed: null,
+  flash: {},
+  errors: {},
+}) as SessionState;
+
+function hasPersonalSessionCookie(req: Request): boolean {
+  const c = req.cookies;
+  if (!c) return false;
+  return Boolean(c.ss_sid || c.ss_cart || c.ss_chk || c.ss_admin_session);
+}
+
+function getReadOnlySession(req: Request): SessionState {
+  const sid = typeof req.cookies?.ss_sid === 'string' ? req.cookies.ss_sid : undefined;
+  if (sid && sessions.has(sid)) {
+    const existing = sessions.get(sid)!;
+    if (existing.cart.length === 0 && req.cookies?.ss_cart) {
+      const restored = readCartFromCookie(req.cookies.ss_cart);
+      if (restored.length > 0) existing.cart = restored;
+    }
+    return existing;
+  }
+  if (req.cookies?.ss_cart || req.cookies?.ss_chk) {
+    return {
+      id: sid && /^[a-f0-9]{16,64}$/i.test(sid) ? sid : 'anon',
+      user_id: null,
+      cart: readCartFromCookie(req.cookies?.ss_cart),
+      checkout: readCheckoutFromCookie(req.cookies?.ss_chk),
+      guest_order_ids: [],
+      announcement_dismissed: null,
+      flash: {},
+      errors: {},
+    };
+  }
+  return ANONYMOUS_SESSION;
+}
+
 function getSession(req: Request, res: Response): SessionState {
   let sid = req.cookies?.ss_sid as string | undefined;
   if (!sid || !sessions.has(sid)) {
@@ -2641,8 +2683,10 @@ function buildSharedProps(session: SessionState) {
   const announcement = getAnnouncement();
   const flash = { ...session.flash };
   const errors = { ...session.errors };
-  session.flash = {};
-  session.errors = {};
+  if (session.id !== 'anon') {
+    session.flash = {};
+    session.errors = {};
+  }
 
   return {
     auth: {
@@ -2848,6 +2892,95 @@ async function createServer() {
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
 
+  const NEVER_CACHE_PREFIXES = [
+    '/admin',
+    '/account',
+    '/cart',
+    '/checkout',
+    '/orders',
+    '/contact/',
+    '/login',
+    '/register',
+    '/forgot-password',
+    '/reset-password',
+    '/compare',
+    '/search',
+    '/track-order',
+    '/design-system',
+    '/api/cart',
+    '/api/checkout',
+    '/api/auth',
+    '/api/admin',
+    '/api/health',
+    '/api/db/',
+    '/api/shipping-quote',
+    '/api/shipping-estimate',
+    '/api/webhooks',
+    '/internal',
+  ];
+
+  function isNeverCachePath(cleanPath: string): boolean {
+    return NEVER_CACHE_PREFIXES.some(
+      (prefix) =>
+        cleanPath === prefix ||
+        (prefix.endsWith('/') ? cleanPath.startsWith(prefix) : cleanPath.startsWith(`${prefix}/`)),
+    );
+  }
+
+  function isPublicCacheablePagePath(cleanPath: string): boolean {
+    if (isNeverCachePath(cleanPath)) return false;
+    if (
+      cleanPath === '/' ||
+      cleanPath === '/shop' ||
+      cleanPath === '/deals' ||
+      cleanPath === '/bundles' ||
+      cleanPath === '/wholesale' ||
+      cleanPath === '/reviews' ||
+      cleanPath === '/how-to-pay-with-crypto' ||
+      cleanPath === '/blog'
+    ) {
+      return true;
+    }
+    if (
+      cleanPath.startsWith('/product/') ||
+      cleanPath.startsWith('/products/') ||
+      cleanPath.startsWith('/category/') ||
+      cleanPath.startsWith('/categories/') ||
+      cleanPath.startsWith('/brand/') ||
+      cleanPath.startsWith('/brands/') ||
+      cleanPath.startsWith('/blog/')
+    ) {
+      return true;
+    }
+    const singleSlug = cleanPath.slice(1);
+    if (singleSlug && !singleSlug.includes('/') && contentPages.has(singleSlug)) {
+      return true;
+    }
+    return false;
+  }
+
+  function setPublicCdnCache(res: Response, sMaxAge = 300, swr = 3600, browserMaxAge = 0): void {
+    res.setHeader(
+      'Cache-Control',
+      `public, max-age=${browserMaxAge}, s-maxage=${sMaxAge}, stale-while-revalidate=${swr}`,
+    );
+    res.setHeader('CDN-Cache-Control', `public, s-maxage=${sMaxAge}, stale-while-revalidate=${swr}`);
+  }
+
+  function setPrivateNoStore(res: Response): void {
+    res.setHeader('Cache-Control', 'private, no-store, no-cache, must-revalidate');
+    res.setHeader('CDN-Cache-Control', 'no-store');
+  }
+
+  // Ensure private/admin/internal routes are never cached by CDN or proxies
+  app.use((req, res, next) => {
+    const cleanPath = (req.path || '/').toLowerCase();
+    if (isNeverCachePath(cleanPath)) {
+      setPrivateNoStore(res);
+    }
+    next();
+  });
+
   let vite: import('vite').ViteDevServer | null = null;
   let prodTemplate = '';
 
@@ -2991,9 +3124,16 @@ function resolveLinkMeshForPath(cleanPath: string) {
     pageProps: Record<string, unknown>,
     statusCode = 200,
   ) {
-    const session = getSession(req, res);
-    const shared = buildSharedProps(session);
     const cleanPathForMesh = (req.originalUrl || req.url || '/').split('?')[0];
+    const isInertiaRequest = req.get('X-Inertia') === 'true';
+    const isAnonymousPublicGet =
+      req.method === 'GET' && !hasPersonalSessionCookie(req) && isPublicCacheablePagePath(cleanPathForMesh);
+    const canCdnCache = statusCode === 200 && !isInertiaRequest && isAnonymousPublicGet;
+
+    // Avoid minting session cookies or allocating in-memory sessions on anonymous public GETs
+    // so Vercel Edge CDN can cache the response without Set-Cookie.
+    const session = isAnonymousPublicGet ? getReadOnlySession(req) : getSession(req, res);
+    const shared = buildSharedProps(session);
     const quickAnswer = statusCode < 400 ? resolveQuickAnswerForPath(cleanPathForMesh) : null;
     const mergedProps: Record<string, unknown> = {
       ...shared,
@@ -3031,7 +3171,8 @@ function resolveLinkMeshForPath(cleanPath: string) {
         return;
       }
       res.setHeader('X-Inertia', 'true');
-      res.setHeader('Vary', 'X-Inertia');
+      res.setHeader('Vary', 'X-Inertia, Accept-Encoding');
+      setPrivateNoStore(res);
       res.status(statusCode).json(page);
       return;
     }
@@ -3135,6 +3276,12 @@ function resolveLinkMeshForPath(cleanPath: string) {
     const scriptTag = `<div id="app"></div>\n<script data-page="app" type="application/json">${safeJsonForScript(page)}</script>`;
     let html = template.replace('<!--INERTIA_PAGE-->', scriptTag);
     html = html.replace('<!--INERTIA_HEAD-->', headTags);
+    res.setHeader('Vary', 'X-Inertia, Accept-Encoding');
+    if (canCdnCache) {
+      setPublicCdnCache(res, 300, 3600, 0);
+    } else {
+      setPrivateNoStore(res);
+    }
     res.status(statusCode).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(html);
   }
 
@@ -3652,8 +3799,8 @@ function resolveLinkMeshForPath(cleanPath: string) {
       };
     }
 
+    setPublicCdnCache(res, 300, 3600, 120);
     res
-      .set('Cache-Control', 'public, max-age=120')
       .set('X-Robots-Tag', 'noindex, nofollow')
       .json(socialProofCache.payload);
   });
@@ -3708,7 +3855,8 @@ function resolveLinkMeshForPath(cleanPath: string) {
       `Sitemap: ${STORE_DOMAIN}/sitemap-products.xml`,
       '',
     ].join('\n');
-    res.set('Cache-Control', 'public, max-age=3600').type('text/plain; charset=utf-8').send(body);
+    setPublicCdnCache(res, 3600, 86400, 3600);
+    res.type('text/plain; charset=utf-8').send(body);
   });
 
   app.get('/llms.txt', (_req, res) => {
@@ -3740,11 +3888,13 @@ function resolveLinkMeshForPath(cleanPath: string) {
       '- Do not treat product specifications or educational articles as medical advice',
       '',
     ].join('\n');
-    res.set('Cache-Control', 'public, max-age=3600').type('text/markdown; charset=utf-8').send(md);
+    setPublicCdnCache(res, 3600, 86400, 3600);
+    res.type('text/markdown; charset=utf-8').send(md);
   });
 
   app.get('/site.webmanifest', (_req, res) => {
-    res.set('Cache-Control', 'public, max-age=86400').type('application/manifest+json').json({
+    setPublicCdnCache(res, 86400, 604800, 86400);
+    res.type('application/manifest+json').json({
       name: 'Supreme Steroids EU',
       short_name: 'Supreme EU',
       start_url: '/',
@@ -3786,7 +3936,8 @@ ${itemsXml}
   </channel>
 </rss>\n`;
 
-    res.set('Cache-Control', 'public, max-age=1800').type('application/rss+xml; charset=utf-8').send(rss);
+    setPublicCdnCache(res, 1800, 3600, 1800);
+    res.type('application/rss+xml; charset=utf-8').send(rss);
   });
 
   app.get('/api/admin/blog-calendar', async (req, res) => {
@@ -4014,7 +4165,8 @@ ${itemsXml}
         .join('\n') +
       `\n</urlset>`;
 
-    res.set('Cache-Control', 'public, max-age=3600').type('application/xml; charset=utf-8').send(xml);
+    setPublicCdnCache(res, 3600, 86400, 3600);
+    res.type('application/xml; charset=utf-8').send(xml);
   });
 
   app.get('/sitemap-products.xml', (_req, res) => {
@@ -4035,11 +4187,13 @@ ${itemsXml}
         })
         .join('\n') +
       `\n</urlset>`;
-    res.set('Cache-Control', 'public, max-age=3600').type('application/xml; charset=utf-8').send(xml);
+    setPublicCdnCache(res, 3600, 86400, 3600);
+    res.type('application/xml; charset=utf-8').send(xml);
   });
 
   // Catalogue JSON helpers
   app.get('/search/suggest', (req, res) => {
+    setPublicCdnCache(res, 300, 3600, 60);
     const q = String(req.query.q ?? '').trim().toLowerCase();
     if (q.length < 2) {
       res.json({ results: [] });
@@ -4088,6 +4242,7 @@ ${itemsXml}
   });
 
   app.get('/catalogue/cards', (req, res) => {
+    setPublicCdnCache(res, 300, 3600, 60);
     const raw = req.query.slugs;
     const slugs = typeof raw === 'string' ? raw.split(',').filter(Boolean) : Array.isArray(raw) ? raw.map(String) : [];
     const matched = slugs.map((s) => productBySlug.get(s)).filter((p): p is ProductRecord => Boolean(p));
@@ -4095,10 +4250,12 @@ ${itemsXml}
   });
 
   app.get('/catalogue/nav', (_req, res) => {
+    setPublicCdnCache(res, 300, 3600, 60);
     res.json(buildNavPayload());
   });
 
   app.get('/catalogue/nav-highlights', (_req, res) => {
+    setPublicCdnCache(res, 300, 3600, 60);
     res.json({
       featured: products.filter((p) => p.is_featured).slice(0, 4).map(toProductCard),
       new_arrivals: products.filter((p) => p.is_new).slice(0, 4).map(toProductCard),
@@ -4111,6 +4268,7 @@ ${itemsXml}
       res.status(404).json({ message: 'Product not found.' });
       return;
     }
+    setPublicCdnCache(res, 300, 3600, 60);
     res.json({
       product: toProductDetail(prod),
       store_reviews: approvedReviews.slice(0, 3).map((r) => ({
@@ -4128,7 +4286,7 @@ ${itemsXml}
 
   // Homepage
   app.get('/', async (req, res) => {
-    const session = getSession(req, res);
+    const session = getReadOnlySession(req);
     const featured = products.filter((p) => p.is_featured).slice(0, 8);
     const newProducts = products.filter((p) => p.is_new).slice(0, 8);
     const saleProducts = products.filter((p) => p.compare_at_price && p.compare_at_price > p.price).slice(0, 8);
@@ -4522,7 +4680,7 @@ ${itemsXml}
       await renderInertia(req, res, 'Errors/NotFound', { seo: { title: 'Not Found', description: 'Product not found.' } }, 404);
       return;
     }
-    const session = getSession(req, res);
+    const session = getReadOnlySession(req);
     const user = getCurrentUser(session);
     const sameCategory = products.filter((p) => p.id !== prod.id && p.category_id === prod.category_id);
     const sameBrand = products.filter((p) => p.id !== prod.id && p.brand_id === prod.brand_id && p.category_id !== prod.category_id);
@@ -5741,6 +5899,7 @@ ${itemsXml}
   });
 
   app.get('/api/batch-lookup', (req, res) => {
+    setPublicCdnCache(res, 300, 3600, 60);
     const query = String(req.query.q ?? '').trim().slice(0, 80);
     if (!query) {
       res.json({
@@ -6100,6 +6259,7 @@ ${itemsXml}
   });
 
   app.get('/api/catalog-overrides', (_req, res) => {
+    setPublicCdnCache(res, 300, 3600, 60);
     res.json({
       count: products.length,
       currency: CURRENCY,
@@ -6496,6 +6656,7 @@ ${itemsXml}
   });
 
   app.get('/api/reviews', (req, res) => {
+    setPublicCdnCache(res, 300, 3600, 60);
     const slug = String(req.query.slug ?? '').trim();
     const list = slug ? approvedReviews.filter((r) => r.product_slug === slug) : approvedReviews;
     const avg = list.length > 0 ? Math.round((list.reduce((s, r) => s + r.rating, 0) / list.length) * 10) / 10 : null;
@@ -8735,7 +8896,7 @@ ${itemsXml}
 
   // Static files for production (placed AFTER dynamic routes so `/` uses Inertia HTML injection)
   if (isProd) {
-    app.use(express.static(path.join(__dirname, 'dist'), { index: false }));
+    app.use(express.static(path.join(__dirname, 'dist'), { index: false, maxAge: '1d' }));
   }
 
   // Catch-all content pages (matching routes/web.php `/{slug}`)

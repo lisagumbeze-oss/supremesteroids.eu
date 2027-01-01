@@ -158,7 +158,7 @@ export function LiveSocialProof() {
         setPayload(cachedPayload.data);
         return;
       }
-      void fetch('/api/social-proof', { credentials: 'same-origin' })
+      void fetch('/api/social-proof', { credentials: 'omit' })
         .then((r) => (r.ok ? r.json() : null))
         .then((data: SocialProofPayload | null) => {
           if (cancelled || !data) return;
