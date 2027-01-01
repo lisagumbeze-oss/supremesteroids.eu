@@ -48,6 +48,35 @@ function reloadOnceOnStaleChunk(): void {
 }
 
 if (typeof window !== 'undefined') {
+  const ADMIN_PATH_RE = /^(\/[a-z]{2})?\/admin(\/|$)/i;
+  const syncSmartsuppForPath = (pathname: string) => {
+    const isAdminRoute = ADMIN_PATH_RE.test(pathname);
+    const smartsupp = (window as unknown as { smartsupp?: (...args: unknown[]) => void }).smartsupp;
+    if (isAdminRoute) {
+      document.documentElement.setAttribute('data-hide-smartsupp', 'true');
+      try {
+        smartsupp?.('chat:close');
+        smartsupp?.('chat:hide');
+      } catch {
+        // ignore if Smartsupp is still initializing
+      }
+    } else {
+      document.documentElement.removeAttribute('data-hide-smartsupp');
+      try {
+        smartsupp?.('chat:show');
+      } catch {
+        // ignore if Smartsupp is still initializing
+      }
+    }
+  };
+
+  syncSmartsuppForPath(window.location.pathname);
+  router.on('navigate', (event: { detail?: { page?: { url?: string } } }) => {
+    const url = event.detail?.page?.url || window.location.pathname;
+    const pathname = url.split('?')[0].split('#')[0];
+    syncSmartsuppForPath(pathname);
+  });
+
   window.addEventListener('vite:preloadError', (event) => {
     event.preventDefault();
     reloadOnceOnStaleChunk();

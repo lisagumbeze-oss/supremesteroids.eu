@@ -43,6 +43,16 @@ h4 {
   font-family: var(--font-display);
 }
 
+/* Hide Smartsupp live chat completely on admin routes */
+html[data-hide-smartsupp="true"] #chat-application,
+html[data-hide-smartsupp="true"] [id*="smartsupp" i],
+html[data-hide-smartsupp="true"] iframe[title*="Smartsupp" i],
+html[data-hide-smartsupp="true"] iframe[src*="smartsupp" i] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
 :focus-visible {
   outline: 2px solid #1e6fd9;
   outline-offset: 2px;
